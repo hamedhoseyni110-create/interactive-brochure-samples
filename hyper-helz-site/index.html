@@ -6,6 +6,7 @@
   <title>هایپر هلز — قدم‌زدن در فروشگاه</title>
   <script src="gsap.min.js"></script>
   <script src="ScrollTrigger.min.js"></script>
+  <script src="Draggable.min.js"></script>
   <script src="lenis.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -261,6 +262,62 @@
     }
     .vine-banner img { display: block; width: 100%; height: auto; }
     #products-section, #package-section { padding-top: 150px; }
+
+    /* ---------- ویترین چرخان TUFT ---------- */
+    .tuft-section { text-align: center; }
+    .tuft-stage {
+      position: relative; height: 300px; margin: 18px auto 6px; max-width: 640px;
+      perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none;
+      -webkit-user-select: none;
+    }
+    .tuft-stage:active { cursor: grabbing; }
+    .tuft-ring {
+      position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+      transform-style: preserve-3d; will-change: transform;
+    }
+    .tuft-item {
+      position: absolute; width: 150px; height: 150px; left: -75px; top: -75px;
+      border-radius: 50%; overflow: hidden; background: #f6f4ef;
+      border: 3px solid #fff; box-shadow: 0 8px 24px rgba(43,38,32,0.18);
+      cursor: pointer; backface-visibility: hidden;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .tuft-item img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .tuft-item.active { border-color: #7a9b6d; box-shadow: 0 10px 30px rgba(122,155,109,0.45); }
+    .tuft-detail {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      max-width: 520px; margin: 10px auto 0; text-align: right;
+    }
+    .tuft-detail-img { width: 74px; height: 74px; flex: none; border-radius: 16px; overflow: hidden; border: 2px solid #e8e2d4; background: #f6f4ef; }
+    .tuft-detail-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .tuft-detail-info { flex: 1; min-width: 0; }
+    .tuft-detail-info h3 { font-size: 17px; margin-bottom: 2px; }
+    .tuft-detail-info p { font-size: 13px; line-height: 1.9; color: #5c554a; margin: 0 0 8px; }
+    .tuft-add {
+      background: #4c6b41; color: #fff; border: none; border-radius: 99px;
+      padding: 10px 22px; font-family: Tahoma, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .tuft-add.added { background: #7a9b6d; }
+    .tuft-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+    .tuft-dots .tdot { width: 9px; height: 9px; border-radius: 50%; background: #c9c2b4; cursor: pointer; border: none; padding: 0; }
+    .tuft-dots .tdot.on { background: #4c6b41; transform: scale(1.25); }
+    /* ---------- دکمه‌ی Shimmer (21st.dev — CSS خالص) ---------- */
+    .btn-shimmer { position: relative; overflow: hidden; }
+    .btn-shimmer::after {
+      content: ''; position: absolute; top: 0; bottom: 0; width: 45%;
+      background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.55) 50%, transparent 100%);
+      transform: translateX(-240%) skewX(-18deg);
+      animation: btn-shimmer-sweep 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes btn-shimmer-sweep {
+      0% { transform: translateX(-240%) skewX(-18deg); }
+      55%, 100% { transform: translateX(340%) skewX(-18deg); }
+    }
+
+    /* ---------- راهنمای رنگ‌گیری (قدم ۳ فیلم) ---------- */
+    .card-hint { font-size: 11.5px; line-height: 1.8; color: #7a9b6d; margin-top: 8px; display: none; }
+    .card-hint.on { display: block; }
   </style>
 </head>
 <body>
@@ -271,6 +328,25 @@
   </div>
 
   <div id="scroll-spacer"></div>
+  <section class="content-section tuft-section" id="tuft-showcase">
+    <div class="sec-inner">
+      <div class="sec-kicker">ویترین چرخان</div>
+      <h2 class="sec-title">بچرخانید و انتخاب کنید</h2>
+      <p class="sec-sub">حلقه را بکشید تا بچرخد؛ روی هر محصول بزنید تا جزئیاتش را ببینید.</p>
+      <div class="tuft-stage" id="tuft-stage">
+        <div class="tuft-ring" id="tuft-ring"></div>
+      </div>
+      <div class="tuft-detail" id="tuft-detail">
+        <div class="tuft-detail-img"><img id="tuft-detail-img" src="products/honey.jpg" alt="عسل پروبیوتیک پروشهد"></div>
+        <div class="tuft-detail-info">
+          <h3 id="tuft-name">عسل پروبیوتیک پروشهد</h3>
+          <p id="tuft-sub">عسل طبیعی و پروبیوتیک</p>
+          <button class="tuft-add btn-shimmer" id="tuft-add-btn" type="button">افزودن به سبد</button>
+        </div>
+      </div>
+      <div class="tuft-dots" id="tuft-dots"></div>
+    </div>
+  </section>
   <section class="content-section intro-section" id="intro-section">
     <div class="sec-inner">
       <div class="sec-kicker">هایپر هلز یعنی چی؟</div>
@@ -305,7 +381,7 @@
           <span>☕ قهوه هسته خرما</span>
         </div>
         <div class="package-actions">
-          <button type="button" class="pkg-add" id="pkg-add-btn">افزودن پکیج به سبد</button>
+          <button type="button" class="pkg-add btn-shimmer" id="pkg-add-btn">افزودن پکیج به سبد</button>
           <a class="pkg-wa" id="pkg-wa-btn" href="#" target="_blank" rel="noopener">سفارش در واتساپ</a>
         </div>
         </div>
@@ -334,7 +410,7 @@
     <span class="dot" data-station="3" role="button" tabindex="0" aria-label="ایستگاه ۴"></span><span class="dot" data-station="4" role="button" tabindex="0" aria-label="ایستگاه ۵"></span><span class="dot" data-station="5" role="button" tabindex="0" aria-label="ایستگاه ۶"></span>
     <span class="name" id="station-name">ورودی</span>
     <span class="sep"></span>
-    <button class="bar-btn" id="jump-btn" type="button" title="رفتن به محصولات">🛍 محصولات</button>
+    <button class="bar-btn btn-shimmer" id="jump-btn" type="button" title="رفتن به محصولات">🛍 محصولات</button>
     <button class="bar-btn off" id="walk-btn" type="button" title="قدم‌زدن خودکار">▶</button>
     <button class="bar-btn" id="cart-btn" type="button" title="سبد خرید">🛒 <span class="badge" id="cart-count">۰</span></button>
   </div>
@@ -356,6 +432,7 @@
     <h2 id="card-title">هایپر هلز اصفهان</h2>
     <p id="card-text">سوپرمارکت محصولات سالم، ارگانیک و رژیمی</p>
     <button id="card-btn" type="button">شروع گشت‌وگذار</button>
+    <div class="card-hint on" id="card-hint">با اسکرول، نقاشی جان می‌گیرد</div>
   </div>
 
   <div id="loader">
@@ -435,15 +512,19 @@
     window.addEventListener('resize', function () { resizeCanvas(); });
 
     let lastSeek = -1;
-    let seeking = false;
-    video.addEventListener('seeked', function () { seeking = false; });
     function scrubTo(filmProgress) {
-      if (!videoReady || seeking) return;
+      if (!videoReady) return;
       const t = filmProgress * videoDuration;
       if (Math.abs(t - lastSeek) < 0.08) return; /* seek اضافی نکن */
       lastSeek = t;
-      seeking = true;
-      try { video.currentTime = t; } catch (e) { seeking = false; }
+      try { video.currentTime = t; } catch (e) { /* ignore */ }
+    }
+    /* پرش دقیق به ایستگاه: فیلم را همان‌موقع به زمان دقیق ایستگاه ببر */
+    function forceSeekStation(i) {
+      if (!videoReady) return;
+      const t = mapScrollToProgress(STATION_SCROLL[i]) * videoDuration;
+      lastSeek = t;
+      try { video.currentTime = t; } catch (e) { /* ignore */ }
     }
 
     /* ---------- منحنی اسکرول → فیلم (با فیکس میز) ---------- */
@@ -506,9 +587,11 @@
     }
 
     /* ---------- کارت ایستگاه ---------- */
+    const cardHint = document.getElementById('card-hint');
     function showStation(i) {
       if (i === activeStation) return;
       activeStation = i;
+      if (cardHint) cardHint.classList.toggle('on', i === 0);
       const s = STATIONS[i];
       cardEl.classList.add('swap');
       setTimeout(function () {
@@ -540,6 +623,9 @@
       const saved = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
       for (const id in saved) { if (saved[id] > 0) cart[id] = saved[id]; }
     } catch (e) { /* ignore */ }
+    function emitCartChange(id) {
+      try { document.dispatchEvent(new CustomEvent('cart:change', { detail: { id: id, qty: cart[id] || 0 } })); } catch (e) { /* ignore */ }
+    }
     function saveCart() {
       try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* ignore */ }
     }
@@ -637,12 +723,12 @@
       const dec = e.target.getAttribute('data-dec');
       if (inc) {
         cart[inc] = (cart[inc] || 0) + 1;
-        saveCart(); syncProductButtons(); syncPkgBtn();
+        saveCart(); syncProductButtons(); syncPkgBtn(); emitCartChange(inc);
         if (drawerTitle.textContent === 'سبد خرید') renderCart(); else renderProducts();
       } else if (dec) {
         cart[dec] = Math.max(0, (cart[dec] || 0) - 1);
         if (cart[dec] === 0) delete cart[dec];
-        saveCart(); syncProductButtons(); syncPkgBtn();
+        saveCart(); syncProductButtons(); syncPkgBtn(); emitCartChange(dec);
         if (drawerTitle.textContent === 'سبد خرید') renderCart(); else renderProducts();
       }
     });
@@ -661,7 +747,7 @@
         '<div class="p-img"><img src="' + PROD_IMG[p.id] + '" alt="' + p.name + '" loading="lazy"></div>' +
         '<div class="p-name">' + p.name + '</div>' +
         '<div class="p-sub">' + p.sub + '</div>' +
-        '<button type="button" class="p-add' + (q ? ' added' : '') + '" data-add="' + p.id + '">' +
+        '<button type="button" class="p-add btn-shimmer' + (q ? ' added' : '') + '" data-add="' + p.id + '">' +
         (q ? '✓ در سبد (' + toFaDigits(q) + ')' : 'افزودن به سبد') + '</button></article>';
     }).join('');
     productsGrid.addEventListener('click', function (e) {
@@ -670,6 +756,7 @@
       cart[id] = (cart[id] || 0) + 1;
       saveCart();
       updateCartBadge();
+      emitCartChange(id);
       const btn = e.target;
       btn.classList.add('added');
       btn.textContent = '✓ در سبد (' + toFaDigits(cart[id]) + ')';
@@ -709,6 +796,7 @@
       updateCartBadge();
       syncProductButtons();
       syncPkgBtn();
+      PKG_ITEMS.forEach(function (id) { emitCartChange(id); });
     });
 
     /* ---------- پرش به محصولات + نقطه‌های ایستگاه + بازگشت به بالا ---------- */
@@ -716,6 +804,7 @@
     function jumpToStation(i) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const y = STATION_SCROLL[i] * max;
+      forceSeekStation(i);
       if (lenisRef) lenisRef.scrollTo(y, { duration: 1.2 });
       else window.scrollTo(0, y);
     }
@@ -777,6 +866,114 @@
       });
     }
 
+    /* ---------- ویترین چرخان TUFT ---------- */
+    const TUFT_IDS = ['honey', 'bread', 'coffee', 'pashmak', 'pomegran'];
+    const TUFT_STEP = 360 / TUFT_IDS.length; /* 72 */
+    const TUFT_R = 170;
+    const tuftRing = document.getElementById('tuft-ring');
+    const tuftDots = document.getElementById('tuft-dots');
+    let tuftRot = 0, tuftActive = 0;
+    tuftRing.innerHTML = TUFT_IDS.map(function (id, i) {
+      const p = PRODUCTS.find(function (x) { return x.id === id; });
+      return '<div class="tuft-item' + (i === 0 ? ' active' : '') + '" data-tuft="' + i + '" style="transform: rotateY(' + (i * TUFT_STEP) + 'deg) translateZ(' + TUFT_R + 'px);">' +
+        '<img src="' + PROD_IMG[id] + '" alt="' + p.name + '" loading="lazy"></div>';
+    }).join('');
+    tuftDots.innerHTML = TUFT_IDS.map(function (id, i) {
+      const p = PRODUCTS.find(function (x) { return x.id === id; });
+      return '<button type="button" class="tdot' + (i === 0 ? ' on' : '') + '" data-tuft="' + i + '" aria-label="' + p.name + '"></button>';
+    }).join('');
+    function tuftNormRot(r) { let n = ((r % 360) + 360) % 360; if (n > 180) n -= 360; return n; }
+    function tuftNearestIndex() {
+      const n = tuftNormRot(tuftRot);
+      let idx = Math.round(-n / TUFT_STEP) % TUFT_IDS.length;
+      if (idx < 0) idx += TUFT_IDS.length;
+      return idx;
+    }
+    function tuftShow(i) {
+      tuftActive = i;
+      const p = PRODUCTS.find(function (x) { return x.id === TUFT_IDS[i]; });
+      const imgEl = document.getElementById('tuft-detail-img');
+      imgEl.src = PROD_IMG[p.id];
+      imgEl.alt = p.name;
+      document.getElementById('tuft-name').textContent = p.name;
+      document.getElementById('tuft-sub').textContent = p.sub;
+      const addBtn = document.getElementById('tuft-add-btn');
+      const q = cart[p.id] || 0;
+      addBtn.classList.toggle('added', q > 0);
+      addBtn.textContent = q ? '✓ در سبد (' + toFaDigits(q) + ')' : 'افزودن به سبد';
+      tuftRing.querySelectorAll('.tuft-item').forEach(function (el, j) { el.classList.toggle('active', j === i); });
+      tuftDots.querySelectorAll('.tdot').forEach(function (el, j) { el.classList.toggle('on', j === i); });
+    }
+    function tuftSetActive(i, animate) {
+      tuftShow(i);
+      gsap.killTweensOf(tuftRing);
+      tuftRot = gsap.getProperty(tuftRing, 'rotationY');
+      let target = -i * TUFT_STEP;
+      target = tuftRot + tuftNormRot(target - tuftRot);
+      if (animate) {
+        gsap.to(tuftRing, { rotationY: target, duration: 0.6, ease: 'power3.out',
+          onUpdate: function () { tuftRot = gsap.getProperty(tuftRing, 'rotationY'); },
+          onComplete: function () { tuftRot = target; } });
+      } else {
+        tuftRot = target;
+        gsap.set(tuftRing, { rotationY: tuftRot });
+      }
+    }
+    tuftRing.addEventListener('click', function (e) {
+      const item = e.target.closest('.tuft-item');
+      if (item) tuftSetActive(parseInt(item.getAttribute('data-tuft'), 10), true);
+    });
+    tuftDots.addEventListener('click', function (e) {
+      const dot = e.target.closest('.tdot');
+      if (dot) tuftSetActive(parseInt(dot.getAttribute('data-tuft'), 10), true);
+    });
+    /* پروکسی نامرئی DOM برای Draggable (آبجکت ساده getComputedStyle را می‌شکند) */
+    const tuftProxyEl = document.createElement('div');
+    tuftProxyEl.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
+    document.getElementById('tuft-stage').appendChild(tuftProxyEl);
+    let tuftPressX = 0, tuftPressRot = 0;
+    if (window.Draggable) {
+      Draggable.create(tuftProxyEl, {
+        trigger: '#tuft-stage',
+        type: 'x',
+        onPress: function () { tuftPressX = this.x; tuftPressRot = tuftRot; gsap.killTweensOf(tuftRing); },
+        onDrag: function () {
+          tuftRot = tuftPressRot + (this.x - tuftPressX) * 0.45;
+          gsap.set(tuftRing, { rotationY: tuftRot });
+          const idx = tuftNearestIndex();
+          if (idx !== tuftActive) tuftShow(idx);
+        },
+        onDragEnd: function () { tuftSetActive(tuftNearestIndex(), true); }
+      });
+    }
+    function flyToCart(imgEl) {
+      const cartBtn = document.getElementById('cart-btn');
+      if (!cartBtn || !imgEl) return;
+      const from = imgEl.getBoundingClientRect();
+      const to = cartBtn.getBoundingClientRect();
+      const fly = document.createElement('img');
+      fly.src = imgEl.src;
+      fly.alt = '';
+      fly.style.cssText = 'position:fixed;z-index:200;pointer-events:none;border-radius:50%;object-fit:cover;margin:0;';
+      fly.style.left = from.left + 'px'; fly.style.top = from.top + 'px';
+      fly.style.width = from.width + 'px'; fly.style.height = from.height + 'px';
+      document.body.appendChild(fly);
+      gsap.to(fly, {
+        left: to.left + to.width / 2 - 15, top: to.top + to.height / 2 - 15,
+        width: 30, height: 30, opacity: 0.25, rotation: 300, duration: 0.8, ease: 'power2.inOut',
+        onComplete: function () { fly.remove(); }
+      });
+    }
+    document.getElementById('tuft-add-btn').addEventListener('click', function () {
+      const id = TUFT_IDS[tuftActive];
+      cart[id] = (cart[id] || 0) + 1;
+      saveCart(); updateCartBadge(); syncProductButtons(); syncPkgBtn(); emitCartChange(id);
+      tuftShow(tuftActive);
+      flyToCart(document.getElementById('tuft-detail-img'));
+    });
+    tuftShow(0);
+    gsap.set(tuftRing, { rotationY: 0 });
+
     /* ---------- موتور اسکرول ---------- */
     function initScrollEngine() {
       gsap.registerPlugin(ScrollTrigger);
@@ -811,7 +1008,7 @@
         const finish = function () { if (!done) { done = true; resolve(); } };
         const bufferedEnough = function () {
           try {
-            if (video.buffered.length > 0 && video.buffered.end(0) >= videoDuration * 0.5) return true;
+            if (video.buffered.length > 0 && video.buffered.end(0) >= videoDuration * 0.25) return true;
           } catch (e) { /* ignore */ }
           return false;
         };
@@ -826,6 +1023,9 @@
         try {
           if (video.buffered.length > 0) pct = Math.round((video.buffered.end(0) / videoDuration) * 100);
         } catch (e) { /* ignore */ }
+        /* کف پیشرفت تا روی ۰٪ نماند: متادیتا آمد یعنی ۸٪، قابل‌پخش یعنی ۲۰٪ */
+        if (video.readyState >= 1) pct = Math.max(pct, 8);
+        if (video.readyState >= 2) pct = Math.max(pct, 20);
         updateLoaderUI(Math.min(99, pct), 100, 'در حال لود فیلم…');
       }, 200);
       await ready;
@@ -833,7 +1033,7 @@
       try { video.currentTime = 0; } catch (e) { /* ignore */ }
       currentFrame = 0;
       updateLoaderUI(100, 100, 'آماده است');
-      setTimeout(function () { loaderEl.classList.add('done'); }, 350);
+      setTimeout(function () { loaderEl.classList.add('done'); }, 200);
       initScrollEngine();
     })();
   })();
