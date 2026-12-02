@@ -33,14 +33,15 @@
 
     /* ---------- نوار ایستگاه‌ها ---------- */
     #station-bar {
-      position: fixed; z-index: 60; top: 12px; left: 50%; transform: translateX(-50%);
+      position: fixed; z-index: 75; top: 12px; left: 50%; transform: translateX(-50%);
       display: flex; align-items: center; gap: 8px;
       background: rgba(255,255,255,0.75); backdrop-filter: blur(8px);
       border: 1px solid rgba(43,38,32,0.12); border-radius: 99px;
       padding: 6px 12px; font-size: 12px; white-space: nowrap;
       box-shadow: 0 2px 12px rgba(43,38,32,0.10);
     }
-    #station-bar .dot { width: 7px; height: 7px; border-radius: 50%; background: #c9c2b4; flex: none; }
+    #station-bar .dot { width: 7px; height: 7px; border-radius: 50%; background: #c9c2b4; flex: none; cursor: pointer; }
+    #station-bar .dot:hover { background: #7a9b6d; }
     #station-bar .dot.on { background: #7a9b6d; }
     #station-bar .name { font-weight: 700; }
     @media (min-width: 769px) {
@@ -82,7 +83,7 @@
     #loader .bar { width: min(280px, 70vw); height: 3px; background: rgba(43,38,32,0.15); border-radius: 99px; overflow: hidden; }
     #loader .bar-fill { height: 100%; width: 0%; background: #7a9b6d; border-radius: 99px; transition: width 0.15s linear; }
 
-    #progress { position: fixed; top: 0; right: 0; left: 0; height: 3px; z-index: 55; background: rgba(43,38,32,0.08); }
+    #progress { position: fixed; top: 0; right: 0; left: 0; height: 3px; z-index: 76; background: rgba(43,38,32,0.08); }
     #progress .fill { height: 100%; width: 0%; background: #7a9b6d; }
     /* ---------- قدم ۲: دکمه‌ی قدم‌زدن خودکار + سبد ---------- */
     #station-bar .sep { width: 1px; height: 18px; background: rgba(43,38,32,0.18); flex: none; }
@@ -214,21 +215,60 @@
       color: #fff; border: 1.5px solid rgba(255,255,255,0.7);
       border-radius: 99px; padding: 11px 24px;
     }
+
+    /* ---------- معرفی کوتاه بعد از فیلم + کارت آبرنگی + فوتر ---------- */
+    .intro-section {
+      position: relative; z-index: 70; background: #f6f4ef; color: #2b2620;
+      padding: 60px 20px 10px; font-family: Tahoma, sans-serif; text-align: center;
+    }
+    .intro-section .sec-inner { max-width: 640px; margin: 0 auto; }
+    .intro-section .sec-kicker { color: #7a9b6d; }
+    .intro-section h2.sec-title { font-size: 24px; }
+    .intro-section .sec-sub { margin: 0 auto; max-width: 560px; }
+    .product-card .p-img {
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden;
+      background: #f6f4ef; margin-bottom: 6px;
+    }
+    .product-card .p-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .pkg-thumbs { display: none; }
+    @media (min-width: 760px) {
+      .package-banner { display: flex; gap: 28px; align-items: center; }
+      .package-banner .pkg-text { flex: 1; min-width: 0; }
+      .pkg-thumbs { display: flex; gap: 10px; flex: none; }
+      .pkg-thumbs img { width: 92px; height: 92px; object-fit: cover; border-radius: 16px; border: 2px solid rgba(255,255,255,0.5); }
+    }
+    .site-footer {
+      position: relative; z-index: 70; background: #2b2620; color: #f6f4ef;
+      padding: 40px 20px 48px; font-family: Tahoma, sans-serif; text-align: center;
+    }
+    .site-footer .f-inner { max-width: 640px; margin: 0 auto; }
+    .site-footer h3 { font-size: 19px; margin-bottom: 6px; }
+    .site-footer p { font-size: 13.5px; line-height: 2.1; color: rgba(246,244,239,0.82); margin: 0 0 4px; }
+    .site-footer p b { color: #a8c69a; }
+    .site-footer a { color: #a8c69a; text-decoration: none; font-weight: 700; }
+    .site-footer .f-top { display: inline-block; margin-top: 16px; font-size: 13px; color: rgba(246,244,239,0.65); background: none; border: 1px solid rgba(246,244,239,0.35); border-radius: 99px; padding: 8px 18px; cursor: pointer; font-family: Tahoma, sans-serif; }
   </style>
 </head>
 <body>
 
   <div id="film-wrap">
-    <video id="stage" src="film-mobile.mp4" muted playsinline preload="auto"></video>
+    <video id="stage" src="film-mobile.mp4" poster="poster.jpg" muted playsinline preload="auto"></video>
     <div id="film-fade"></div>
   </div>
 
   <div id="scroll-spacer"></div>
+  <section class="content-section intro-section" id="intro-section">
+    <div class="sec-inner">
+      <div class="sec-kicker">هایپر هلز یعنی چی؟</div>
+      <h2 class="sec-title">هر محصول، با دلیل انتخاب شده</h2>
+      <p class="sec-sub">اینجا همه‌چیز سالم، طبیعی و بدون قند اضافه است — از عسل پروبیوتیک تا نان سالم. محصول‌ها را دست‌چین می‌کنیم تا تو با خیال راحت انتخاب کنی و با لبخند بخوری.</p>
+    </div>
+  </section>
   <section class="content-section" id="products-section">
     <div class="sec-inner">
       <div class="sec-kicker">ویترین فروشگاه</div>
       <h2 class="sec-title">محصولات منتخب هایپر هلز</h2>
-      <p class="sec-sub">محصولات سالم و منتخب فروشگاه — بدون قند اضافه، طبیعی و ارگانیک. برای سفارش، محصول را به سبد اضافه کنید و از واتساپ سفارش بدهید.</p>
+      <p class="sec-sub">محصولات سالم و منتخب فروشگاه — بدون قند اضافه، طبیعی و ارگانیک. قیمت‌ها در واتساپ استعلام می‌شود؛ برای سفارش، محصول را به سبد اضافه کنید و از واتساپ سفارش بدهید.</p>
       <div class="products-grid" id="products-grid"></div>
       <div class="products-cta">
         <button type="button" id="view-cart-btn">مشاهده‌ی سبد خرید</button>
@@ -239,9 +279,10 @@
   <section class="content-section" id="package-section">
     <div class="sec-inner">
       <div class="package-banner">
+        <div class="pkg-text">
         <div class="sec-kicker">معرفی ویژه‌ی هفته</div>
         <h2 class="sec-title">پکیج صبحانه‌ی سالم</h2>
-        <p class="sec-sub">شروع روز با عسل طبیعی، نان سالم و قهوه‌ی تخصصی — هر سه با هم، یک صبحانه‌ی کامل و بدون قند اضافه.</p>
+        <p class="sec-sub">شروع روز با عسل طبیعی، نان سالم و قهوه‌ی تخصصی — یک صبحانه‌ی کامل، بدون قند اضافه.</p>
         <div class="package-items">
           <span>🍯 عسل پروبیوتیک پروشهد</span>
           <span>🍞 نان یوسف</span>
@@ -251,16 +292,33 @@
           <button type="button" class="pkg-add" id="pkg-add-btn">افزودن پکیج به سبد</button>
           <a class="pkg-wa" id="pkg-wa-btn" href="#" target="_blank" rel="noopener">سفارش در واتساپ</a>
         </div>
+        </div>
+        <div class="pkg-thumbs">
+          <img src="products/honey.jpg" alt="عسل پروبیوتیک پروشهد" loading="lazy">
+          <img src="products/bread.jpg" alt="نان یوسف" loading="lazy">
+          <img src="products/coffee.jpg" alt="قهوه هسته خرما" loading="lazy">
+        </div>
       </div>
     </div>
   </section>
 
+  <footer class="site-footer" id="site-footer">
+    <div class="f-inner">
+      <h3>هایپر هلز — سوپرمارکت محصولات سالم</h3>
+      <p><b>آدرس:</b> اصفهان، شهرک سلامت، اتوبان آقابابایی</p>
+      <p><b>ساعت کاری:</b> شنبه تا پنجشنبه ۷ تا ۲۱ &nbsp;·&nbsp; جمعه ۸ تا ۱۴</p>
+      <p><b>ارسال:</b> دارد &nbsp;·&nbsp; <a href="https://wa.me/989134135317" target="_blank" rel="noopener">سفارش در واتساپ</a></p>
+      <button type="button" class="f-top" id="back-to-top">بازگشت به بالا ↑</button>
+    </div>
+  </footer>
+
 
   <div id="station-bar">
-    <span class="dot on"></span><span class="dot"></span><span class="dot"></span>
-    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dot on" data-station="0" role="button" tabindex="0" aria-label="ایستگاه ۱"></span><span class="dot" data-station="1" role="button" tabindex="0" aria-label="ایستگاه ۲"></span><span class="dot" data-station="2" role="button" tabindex="0" aria-label="ایستگاه ۳"></span>
+    <span class="dot" data-station="3" role="button" tabindex="0" aria-label="ایستگاه ۴"></span><span class="dot" data-station="4" role="button" tabindex="0" aria-label="ایستگاه ۵"></span><span class="dot" data-station="5" role="button" tabindex="0" aria-label="ایستگاه ۶"></span>
     <span class="name" id="station-name">ورودی</span>
     <span class="sep"></span>
+    <button class="bar-btn" id="jump-btn" type="button" title="رفتن به محصولات">🛍 محصولات</button>
     <button class="bar-btn off" id="walk-btn" type="button" title="قدم‌زدن خودکار">▶</button>
     <button class="bar-btn" id="cart-btn" type="button" title="سبد خرید">🛒 <span class="badge" id="cart-count">۰</span></button>
   </div>
@@ -460,7 +518,25 @@
       { id: 'soap',     name: 'صابون گیاهی شیدرخ',       sub: 'صابون گیاهی' },
     ];
     const WA_NUMBER = '989134135317'; /* شماره‌ی سفارش واتساپی — همان سایت قبلی؛ اگر عوض شده بگویید */
+    const CART_KEY = 'hyper-helz-cart-v1';
     const cart = {}; /* id -> qty */
+    try {
+      const saved = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+      for (const id in saved) { if (saved[id] > 0) cart[id] = saved[id]; }
+    } catch (e) { /* ignore */ }
+    function saveCart() {
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* ignore */ }
+    }
+    function syncProductButtons() {
+      const grid = document.getElementById('products-grid');
+      if (!grid) return;
+      grid.querySelectorAll('.p-add').forEach(function (btn) {
+        const id = btn.getAttribute('data-add');
+        const q = cart[id] || 0;
+        btn.classList.toggle('added', q > 0);
+        btn.textContent = q ? '✓ در سبد (' + toFaDigits(q) + ')' : 'افزودن به سبد';
+      });
+    }
 
     const drawerEl = document.getElementById('drawer');
     const drawerBackdrop = document.getElementById('drawer-backdrop');
@@ -490,7 +566,7 @@
       drawerFooter.style.display = '';
       const items = PRODUCTS.filter(function (p) { return cart[p.id]; });
       if (items.length === 0) {
-        drawerBody.innerHTML = '<div class="empty">سبد شما خالی است.<br>از هر ایستگاه، محصول را با + اضافه کنید.</div>';
+        drawerBody.innerHTML = '<div class="empty">سبد شما خالی است.<br>از ویترین، «افزودن به سبد» را بزنید.</div>';
       } else {
         drawerBody.innerHTML = items.map(function (p) {
           return '<div class="prod"><div class="nm">' + p.name + '<small>' + p.sub + '</small></div>' +
@@ -545,25 +621,28 @@
       const dec = e.target.getAttribute('data-dec');
       if (inc) {
         cart[inc] = (cart[inc] || 0) + 1;
+        saveCart(); syncProductButtons(); syncPkgBtn();
         if (drawerTitle.textContent === 'سبد خرید') renderCart(); else renderProducts();
       } else if (dec) {
         cart[dec] = Math.max(0, (cart[dec] || 0) - 1);
         if (cart[dec] === 0) delete cart[dec];
+        saveCart(); syncProductButtons(); syncPkgBtn();
         if (drawerTitle.textContent === 'سبد خرید') renderCart(); else renderProducts();
       }
     });
 
 
     /* ---------- قدم ۴ — بخش ۱: ویترین محصولات ---------- */
-    const PROD_EMOJI = {
-      pashmak: '🍬', honey: '🍯', coffee: '☕', nugget: '🌾',
-      pomegran: '🫙', bread: '🍞', soap: '🧼',
+    const PROD_IMG = {
+      pashmak: 'products/pashmak.jpg', honey: 'products/honey.jpg', coffee: 'products/coffee.jpg',
+      nugget: 'products/nugget.jpg', pomegran: 'products/pomegran.jpg', bread: 'products/bread.jpg',
+      soap: 'products/soap.jpg',
     };
     const productsGrid = document.getElementById('products-grid');
     productsGrid.innerHTML = PRODUCTS.map(function (p) {
       const q = cart[p.id] || 0;
       return '<article class="product-card">' +
-        '<div class="p-emoji">' + (PROD_EMOJI[p.id] || '🌿') + '</div>' +
+        '<div class="p-img"><img src="' + PROD_IMG[p.id] + '" alt="' + p.name + '" loading="lazy"></div>' +
         '<div class="p-name">' + p.name + '</div>' +
         '<div class="p-sub">' + p.sub + '</div>' +
         '<button type="button" class="p-add' + (q ? ' added' : '') + '" data-add="' + p.id + '">' +
@@ -573,6 +652,7 @@
       const id = e.target.getAttribute('data-add');
       if (!id) return;
       cart[id] = (cart[id] || 0) + 1;
+      saveCart();
       updateCartBadge();
       const btn = e.target;
       btn.classList.add('added');
@@ -585,6 +665,17 @@
     const PKG_ITEMS = ['honey', 'bread', 'coffee'];
     const pkgAddBtn = document.getElementById('pkg-add-btn');
     const pkgWaBtn = document.getElementById('pkg-wa-btn');
+    let pkgInCart = PKG_ITEMS.every(function (id) { return cart[id] > 0; });
+    function syncPkgBtn() {
+      pkgInCart = PKG_ITEMS.every(function (id) { return cart[id] > 0; });
+      if (pkgInCart) {
+        pkgAddBtn.classList.add('added');
+        pkgAddBtn.textContent = '✓ پکیج در سبد است';
+      } else {
+        pkgAddBtn.classList.remove('added');
+        pkgAddBtn.textContent = 'افزودن پکیج به سبد';
+      }
+    }
     function pkgWaLink() {
       const lines = ['سلام هایپر هلز، می‌خواهم پکیج صبحانه‌ی سالم را سفارش بدهم:'];
       PKG_ITEMS.forEach(function (id) {
@@ -594,15 +685,36 @@
       return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
     }
     pkgWaBtn.href = pkgWaLink();
+    syncPkgBtn();
     pkgAddBtn.addEventListener('click', function () {
+      if (pkgInCart) return; /* پکیج قبلاً در سبد است — دوباره اضافه نکن */
       PKG_ITEMS.forEach(function (id) { cart[id] = (cart[id] || 0) + 1; });
+      saveCart();
       updateCartBadge();
-      pkgAddBtn.classList.add('added');
-      pkgAddBtn.textContent = '✓ پکیج در سبد است';
-      productsGrid.querySelectorAll('.p-add').forEach(function (btn) {
-        const id = btn.getAttribute('data-add');
-        if (cart[id]) { btn.classList.add('added'); btn.textContent = '✓ در سبد (' + toFaDigits(cart[id]) + ')'; }
-      });
+      syncProductButtons();
+      syncPkgBtn();
+    });
+
+    /* ---------- پرش به محصولات + نقطه‌های ایستگاه + بازگشت به بالا ---------- */
+    const STATION_SCROLL = [0.055, 0.180, 0.262, 0.457, 0.630, 0.945]; /* موقعیت اسکرول ایستگاه‌ها (قدم ۳) */
+    function jumpToStation(i) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = STATION_SCROLL[i] * max;
+      if (lenisRef) lenisRef.scrollTo(y, { duration: 1.2 });
+      else window.scrollTo(0, y);
+    }
+    document.querySelectorAll('#station-bar .dot').forEach(function (d) {
+      d.addEventListener('click', function () { jumpToStation(parseInt(d.getAttribute('data-station'), 10)); });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jumpToStation(parseInt(d.getAttribute('data-station'), 10)); } });
+    });
+    document.getElementById('jump-btn').addEventListener('click', function () {
+      const el = document.getElementById('products-section');
+      if (lenisRef) lenisRef.scrollTo(el, { duration: 1.2 });
+      else el.scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('back-to-top').addEventListener('click', function () {
+      if (lenisRef) lenisRef.scrollTo(0, { duration: 1.2 });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     /* ---------- دکمه‌های کارت ---------- */
@@ -636,6 +748,8 @@
     /* اسکرول دستی کاربر قدم‌زدن را متوقف می‌کند */
     window.addEventListener('wheel', function () { if (walking) toggleWalk(false); }, { passive: true });
     window.addEventListener('touchstart', function () { if (walking) toggleWalk(false); }, { passive: true });
+
+    updateCartBadge(); syncProductButtons();
 
     /* ---------- موتور اسکرول ---------- */
     function initScrollEngine() {
