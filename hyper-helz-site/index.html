@@ -247,6 +247,20 @@
     .site-footer p b { color: #a8c69a; }
     .site-footer a { color: #a8c69a; text-decoration: none; font-weight: 700; }
     .site-footer .f-top { display: inline-block; margin-top: 16px; font-size: 13px; color: rgba(246,244,239,0.65); background: none; border: 1px solid rgba(246,244,239,0.35); border-radius: 99px; padding: 8px 18px; cursor: pointer; font-family: Tahoma, sans-serif; }
+
+    /* ---------- پتوس زنده دور کادرها ---------- */
+    .vine-banner {
+      position: absolute; top: -26px; left: -10px; right: -10px;
+      pointer-events: none; z-index: 3; will-change: clip-path, transform;
+      transform-origin: 50% 0%;
+      animation: vine-sway 5s ease-in-out infinite alternate;
+    }
+    @keyframes vine-sway {
+      from { transform: rotate(-1.5deg) translateY(0px); }
+      to   { transform: rotate(1.5deg) translateY(2px); }
+    }
+    .vine-banner img { display: block; width: 100%; height: auto; }
+    #products-section, #package-section { padding-top: 150px; }
   </style>
 </head>
 <body>
@@ -265,6 +279,7 @@
     </div>
   </section>
   <section class="content-section" id="products-section">
+    <div class="vine-banner"><img src="pothos-vine-banner-v1.jpg" alt=""></div>
     <div class="sec-inner">
       <div class="sec-kicker">ویترین فروشگاه</div>
       <h2 class="sec-title">محصولات منتخب هایپر هلز</h2>
@@ -277,6 +292,7 @@
   </section>
 
   <section class="content-section" id="package-section">
+    <div class="vine-banner"><img src="pothos-vine-banner-v1.jpg" alt=""></div>
     <div class="sec-inner">
       <div class="package-banner">
         <div class="pkg-text">
@@ -750,6 +766,16 @@
     window.addEventListener('touchstart', function () { if (walking) toggleWalk(false); }, { passive: true });
 
     updateCartBadge(); syncProductButtons();
+
+    /* ---------- پتوس زنده: رشد از راست به چپ با اسکرول ---------- */
+    if (window.gsap && window.ScrollTrigger) {
+      document.querySelectorAll('.vine-banner').forEach(function (vine) {
+        gsap.fromTo(vine, { clipPath: 'inset(0 0 0 100%)' }, {
+          clipPath: 'inset(0 0 0 0%)', ease: 'none',
+          scrollTrigger: { trigger: vine.closest('section'), start: 'top 88%', end: 'top 55%', scrub: true }
+        });
+      });
+    }
 
     /* ---------- موتور اسکرول ---------- */
     function initScrollEngine() {
