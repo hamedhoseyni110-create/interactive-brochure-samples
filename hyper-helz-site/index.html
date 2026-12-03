@@ -145,7 +145,24 @@
       background: #25d366; color: #fff; border-radius: 99px; padding: 13px 20px;
     }
     #wa-btn.disabled { background: #c9c2b4; pointer-events: none; }
-    #drawer .empty { color: #5c554a; font-size: 13.5px; line-height: 1.9; text-align: center; padding: 30px 10px; }
+    #drawer .empty { color: #5c554a; font-size: 13.5px; line-height: 1.9; text-align: center; padding: 30px 10px 12px; }
+    .empty-view-products {
+      display: block; width: 100%; margin: 0 0 20px;
+      background: #7a9b6d; color: #fff; border: none; border-radius: 99px;
+      padding: 12px 20px; font-family: Tahoma, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .suggested-title { font-size: 12px; font-weight: 700; color: #7a9b6d; letter-spacing: 1px; margin-bottom: 8px; text-align: right; }
+    .sug-chip {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.75); border: 1px solid rgba(43,38,32,0.10);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .sug-chip img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; }
+    .sug-chip .sug-name { flex: 1; font-size: 13px; font-weight: 700; line-height: 1.6; }
+    .sug-chip button {
+      flex: none; background: #7a9b6d; color: #fff; border: none; border-radius: 99px;
+      padding: 8px 14px; font-family: Tahoma, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
     #drawer .info-line { font-size: 13.5px; line-height: 2; color: #2b2620; padding: 6px 0; }
     #drawer .info-line b { color: #7a9b6d; }
 
@@ -264,7 +281,8 @@
     #products-section, #package-section { padding-top: 150px; }
 
     /* ---------- ویترین چرخان TUFT ---------- */
-    .tuft-section { text-align: center; }
+    .tuft-section { text-align: center; padding-bottom: 28px; }
+    .intro-section { padding-top: 28px; }
     .tuft-stage {
       position: relative; height: 300px; margin: 18px auto 6px; max-width: 640px;
       perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none;
@@ -758,12 +776,21 @@
       }
       return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
     }
+    const SUGGESTED_IDS = ['honey', 'coffee', 'bread'];
     function renderCart() {
       drawerTitle.textContent = 'سبد خرید';
       drawerFooter.style.display = '';
-      const items = PRODUCTS.filter(function (p) { return cart[p.id]; });
+      const items = PRODUCTS.filter(function (p) { return (cart[p.id] || 0) >= 1; });
       if (items.length === 0) {
-        drawerBody.innerHTML = '<div class="empty">سبد شما خالی است.<br>از ویترین، «افزودن به سبد» را بزنید.</div>';
+        drawerBody.innerHTML = '<div class="empty">سبد خرید شما خالی است.</div>' +
+          '<button type="button" class="empty-view-products" data-view-products>مشاهده محصولات</button>' +
+          '<div class="suggested"><div class="suggested-title">محصولات پیشنهادی</div>' +
+          SUGGESTED_IDS.map(function (id) {
+            const p = PRODUCTS.find(function (x) { return x.id === id; });
+            return '<div class="sug-chip"><img src="' + PROD_IMG[id] + '" alt="' + p.name + '" loading="lazy">' +
+              '<div class="sug-name">' + p.name + '</div>' +
+              '<button type="button" data-add="' + id + '">افزودن +</button></div>';
+          }).join('') + '</div>';
       } else {
         drawerBody.innerHTML = items.map(function (p) {
           return '<div class="prod"><div class="nm">' + p.name + '<small>' + p.sub + '</small></div>' +
@@ -816,6 +843,14 @@
     drawerBody.addEventListener('click', function (e) {
       const inc = e.target.getAttribute('data-inc');
       const dec = e.target.getAttribute('data-dec');
+      const add = e.target.getAttribute('data-add');
+      if (e.target.hasAttribute('data-view-products')) { renderProducts(); return; }
+      if (add) {
+        cart[add] = (cart[add] || 0) + 1;
+        saveCart(); syncProductButtons(); syncPkgBtn(); emitCartChange(add);
+        renderCart();
+        return;
+      }
       if (inc) {
         cart[inc] = (cart[inc] || 0) + 1;
         saveCart(); syncProductButtons(); syncPkgBtn(); emitCartChange(inc);
