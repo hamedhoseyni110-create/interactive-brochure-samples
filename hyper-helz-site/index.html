@@ -332,6 +332,42 @@
     @media (max-width: 768px) {
       .film-vine { display: block; }
     }
+
+    /* ---------- نوار محصولات ایستگاه (موبایل — زیر کارت، پر کردن خلأ) ---------- */
+    #station-products {
+      display: none;
+      position: fixed; z-index: 50; left: 0; right: 0;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+    #station-products .sp-label {
+      font-size: 11px; font-weight: 700; color: #7a9b6d; letter-spacing: 1px;
+      margin-bottom: 6px; text-align: right;
+    }
+    #station-products .sp-track {
+      display: flex; gap: 8px; overflow-x: auto; pointer-events: auto;
+      padding-bottom: 4px; scrollbar-width: none;
+    }
+    #station-products .sp-track::-webkit-scrollbar { display: none; }
+    #station-products .sp-chip {
+      flex: none; width: 118px;
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(8px);
+      border: 1px solid rgba(43,38,32,0.10); border-radius: 14px;
+      padding: 8px; text-align: center;
+      box-shadow: 0 4px 16px rgba(43,38,32,0.10);
+    }
+    #station-products .sp-chip img {
+      width: 100%; height: 64px; object-fit: cover; border-radius: 10px; display: block;
+    }
+    #station-products .sp-chip .sp-name { font-size: 11.5px; font-weight: 700; line-height: 1.5; margin: 6px 0 6px; min-height: 34px; }
+    #station-products .sp-chip button {
+      font-family: Tahoma, sans-serif; font-size: 12px; font-weight: 700;
+      background: #7a9b6d; color: #fff; border: none; border-radius: 99px;
+      padding: 6px 14px; cursor: pointer; width: 100%;
+    }
+    @media (max-width: 768px) {
+      #station-products { display: block; }
+    }
   </style>
 </head>
 <body>
@@ -449,6 +485,11 @@
     <div class="card-hint on" id="card-hint">با اسکرول، نقاشی جان می‌گیرد</div>
   </div>
 
+  <div id="station-products" aria-label="محصولات">
+    <div class="sp-label">محصولات هایپر هلز</div>
+    <div class="sp-track" id="sp-track"></div>
+  </div>
+
   <div class="film-vine" aria-hidden="true"><img src="pothos-vine-banner-v1.jpg" alt=""></div>
 
   <div id="loader">
@@ -472,7 +513,7 @@
       basePath: 'frames',
       globalFrameNumbering: true,
       focalX: 0.5,
-      mobileZoom: 1.35,   /* زوم بیشتر موبایل — فیلم بلندتر، خلأ کمتر */
+      mobileZoom: 1.15,   /* زوم ملایم موبایل در حالت contain — ویدیو دست نمی‌خورد */
     };
 
     const PROFILE = IS_MOBILE ? CONFIG.mobile : CONFIG.desktop;
@@ -507,6 +548,8 @@
     const video = document.getElementById('stage');
     const filmWrap = document.getElementById('film-wrap');
     const cardEl = document.getElementById('card');
+    const spTrack = document.getElementById('sp-track');
+    const spWrap = document.getElementById('station-products');
     let videoReady = false;
     let videoDuration = 70.166667;
     video.addEventListener('loadedmetadata', function () {
@@ -523,6 +566,7 @@
         cardEl.style.top = (imgH + 20) + 'px';
         cardEl.style.bottom = 'auto';
       }
+      positionStationStrip();
     }
     resizeCanvas();
     window.addEventListener('resize', function () { resizeCanvas(); });
@@ -618,6 +662,7 @@
         stationName.textContent = s.name;
         stationDots.forEach(function (d, j) { d.classList.toggle('on', j === i); });
         cardEl.classList.remove('swap');
+        setTimeout(positionStationStrip, 200);
       }, 180);
     }
 
@@ -639,6 +684,34 @@
       const saved = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
       for (const id in saved) { if (saved[id] > 0) cart[id] = saved[id]; }
     } catch (e) { /* ignore */ }
+    /* ---------- نوار محصولات ایستگاه (زیر کارت — پر کردن خلأ پایین) ---------- */
+    function renderStationStrip() {
+      if (!spTrack) return;
+      spTrack.innerHTML = PRODUCTS.map(function (p) {
+        const q = cart[p.id] || 0;
+        return '<div class="sp-chip"><img src="' + PROD_IMG[p.id] + '" alt="' + p.name + '" loading="lazy">' +
+          '<div class="sp-name">' + p.name + '</div>' +
+          '<button type="button" data-add="' + p.id + '">' + (q ? '✓ در سبد (' + toFaDigits(q) + ')' : 'افزودن +') + '</button></div>';
+      }).join('');
+    }
+    function positionStationStrip() {
+      if (!spWrap || !IS_MOBILE) return;
+      const r = cardEl.getBoundingClientRect();
+      spWrap.style.top = Math.round(r.bottom + 12) + 'px';
+    }
+    if (spTrack) {
+      spTrack.addEventListener('click', function (e) {
+        const id = e.target.getAttribute('data-add');
+        if (!id) return;
+        cart[id] = (cart[id] || 0) + 1;
+        saveCart();
+        updateCartBadge();
+        emitCartChange(id);
+        syncProductButtons();
+        const btn = e.target;
+        btn.textContent = '✓ در سبد (' + toFaDigits(cart[id]) + ')';
+      });
+    }
     function emitCartChange(id) {
       try { document.dispatchEvent(new CustomEvent('cart:change', { detail: { id: id, qty: cart[id] || 0 } })); } catch (e) { /* ignore */ }
     }
@@ -646,6 +719,12 @@
       try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* ignore */ }
     }
     function syncProductButtons() {
+      if (spTrack) {
+        spTrack.querySelectorAll('[data-add]').forEach(function (btn) {
+          const q = cart[btn.getAttribute('data-add')] || 0;
+          btn.textContent = q ? '✓ در سبد (' + toFaDigits(q) + ')' : 'افزودن +';
+        });
+      }
       const grid = document.getElementById('products-grid');
       if (!grid) return;
       grid.querySelectorAll('.p-add').forEach(function (btn) {
@@ -778,6 +857,10 @@
       btn.textContent = '✓ در سبد (' + toFaDigits(cart[id]) + ')';
     });
     document.getElementById('view-cart-btn').addEventListener('click', function () { openDrawer('cart'); });
+
+    /* نوار محصولات ایستگاه را پر کن و زیر کارت بگذار */
+    renderStationStrip();
+    positionStationStrip();
 
 
     /* ---------- قدم ۴ — بخش ۲: پکیج صبحانه‌ی سالم ---------- */
