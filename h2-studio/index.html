@@ -1177,6 +1177,20 @@
       background: #000;
     }
 
+    .sample-lightbox__vidbadge {
+      position: absolute;
+      top: 10px;
+      inset-inline-start: 10px;
+      z-index: 3;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #d4af37;
+      font-size: 0.8rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
     #lbImg {
       display: block;
       width: 100%;
@@ -1771,6 +1785,7 @@
     <div class="sample-lightbox__backdrop" data-close></div>
     <figure class="sample-lightbox__box">
       <video id="lbVideo" controls disablepictureinpicture playsinline preload="none"></video>
+      <span class="sample-lightbox__vidbadge" id="lbVidBadge" hidden>▶ پیش‌نمایش ویدیویی · ۹ ثانیه</span>
       <img id="lbImg" hidden alt="">
       <figcaption class="sample-lightbox__bar">
         <span class="sample-lightbox__title" id="lbTitle"></span>
@@ -2806,6 +2821,7 @@
     // دکمه‌ی قطع/وصل صدای لایت‌باکس (نمونه‌های باصدا — حامد ۰۳:۳۵)
     const lbMuteEl = document.getElementById('lbMute');
     const lbVolEl = document.getElementById('lbVol');
+    const lbVidBadgeEl = document.getElementById('lbVidBadge');
     function updateLbMuteBtn() {
       if (!lbMuteEl || !lbVideoEl) return;
       const muted = lbVideoEl.muted || lbVideoEl.volume === 0;
@@ -2842,8 +2858,15 @@
       lbVideoEl.hidden = false;
       lbVideoEl.loop = true;
       lbVideoEl.muted = true;
+      // باگ ۱ (حامد ۲۰۲۶-۱۲-۰۴): پوستر فوری تا ویدیو لود شود صفحه سیاه نماند،
+      // و پخش مقاوم — load() صریح + پخش فقط وقتی canplay شد، تا روی گوشی فریز نشود.
+      lbVideoEl.poster = 'assets/images/sample-hyperhelz.jpg';
+      if (lbVidBadgeEl) lbVidBadgeEl.hidden = false;
       const src = 'assets/videos/sample-hyperhelz-scroll.mp4';
-      if (lbVideoEl.getAttribute('src') !== src) lbVideoEl.src = src;
+      if (lbVideoEl.getAttribute('src') !== src) {
+        lbVideoEl.src = src;
+        lbVideoEl.load();
+      }
       lbVideoEl.currentTime = 0;
       lbTitleEl.textContent = (I18N[currentLang].samples.hyperhelz || 'Hyper Helz');
       if (lbGoEl) {
@@ -2852,8 +2875,9 @@
       }
       lightboxEl.hidden = false;
       document.body.style.overflow = 'hidden';
-      const p = lbVideoEl.play();
-      if (p) p.catch(() => {});
+      const tryPlay = () => { const p = lbVideoEl.play(); if (p) p.catch(() => {}); };
+      if (lbVideoEl.readyState >= 2) tryPlay();
+      else lbVideoEl.addEventListener('canplay', tryPlay, { once: true });
     }
 
     function openSampleLightbox(key) {
@@ -2863,6 +2887,8 @@
       const lbGoEl = document.getElementById('lbGoSite');
       if (lbImgEl) lbImgEl.hidden = true;
       if (lbGoEl) lbGoEl.hidden = true;
+      lbVideoEl.poster = '';
+      if (lbVidBadgeEl) lbVidBadgeEl.hidden = true;
       lbVideoEl.hidden = false;
       lbTitleEl.textContent = (I18N[currentLang].samples[key] || key);
       const src = sampleFullSrc[key] || poolVideo.currentSrc || poolVideo.src;
@@ -2889,6 +2915,8 @@
       const lbGoEl = document.getElementById('lbGoSite');
       if (lbImgEl) lbImgEl.hidden = true;
       if (lbGoEl) lbGoEl.hidden = true;
+      if (lbVidBadgeEl) lbVidBadgeEl.hidden = true;
+      lbVideoEl.poster = '';
       lbVideoEl.hidden = false;
       lightboxEl.hidden = true;
       document.body.style.overflow = '';
@@ -3405,6 +3433,10 @@
 
     function animate() {
       requestAnimationFrame(animate);
+      // باگ ۲ (حامد ۲۰۲۶-۱۲-۰۴): وقتی لایت‌باکس باز است، رندر تونل را متوقف کن —
+      // وگرنه GPU هم‌زمان تونل + دیکد ویدیو را می‌کشد و با آمدن پنل صدای سیستم، تصویر ویدیو تیکه‌تیکه می‌شود.
+      // (dt سقف ۰٫۰۵ دارد، پس بعد از بستن لایت‌باکس جهش ندارد.)
+      if (lightboxEl && !lightboxEl.hidden) return;
       // deltaTime با سقف ۰٫۰۵ — بعد از برگشت از تبِ دیگر جهش نمی‌کند
       const dt = Math.min(clock.getDelta(), 0.05);
       elapsedTime += dt;
