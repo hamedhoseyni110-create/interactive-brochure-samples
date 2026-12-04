@@ -30,7 +30,7 @@
     }
 
     /* ---------- مسیر اسکرول ---------- */
-    #scroll-spacer { position: relative; z-index: 1; height: 1800vh; }
+    #scroll-spacer { position: relative; z-index: 1; height: 900vh; } /* فیکس نرمی ۲۰۲۶-۱۲-۰۳: از ۱۸۰۰vh کم شد — ۱۷ صفحه → ~۸ صفحه */
 
     /* ---------- نوار ایستگاه‌ها ---------- */
     #station-bar {
@@ -544,10 +544,15 @@
     let videoReady = false;
     let videoDuration = 70.166667;
     video.addEventListener('loadedmetadata', function () {
-      videoDuration = video.duration || videoDuration;
-      videoReady = true;
+      if (Number.isFinite(video.duration)) videoDuration = video.duration;
     });
-    video.addEventListener('canplay', function () { videoReady = true; });
+    /* آماده یعنی یک فریم قابل‌نمایش دیکد شده (readyState ‏≥ ۲) — نه فقط دانستن مدت فیلم (فیکس نرمی ۲۰۲۶-۱۲-۰۳) */
+    function updateVideoReady() {
+      videoReady = !video.error && video.readyState >= 2;
+    }
+    video.addEventListener('loadeddata', updateVideoReady);
+    video.addEventListener('canplay', updateVideoReady);
+    video.addEventListener('error', function () { videoReady = false; });
 
     function isMobileNow() { return window.innerWidth <= 768; }
     const FILM_TOP_MOBILE = 36; /* فیلم موبایل پایین‌تر و وسط‌تر — حاشیه‌ی کاغذ بالای فیلم (دستور حامد، ویس ۱۵:۱۴) */
@@ -570,53 +575,34 @@
     resizeCanvas();
     window.addEventListener('resize', function () { resizeCanvas(); });
 
-    let lastSeek = -1;
+    /* سییک زمان‌بندی‌شده (فیکس نرمی ۲۰۲۶-۱۲-۰۳): فقط آخرین هدف، فقط یک سییک در جریان.
+       سییک‌های قبلی دیگر هم‌زمان صادر نمی‌شوند و همدیگر را کنسل نمی‌کنند — فریز/پرش فیلم از همین بود.
+       deadband ‏۰٫۰۸ قبلی حذف شد (حرکت‌های کوچک را سرکوب و پاسخ را ناهموار می‌کرد). */
+    let desiredTime = 0;
+    let lastRequestedTime = -1;
+    let seekInProgress = false;
     function scrubTo(filmProgress) {
-      if (!videoReady) return;
-      const t = filmProgress * videoDuration;
-      if (Math.abs(t - lastSeek) < 0.08) return; /* seek اضافی نکن */
-      lastSeek = t;
-      try { video.currentTime = t; } catch (e) { /* ignore */ }
+      if (!videoReady || video.error || !Number.isFinite(video.duration)) return;
+      desiredTime = Math.max(0, Math.min(video.duration - 0.05, filmProgress * videoDuration));
+      processScrub();
     }
-    /* پرش دقیق به ایستگاه: فیلم را همان‌موقع به زمان دقیق ایستگاه ببر */
-    function forceSeekStation(i) {
-      if (!videoReady) return;
-      const t = mapScrollToProgress(STATION_SCROLL[i]) * videoDuration;
-      lastSeek = t;
-      try { video.currentTime = t; } catch (e) { /* ignore */ }
+    function processScrub() {
+      if (seekInProgress) return;
+      if (Math.abs(desiredTime - lastRequestedTime) < 1 / 30) return;
+      seekInProgress = true;
+      lastRequestedTime = desiredTime;
+      try { video.currentTime = desiredTime; } catch (e) { seekInProgress = false; }
     }
+    video.addEventListener('seeked', function () {
+      seekInProgress = false;
+      if (Math.abs(desiredTime - lastRequestedTime) >= 1 / 30) processScrub();
+    });
 
-    /* ---------- منحنی اسکرول → فیلم (با فیکس میز) ---------- */
-    const SCROLL_CURVE = [
-      { at: 0.00, speed: 1.2 },
-      { at: 0.15, speed: 0.6 },
-      { at: 0.28, speed: 1.3 },
-      { at: 0.42, speed: 0.6 },
-      { at: 0.56, speed: 1.3 },
-      { at: 0.60, speed: 0.6 }, /* قدم ۳: ناحیه‌ی آرام دور ایستگاه ۵ (قفسه‌ها) */
-      { at: 0.68, speed: 0.6 },
-      { at: 0.82, speed: 1.2 },
-      { at: 1.00, speed: 0.5 },
-    ];
-
+    /* ---------- نگاشت اسکرول → فیلم: خطی (فیکس نرمی ۲۰۲۶-۱۲-۰۳) ----------
+       منحنی قبلی سرعت فیلم را ۲٫۶ برابر در بخش‌های مختلف عوض می‌کرد و کنترل را ناهمگون می‌کرد.
+       نگاشت خطی یعنی اسکرول دستی و قدم‌زدن خودکار یک مدل زمانی مشترک دارند و سرعت فیلم همیشه قابل‌پیش‌بینی است. */
     function mapScrollToProgress(scrollProgress) {
-      let totalWeight = 0;
-      for (let i = 0; i < SCROLL_CURVE.length - 1; i++) {
-        const a = SCROLL_CURVE[i], b = SCROLL_CURVE[i + 1];
-        totalWeight += (b.at - a.at) * a.speed;
-      }
-      let weightedSum = 0;
-      for (let i = 0; i < SCROLL_CURVE.length - 1; i++) {
-        const a = SCROLL_CURVE[i], b = SCROLL_CURVE[i + 1];
-        const segmentLength = b.at - a.at;
-        const segmentWeight = segmentLength * a.speed;
-        if (scrollProgress <= b.at) {
-          weightedSum += ((scrollProgress - a.at) / segmentLength) * segmentWeight;
-          break;
-        }
-        weightedSum += segmentWeight;
-      }
-      return Math.min(1, Math.max(0, weightedSum / totalWeight));
+      return Math.min(1, Math.max(0, scrollProgress));
     }
 
     /* ---------- لودر ---------- */
@@ -869,9 +855,9 @@
       return sp.offsetTop + sp.offsetHeight - window.innerHeight;
     }
     function jumpToStation(i) {
+      stopWalk(); /* قدم‌زدن را قطع کن — اسکرول تنها منبع حقیقت است؛ سییک مستقیم فیلم حذف شد (فیکس نرمی ۲۰۲۶-۱۲-۰۳) */
       const max = filmScrollMax();
       const y = STATION_SCROLL[i] * max;
-      forceSeekStation(i);
       if (lenisRef) lenisRef.scrollTo(y, { duration: 1.2 });
       else window.scrollTo(0, y);
     }
@@ -880,11 +866,13 @@
       d.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jumpToStation(parseInt(d.getAttribute('data-station'), 10)); } });
     });
     document.getElementById('jump-btn').addEventListener('click', function () {
+      stopWalk();
       const el = document.getElementById('tuft-showcase');
       if (lenisRef) lenisRef.scrollTo(el, { duration: 1.2 });
       else el.scrollIntoView({ behavior: 'smooth' });
     });
     document.getElementById('back-to-top').addEventListener('click', function () {
+      stopWalk();
       if (lenisRef) lenisRef.scrollTo(0, { duration: 1.2 });
       else window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -903,17 +891,39 @@
     const walkBtn = document.getElementById('walk-btn');
     let lenisRef = null;
     let walking = false;
+    let walkTween = null;
+    let walkToken = 0;
+    function resetWalkBtn() {
+      walking = false;
+      walkBtn.textContent = '▶';
+      walkBtn.classList.add('off');
+    }
+    /* قطع متمرکز قدم‌زدن — از هر مسیر دستی (چرخ، لمس، کیبورد، پرش، دکمه) صدا زده می‌شود */
+    function stopWalk() {
+      if (!walking) return;
+      walkToken++; /* onCompleteهای قدیمی را باطل کن تا دکمه را بعداً اشتباه ریست نکنند */
+      if (walkTween) { walkTween.kill(); walkTween = null; }
+      if (lenisRef) { lenisRef.stop(); lenisRef.start(); }
+      resetWalkBtn();
+    }
     function toggleWalk(force) {
-      if (!lenisRef) return;
-      walking = (force !== undefined) ? force : !walking;
-      walkBtn.textContent = walking ? '⏸' : '▶';
-      walkBtn.classList.toggle('off', !walking);
-      if (walking) {
-        const max = filmScrollMax();
-        lenisRef.scrollTo(max, { duration: 45, easing: function (t) { return t; } });
+      const want = (force !== undefined) ? force : !walking;
+      if (!want) { stopWalk(); return; }
+      walking = true;
+      walkBtn.textContent = '⏸';
+      walkBtn.classList.remove('off');
+      const max = filmScrollMax();
+      const token = ++walkToken;
+      /* ۷۰ ثانیه — هم‌مدت فیلم (قبلاً ۴۵ بود؛ یعنی فیلم ۱٫۵۶ برابر تندتر از قدم‌زدن پخش می‌شد) */
+      if (lenisRef) {
+        lenisRef.scrollTo(max, { duration: 70, easing: function (t) { return t; },
+          onComplete: function () { if (token === walkToken) resetWalkBtn(); } });
       } else {
-        lenisRef.stop();
-        lenisRef.start();
+        /* موبایل (بدون Lenis): تویین GSAP روی اسکرول نیتیو */
+        const proxy = { p: window.scrollY };
+        walkTween = gsap.to(proxy, { p: max, duration: 70, ease: 'none',
+          onUpdate: function () { window.scrollTo(0, proxy.p); },
+          onComplete: function () { walkTween = null; if (token === walkToken) resetWalkBtn(); } });
       }
     }
     walkBtn.addEventListener('click', function () { toggleWalk(); });
@@ -922,9 +932,12 @@
     window.addEventListener('scroll', function () {
       if (window.scrollY > 80 && scrollHint) scrollHint.classList.add('hidden');
     }, { passive: true });
-    /* اسکرول دستی کاربر قدم‌زدن را متوقف می‌کند */
-    window.addEventListener('wheel', function () { if (walking) toggleWalk(false); }, { passive: true });
-    window.addEventListener('touchstart', function () { if (walking) toggleWalk(false); }, { passive: true });
+    /* اسکرول دستی کاربر قدم‌زدن را متوقف می‌کند (چرخ، لمس، کیبورد) */
+    window.addEventListener('wheel', function () { stopWalk(); }, { passive: true });
+    window.addEventListener('touchstart', function () { stopWalk(); }, { passive: true });
+    window.addEventListener('keydown', function (e) {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].indexOf(e.key) >= 0) stopWalk();
+    });
 
     updateCartBadge();
 
@@ -1054,17 +1067,38 @@
     /* ---------- موتور اسکرول ---------- */
     function initScrollEngine() {
       gsap.registerPlugin(ScrollTrigger);
-      const lenis = new Lenis({ duration: 1.15, smoothWheel: true, touchMultiplier: 1.0 });
-      lenisRef = lenis;
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
-      gsap.ticker.lagSmoothing(0);
+      /* موبایل (لمسی): Lenis خاموش — اسکرول نیتیو گوشی دست‌نخورده می‌ماند (فیکس نرمی ۲۰۲۶-۱۲-۰۳).
+         دسکتاپ: duration ‏۰٫۷۵ (از ۱٫۱۵ کم شد). */
+      const isTouch = window.matchMedia('(pointer: coarse)').matches;
+      if (!isTouch) {
+        const lenis = new Lenis({ duration: 0.75, smoothWheel: true, touchMultiplier: 1.0 });
+        lenisRef = lenis;
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+      }
 
       ScrollTrigger.create({
         trigger: '#scroll-spacer',
         start: 'top top',
         end: 'bottom bottom',
         scrub: true,
+        /* توقف نرم روی ایستگاه بعد از رها کردن اسکرول — فقط وقتی نزدیک ایستگاه است (شعاع ۵٪)،
+           و هرگز وسط قدم‌زدن خودکار (نیمه‌ی راه را نمی‌قاپد و آخر تور را عقب نمی‌کشد) */
+        snap: {
+          snapTo: function (value) {
+            if (walking) return value;
+            let nearest = STATION_SCROLL[0], best = Infinity;
+            for (let i = 0; i < STATION_SCROLL.length; i++) {
+              const d = Math.abs(value - STATION_SCROLL[i]);
+              if (d < best) { best = d; nearest = STATION_SCROLL[i]; }
+            }
+            return (best <= 0.05) ? nearest : value;
+          },
+          duration: { min: 0.25, max: 0.55 },
+          delay: 0.15,
+          ease: 'power2.out'
+        },
         onUpdate: function (self) {
           const filmProgress = mapScrollToProgress(self.progress);
           const targetFrame = Math.round(filmProgress * (TOTAL - 1));
