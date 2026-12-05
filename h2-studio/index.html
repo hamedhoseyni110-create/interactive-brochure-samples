@@ -242,7 +242,7 @@
     }
 
     /* نوار بالا روی تصویر ننشیند (یافته‌ی حامد ۰۵:۲۰): محو تا ردیف HUD موبایل
-       (کپسول ۰۱/۰۵ در top:64px) کاملاً یکدست است، بعد محو می‌شود */
+       (کپسول ۱/۵ در top:64px) کاملاً یکدست است، بعد محو می‌شود */
     .top-bar::before {
       content: '';
       position: absolute;
@@ -632,13 +632,18 @@
       font-weight: 600;
       color: rgba(245, 245, 247, 0.95);
     }
-    /* زیرنویس پایینِ فیلم روی پس‌زمینه‌ی صفحه می‌نشیند، نه روی ویدیو — در روشن
-       باید جوهر تیره باشد (ساختار B آن را سفید نگه داشته بود و روی کرم محو می‌شد) */
-    [data-theme="light"] .outro-sub { color: rgba(20, 20, 24, 0.78); }
-    [data-theme="light"] .outro-sub b { color: rgba(20, 20, 24, 0.95); }
+    /* زیرنویس پایان روی ویدیوی تیره‌ی پایان می‌نشیند (نه روی پس‌زمینه‌ی کرمِ صفحه)
+       — پس در روشن هم سفید می‌ماند با سایه، وگرنه جوهر تیره روی ویدیوی تیره محو
+       می‌شود (ممیزی ۲۰۲۶-۱۲-۰۶: در روشن تیره بود و روی ویدیو خوانا نبود). */
+    [data-theme="light"] .outro-sub { color: rgba(245, 245, 247, 0.88); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.6); }
+    [data-theme="light"] .outro-sub b { color: rgba(245, 245, 247, 0.98); }
     /* کلمه‌ی اکسنت تیتر («بساز») — طلایی در متن DOM؛ ذره‌ها را ماژول طلایی می‌کند */
     .hero-title .title-accent,
     .outro-title .title-accent { color: #d4af37; }
+    /* طلایی #d4af37 روی کرم روشن کنتراست ~۱٫۹:۱ دارد (شسته) — در روشن برنز تیره
+       خوانا می‌شود؛ سایه‌ی سیاه تیتر هم در روشن حذف می‌شود (نئون #۶). */
+    [data-theme="light"] .title-accent { color: #9a7414; }
+    [data-theme="light"] .hero-title { filter: none; }
     /* پنجره‌های رویی — دراور خلاصه‌ی پروژه + «چطور کار می‌کنیم؟» */
     .overlay-modal[hidden] { display: none; }
     .overlay-modal {
@@ -652,6 +657,7 @@
     }
     .overlay-modal__panel {
       position: relative; width: min(520px, calc(100vw - 32px));
+      max-height: 88dvh; overflow-y: auto;
       background: var(--glass-strong); border: 1px solid var(--border);
       border-radius: 20px 20px 0 0;
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -786,23 +792,29 @@
     .site-footer a { color: inherit; text-decoration: none; }
     .site-footer a:hover { text-decoration: underline; }
 
-    /* حالت روشن روی دسکتاپ: متن‌های کارت شیشه‌ای تیره می‌شوند (سفید روی کارتِ روشن خوانا نبود)؛
-       روی موبایل کارت شفاف است و همین متن‌ها روی ویدیوی تیره می‌نشینند، پس سفید می‌مانند */
-    @media (min-width: 768px) {
-      [data-theme="light"] .service-num {
-        color: #1c1a17;
-        text-shadow: none;
-      }
-      [data-theme="light"] .service-spec {
-        color: rgba(28, 26, 23, 0.8);
-        text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.9);
-      }
-      [data-theme="light"] .service-proof {
-        color: rgba(28, 26, 23, 0.75);
-      }
-      [data-theme="light"] .service-proof b {
-        color: rgba(28, 26, 23, 0.95);
-      }
+    /* حالت روشن (همه‌ی اندازه‌ها): متن‌های کارت تیره می‌شوند، چون کارت در روشن
+       در هر دو اندازه ماتِ سفید است (#fffdf8) و متن سفید رویش محو می‌شود.
+       (قبلاً فقط دسکتاپ بود — فرض بر این بود که کارت موبایل شفاف است و متن روی
+       ویدیوی تیره می‌نشیند؛ با فیکس کارت مشکیِ مات، کارت موبایل هم مات شد و آن
+       فرض باطل شد — ممیزی ۲۰۲۶-۱۲-۰۶: متن کارت در روشنِ موبایل سفید روی سفید بود.) */
+    [data-theme="light"] .service-num {
+      color: #1c1a17;
+      text-shadow: none;
+    }
+    [data-theme="light"] .service-spec {
+      color: rgba(28, 26, 23, 0.8);
+      text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.9);
+    }
+    [data-theme="light"] .service-proof {
+      color: rgba(28, 26, 23, 0.75);
+    }
+    [data-theme="light"] .service-proof b {
+      color: rgba(28, 26, 23, 0.95);
+    }
+    /* دکمه‌ی «دیدن نمونه‌ها» در روشن تیره می‌شود — قانون موبایل (color: #f5f5f7)
+       آن را در هر دو تم سفید می‌کند و روی کارت سفید محو می‌شد (ممیزی ۲۰۲۶-۱۲-۰۶). */
+    [data-theme="light"] .service-proof-btn {
+      color: #1c1a17;
     }
 
     /* حالت روشن (همه‌ی اندازه‌ها): فوتر روی پس‌زمینه‌ی روشن تیره می‌شود.
@@ -810,20 +822,42 @@
        (تیره روی ویدیوی تیره خوانا نبود — باگ بازبینی) */
 
     [data-theme="light"] .site-footer {
-      color: rgba(28, 26, 23, 0.55);
+      color: rgba(28, 26, 23, 0.72);
     }
     /* راهنمای اسکرول روی صحنه‌ی تاریک می‌نشیند (ساختار B: فیلم تیره است)، پس در روشن هم سفید می‌ماند
        — تیره روی فیلم تیره خوانا نبود (باگ بازبینی ۰۵:۲۰: «اسکرول کن» در روشن محو بود) */
     [data-theme="light"] .scroll-hint {
-      color: #fff;
-      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9), 0 0 24px rgba(0, 0, 0, 0.6);
-    }
-    /* حالت روشن: نام و نقش‌ها تیره می‌شوند (چت‌جی‌پی‌تی یافته‌ی ۵ — متن سفید روی
-       پس‌زمینه‌ی روشن با هاله‌ی تیره هم خوانا نبود)؛ سایه حذف می‌شود */
-    [data-theme="light"] .intro-name,
-    [data-theme="light"] .intro-role {
+      /* «اسکرول کن» هم روی ویدیوی تیره (بالای هیرو) و هم روی پس‌زمینه‌ی روشن
+         (اسکرول‌کرده) می‌نشیند — پس متن تیره می‌شود و یک قرص شیشه‌ای روشن
+         دورش می‌گیرد تا روی هر دو پس‌زمینه خوانا بماند (نئون #۷، اصلاح‌شده:
+         فقط تیره‌کردنِ متن، روی ویدیوی تیره محوش می‌کرد). */
       color: var(--text);
       text-shadow: none;
+    }
+    [data-theme="light"] .scroll-hint [data-i18n="scrollHint"] {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 1.15rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    /* (یادداشت قدیمی چت‌جی‌پی‌تی ۵ — «نام و نقش‌ها در روشن تیره شوند» — باطل شد:
+       معرفی روی صحنه‌ی تیره می‌نشیند، پس متن در روشن هم سفید می‌ماند؛ پایین را ببین.) */
+    /* لکه‌ی تیره‌ی .intro-inner در روشن حذف می‌شود (گرادیان تیره‌ی ۰٫۵۵ روی کرم
+       لکه‌ی خاکستری می‌انداخت — نئون #۴). */
+    [data-theme="light"] .intro-inner { background: none; }
+    /* نوار تیره‌ی .scene-scrim در روشن حذف می‌شود — کارت‌ها مات شده‌اند و نوار
+       روی پس‌زمینه‌ی روشن خط تیره می‌انداخت (نئون #۵). */
+    [data-theme="light"] .scene-scrim { display: none; }
+    [data-theme="light"] .intro-name, [data-theme="light"] .intro-role,
+    [data-theme="light"] .intro-trait {
+      /* معرفی روی ویدیوی/صحنه‌ی تیره می‌نشیند (در هر دو تم) — پس در روشن هم
+         سفید می‌مانند با سایه‌ی تیره. (قبلاً تیره بودند — یافته‌ی چت‌جی‌پی‌تی ۵
+         فرض می‌کرد پس‌زمینه روشن است؛ اسکرین‌شات روشن نشان داد پس‌زمینه تیره
+         است و متن تیره رویش محو می‌شد — ممیزی ۲۰۲۶-۱۲-۰۶.) */
+      color: #f5f5f7;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
     }
 
     /* هوک موشن‌تایپوگرافی — [data-motion-title]: نقطه‌ی اتصال درمان ذرات گوی (نمونه‌ی نئون)؛
@@ -869,8 +903,8 @@
       font-weight: 600;
       line-height: 1;
       color: var(--muted);
-      background: rgba(8, 8, 12, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       padding: 0.55rem 1.05rem;
@@ -932,7 +966,7 @@
       text-align: start;
       color: var(--text);
       background: var(--glass);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
       cursor: pointer;
@@ -1249,6 +1283,9 @@
     }
 
     .sample-lightbox__title {
+      /* جعبه‌ی لایت‌باکس همیشه تیره است (#0b0b10)، پس تیتر همیشه روشن می‌ماند
+         (در روشن، var(--text) تیره بود و روی جعبه‌ی تیره محو می‌شد — نئون #۲). */
+      color: #f5f5f7;
       font-size: 1rem;
       font-weight: 800;
     }
@@ -1262,7 +1299,7 @@
       line-height: 1;
       color: #fff;
       background: rgba(255, 255, 255, 0.1);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 50%;
       width: 36px;
       height: 36px;
@@ -1507,12 +1544,16 @@
       .service-section.is-previewing .scene-scrim { opacity: 0; }
       /* ساختار B — هر متنی که روی ویدیوست، حتی در روشن هم سفید می‌ماند */
       .service-proof-btn { color: #f5f5f7; }
-      /* حذف ۰۲/۰۵ تکراری روی موبایل (کپسول HUD آن را نگه می‌دارد) */
+      /* حذف ۲/۵ تکراری روی موبایل (کپسول HUD آن را نگه می‌دارد) */
       .service-num { display: none; }
 
       .sample-cards {
         position: relative;
         top: -80px;
+        /* ۴ کارت در یک ردیف روی ۴۱۲px هر کدام ~۸۵px می‌شدند و بج و نام بریده
+           می‌شد (نئون #۹) — در موبایل ۲×۲ می‌شوند. */
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
       }
 
     }
@@ -1570,7 +1611,7 @@
 
   <!-- HUD موبایل — کپسول شماره‌ی بخش + شروع گفتگو (بالا، همیشه) -->
   <div class="mobile-hud">
-    <span class="mobile-hud__num" id="mobileHudNum" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">۰۱/۰۵</span>
+    <span class="mobile-hud__num" id="mobileHudNum" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">۱/۵</span>
     <a class="mobile-hud__cta wa-link" id="mobileHudCta" href="https://wa.me/989375732165?text=%D8%B3%D9%84%D8%A7%D9%85!%20%D9%85%DB%8C%E2%80%8C%D8%AE%D9%88%D8%A7%D9%85%20%DB%8C%D9%87%20%D9%BE%D8%B1%D9%88%DA%98%D9%87%20%D8%B4%D8%B1%D9%88%D8%B9%20%DA%A9%D9%86%D9%85." target="_blank" rel="noopener" data-i18n="startChat">شروع گفتگو</a>
   </div>
 
@@ -1638,7 +1679,7 @@
       <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
       <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
       <article class="service-card">
-        <span class="service-num">۰1/۰۵</span>
+        <span class="service-num">۱/۵</span>
         <span class="service-spec">AI CINEMA · 9:16 &amp; 16:9 · 4K</span>
         <h2 class="service-title" data-motion-title="service">ویدیوسازی با AI</h2>
         <p class="service-proof" data-proof="0">از فیلم آبرنگی ۵۶ ثانیه‌ای «<b>قطره</b>» تا تبلیغ ۱۰ ثانیه‌ای «<b>مونتاژ برگر</b>».</p>
@@ -1675,7 +1716,7 @@
       <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
       <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
       <article class="service-card">
-        <span class="service-num">۰2/۰۵</span>
+        <span class="service-num">۲/۵</span>
         <span class="service-spec">WEBGL · 60 FPS · VANILLA JS</span>
         <h2 class="service-title" data-motion-title="service">سایت سینمایی</h2>
         <p class="service-proof" data-proof="1">اجراشده برای <b>رستوران برگر</b>، <b>کافه نوژه</b> و <b>باشگاه بدنسازی</b>.</p>
@@ -1721,7 +1762,7 @@
       <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
       <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
       <article class="service-card">
-        <span class="service-num">۰3/۰۵</span>
+        <span class="service-num">۳/۵</span>
         <span class="service-spec">COLOR GRADE · SOUND DESIGN · CUT</span>
         <h2 class="service-title" data-motion-title="service">تدوین ویدیو</h2>
         <p class="service-proof" data-proof="2">تدوین تبلیغاتی برای <b>H2 PARFUM</b>، <b>H2 PRISM</b> و فروشگاه مد <b>NOIR</b>.</p>
@@ -1758,7 +1799,7 @@
       <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
       <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
       <article class="service-card">
-        <span class="service-num">۰4/۰۵</span>
+        <span class="service-num">۴/۵</span>
         <span class="service-spec">IOS &amp; ANDROID · NATIVE UX</span>
         <h2 class="service-title" data-motion-title="service">اپلیکیشن‌سازی</h2>
         <p class="service-proof" data-proof="3">ساخته‌شده برای «<b>هالا — تحلیل فوتبال</b>» و «<b>باشگاه مشتریان دیجیتال</b>».</p>
@@ -1789,7 +1830,7 @@
       <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
       <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
       <article class="service-card">
-        <span class="service-num">۰5/۰۵</span>
+        <span class="service-num">۵/۵</span>
         <span class="service-spec">STRICT NDA · SOURCE DELIVERY</span>
         <h2 class="service-title" data-motion-title="service">مدل وایت‌لیبل</h2>
       </article>
@@ -1901,11 +1942,11 @@
         themeLabel: 'تغییر تم روشن / تیره',
         altTemplate: (n) => `نمونه‌کار ${n}`,
         services: [
-          { num: '۰۱/۰۵', title: 'ویدیوسازی با AI', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'از فیلم آبرنگی ۵۶ ثانیه‌ای «<b>قطره</b>» تا تبلیغ ۱۰ ثانیه‌ای «<b>مونتاژ برگر</b>».', proofBtn: 'دیدن نمونه‌ها ↖' },
-          { num: '۰۲/۰۵', title: 'سایت سینمایی', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'اجراشده برای <b>رستوران برگر</b>، <b>کافه نوژه</b> و <b>باشگاه بدنسازی</b>.', proofBtn: 'دیدن نمونه‌ها ↖' },
-          { num: '۰۳/۰۵', title: 'تدوین ویدیو', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'تدوین تبلیغاتی برای <b>H2 PARFUM</b>، <b>H2 PRISM</b> و فروشگاه مد <b>NOIR</b>.', proofBtn: 'دیدن نمونه‌ها ↖' },
-          { num: '۰۴/۰۵', title: 'اپلیکیشن‌سازی', spec: 'IOS & ANDROID · NATIVE UX', proof: 'ساخته‌شده برای «<b>هالا — تحلیل فوتبال</b>» و «<b>باشگاه مشتریان دیجیتال</b>».', proofBtn: 'دیدن نمونه‌ها ↖' },
-          { num: '۰۵/۰۵', title: 'مدل وایت‌لیبل', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'به دلیل NDA، هیچ نمونه‌ای نمایش داده نمی‌شود. فقط پروژه‌های وایت‌لیبل.', proofBtn: 'چطور کار می‌کنیم؟' }
+          { num: '۱/۵', title: 'ویدیوسازی با AI', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'از فیلم آبرنگی ۵۶ ثانیه‌ای «<b>قطره</b>» تا تبلیغ ۱۰ ثانیه‌ای «<b>مونتاژ برگر</b>».', proofBtn: 'دیدن نمونه‌ها ↖' },
+          { num: '۲/۵', title: 'سایت سینمایی', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'اجراشده برای <b>رستوران برگر</b>، <b>کافه نوژه</b> و <b>باشگاه بدنسازی</b>.', proofBtn: 'دیدن نمونه‌ها ↖' },
+          { num: '۳/۵', title: 'تدوین ویدیو', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'تدوین تبلیغاتی برای <b>H2 PARFUM</b>، <b>H2 PRISM</b> و فروشگاه مد <b>NOIR</b>.', proofBtn: 'دیدن نمونه‌ها ↖' },
+          { num: '۴/۵', title: 'اپلیکیشن‌سازی', spec: 'IOS & ANDROID · NATIVE UX', proof: 'ساخته‌شده برای «<b>هالا — تحلیل فوتبال</b>» و «<b>باشگاه مشتریان دیجیتال</b>».', proofBtn: 'دیدن نمونه‌ها ↖' },
+          { num: '۵/۵', title: 'مدل وایت‌لیبل', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'به دلیل NDA، هیچ نمونه‌ای نمایش داده نمی‌شود. فقط پروژه‌های وایت‌لیبل.', proofBtn: 'چطور کار می‌کنیم؟' }
         ],
         sections: ['آغاز', 'معرفی', 'ویدیوسازی با AI', 'سایت سینمایی', 'تدوین ویدیو', 'اپلیکیشن‌سازی', 'مدل وایت‌لیبل', 'پایان'],
         samples: { qatre: 'قطره', ramin: 'رامین برگر', nozhe: 'کافه نوژه', noir: 'نوآر', parfum: 'پارفوم', hala: 'هالا', banger: 'بنگر', loyalty: 'اپ وفاداری', gym: 'سایت باشگاه', hyperhelz: 'هایپر هلز', prism: 'پریسم', gta: 'GTA' },
@@ -1944,11 +1985,11 @@
         themeLabel: 'Toggle light / dark theme',
         altTemplate: (n) => `${n} sample`,
         services: [
-          { num: '01/05', title: 'AI video production', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'From the 56-second watercolor film “<b>Qatre</b>” to the 10-second “<b>Burger Montage</b>” ad.', proofBtn: 'See the samples ↗' },
-          { num: '02/05', title: 'Cinematic websites', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'Built for <b>Burger Restaurant</b>, <b>Nojeh Café</b> and the <b>Bodybuilding Gym</b>.', proofBtn: 'See the samples ↗' },
-          { num: '03/05', title: 'Video editing', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'Ad editing for <b>H2 PARFUM</b>, <b>H2 PRISM</b> and the <b>NOIR</b> fashion store.', proofBtn: 'See the samples ↗' },
-          { num: '04/05', title: 'App development', spec: 'IOS & ANDROID · NATIVE UX', proof: 'Built for “<b>Hala — Football Analysis</b>” and the “<b>Digital Loyalty Club</b>”.', proofBtn: 'See the samples ↗' },
-          { num: '05/05', title: 'White-label models', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'Under NDA, no samples can be shown. White-label projects only.', proofBtn: 'How we work' }
+          { num: '1/5', title: 'AI video production', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'From the 56-second watercolor film “<b>Qatre</b>” to the 10-second “<b>Burger Montage</b>” ad.', proofBtn: 'See the samples ↗' },
+          { num: '2/5', title: 'Cinematic websites', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'Built for <b>Burger Restaurant</b>, <b>Nojeh Café</b> and the <b>Bodybuilding Gym</b>.', proofBtn: 'See the samples ↗' },
+          { num: '3/5', title: 'Video editing', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'Ad editing for <b>H2 PARFUM</b>, <b>H2 PRISM</b> and the <b>NOIR</b> fashion store.', proofBtn: 'See the samples ↗' },
+          { num: '4/5', title: 'App development', spec: 'IOS & ANDROID · NATIVE UX', proof: 'Built for “<b>Hala — Football Analysis</b>” and the “<b>Digital Loyalty Club</b>”.', proofBtn: 'See the samples ↗' },
+          { num: '5/5', title: 'White-label models', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'Under NDA, no samples can be shown. White-label projects only.', proofBtn: 'How we work' }
         ],
         sections: ['Start', 'About', 'AI video production', 'Cinematic websites', 'Video editing', 'App development', 'White-label models', 'End'],
         samples: { qatre: 'Qatre', ramin: 'Ramin Burger', nozhe: 'Nojeh Café', noir: 'Noir', parfum: 'Parfum', hala: 'Hala', banger: 'Banger', loyalty: 'Loyalty App', gym: 'Gym Site', hyperhelz: 'Hyper Helz', prism: 'Prism', gta: 'GTA' },
@@ -1987,11 +2028,11 @@
         themeLabel: 'تبديل المظهر الفاتح / الداكن',
         altTemplate: (n) => `عينة ${n}`,
         services: [
-          { num: '٠١/٠٥', title: 'إنتاج الفيديو بالذكاء الاصطناعي', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'من فيلم «<b>قطرة</b>» المائي الذي مدته ٥٦ ثانية إلى إعلان «<b>مونتاج البرغر</b>» الذي مدته ١٠ ثوانٍ.', proofBtn: 'شاهد العينات ↖' },
-          { num: '٠٢/٠٥', title: 'مواقع سينمائية', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'نُفّذ لـ<b>مطعم البرغر</b> و<b>مقهى نوژه</b> و<b>نادي كمال الأجسام</b>.', proofBtn: 'شاهد العينات ↖' },
-          { num: '٠٣/٠٥', title: 'مونتاج الفيديو', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'مونتاج إعلانات لـ<b>H2 PARFUM</b> و<b>H2 PRISM</b> ومتجر <b>NOIR</b> للأزياء.', proofBtn: 'شاهد العينات ↖' },
-          { num: '٠٤/٠٥', title: 'تطوير التطبيقات', spec: 'IOS & ANDROID · NATIVE UX', proof: 'صُمم لـ«<b>هالا — تحليل كرة القدم</b>» و«<b>نادي العملاء الرقمي</b>».', proofBtn: 'شاهد العينات ↖' },
-          { num: '٠٥/٠٥', title: 'نماذج العلامة البيضاء', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'بسبب اتفاقية عدم الإفصاح، لا يمكن عرض أي عينات. مشاريع العلامة البيضاء فقط.', proofBtn: 'كيف نعمل؟' }
+          { num: '١/٥', title: 'إنتاج الفيديو بالذكاء الاصطناعي', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'من فيلم «<b>قطرة</b>» المائي الذي مدته ٥٦ ثانية إلى إعلان «<b>مونتاج البرغر</b>» الذي مدته ١٠ ثوانٍ.', proofBtn: 'شاهد العينات ↖' },
+          { num: '٢/٥', title: 'مواقع سينمائية', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'نُفّذ لـ<b>مطعم البرغر</b> و<b>مقهى نوژه</b> و<b>نادي كمال الأجسام</b>.', proofBtn: 'شاهد العينات ↖' },
+          { num: '٣/٥', title: 'مونتاج الفيديو', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'مونتاج إعلانات لـ<b>H2 PARFUM</b> و<b>H2 PRISM</b> ومتجر <b>NOIR</b> للأزياء.', proofBtn: 'شاهد العينات ↖' },
+          { num: '٤/٥', title: 'تطوير التطبيقات', spec: 'IOS & ANDROID · NATIVE UX', proof: 'صُمم لـ«<b>هالا — تحليل كرة القدم</b>» و«<b>نادي العملاء الرقمي</b>».', proofBtn: 'شاهد العينات ↖' },
+          { num: '٥/٥', title: 'نماذج العلامة البيضاء', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'بسبب اتفاقية عدم الإفصاح، لا يمكن عرض أي عينات. مشاريع العلامة البيضاء فقط.', proofBtn: 'كيف نعمل؟' }
         ],
         sections: ['البداية', 'تعريف', 'إنتاج الفيديو بالذكاء الاصطناعي', 'مواقع سينمائية', 'مونتاج الفيديو', 'تطوير التطبيقات', 'نماذج العلامة البيضاء', 'النهاية'],
         samples: { qatre: 'قطره', ramin: 'رامين برغر', nozhe: 'مقهى نوژه', noir: 'نوار', parfum: 'بارفوم', hala: 'هالا', banger: 'بانغر', loyalty: 'تطبيق الولاء', gym: 'موقع النادي', hyperhelz: 'هايبر هلز', prism: 'بريسم', gta: 'GTA' },
@@ -3185,7 +3226,7 @@
       const maxY = ScrollTrigger.maxScroll(window);
       // مقصد = بالای همان بخش + ۲۰ پیکسل — وسط پنجره‌ی ۴۰ پیکسلیِ تریگر بخش؛
       // وگرنه پرواز دقیقاً روی مرز تریگر می‌نشیند و گردکردنِ زیرپیکسلی onEnter را
-      // از دست می‌دهد و HUD/فیلم روی بخش قبلی می‌ماند (باگ v8-nav2: کپسول ۰۴/۰۵ ماند).
+      // از دست می‌دهد و HUD/فیلم روی بخش قبلی می‌ماند (باگ v8-nav2: کپسول ۴/۵ ماند).
       const targetY = sectionEls[chapter].getBoundingClientRect().top + window.scrollY + 20;
       const startY = window.scrollY;
       const dist = targetY - startY;
