@@ -984,6 +984,29 @@
       inset-inline-start: 8px;
     }
 
+    /* بج ویدیو روی کارت هایپر هلز — روی خود کارت تا از روی کارت معلوم باشد
+       ویدیو است (باگ حامد ۲۰۲۶-۱۲-۰۵: کارت سفید + ↗). متن کوتاه «ویدیو · ۹ ثانیه»
+       است چون متن کامل در کارت ۹۰px موبایل به ۲ خط می‌شکست و شلوغ می‌شد؛
+       متن کامل «پیش‌نمایش ویدیویی · ۹ ثانیه» در لایت‌باکس هست. pill تک‌خطی
+       پایین تصویر (تصویر ۸۸px؛ بج ~۲۱px، پس top: 61px آن را ۶px بالای
+       پایین تصویر می‌گذارد)، سمت مخالف آیکون پخش. */
+    .sample-card__vidbadge {
+      position: absolute;
+      z-index: 2;
+      top: 61px;
+      inset-inline-end: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(8, 8, 12, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: #d4af37;
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
     /* کارت فعال: آیکون پخش جای خود را به آیکون بزرگ‌نمایی می‌دهد (لمس دوباره = دیدن کامل) */
     .sample-card__expand {
       top: 8px;
@@ -1670,8 +1693,9 @@
              «اصلاً نمایش نداره، ۱ راست می‌ره تو سایت»). لمس کارت لایت‌باکسِ
              پوستر + دکمه‌ی «رفتن به سایت زنده» را باز می‌کند، نه پرش خام. -->
         <button type="button" class="sample-card" data-key="hyperhelz">
-          <img src="assets/images/sample-hyperhelz.jpg" alt="نمونه‌کار هایپر هلز" data-sample-img="hyperhelz">
-          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+          <img src="assets/images/sample-hyperhelz-v2.jpg" alt="نمونه‌کار هایپر هلز" data-sample-img="hyperhelz">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__vidbadge" aria-hidden="true">▶ ویدیو · ۹ ثانیه</span>
           <span class="sample-card__name" data-i18n-sample="hyperhelz">هایپر هلز</span>
         </button>
       </div>
@@ -2860,7 +2884,7 @@
       lbVideoEl.muted = true;
       // باگ ۱ (حامد ۲۰۲۶-۱۲-۰۴): پوستر فوری تا ویدیو لود شود صفحه سیاه نماند،
       // و پخش مقاوم — load() صریح + پخش فقط وقتی canplay شد، تا روی گوشی فریز نشود.
-      lbVideoEl.poster = 'assets/images/sample-hyperhelz.jpg';
+      lbVideoEl.poster = 'assets/images/sample-hyperhelz-v2.jpg';
       if (lbVidBadgeEl) lbVidBadgeEl.hidden = false;
       const src = 'assets/videos/sample-hyperhelz-scroll.mp4';
       if (lbVideoEl.getAttribute('src') !== src) {
