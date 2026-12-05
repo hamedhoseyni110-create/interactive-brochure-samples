@@ -525,24 +525,27 @@
 
     /* کارت شیشه‌ای جمع‌وجور برای ۵ بخش سرویس تا مرکز ویدیو باز بماند —
        نازک‌تر شد ۲۰۲۶-۱۲-۰۵ (حکم حامد: کارت خیلی بزرگ بود و روی هیرو می‌نشست):
-       عرض ۴۶۰→۳۸۰، شیشه روشن‌تر (۰٫۴۰→۰٫۲۶) + بلور ۱۴→۸ تا هیرو از پشتش دیده شود */
+       عرض ۴۶۰→۳۸۰، تیتر کوچک‌تر. و ۲۲:۴۱ همان شب: شیشه مرد — نور رنگی ویدیوی فصل
+       از پشت شیشه رد می‌شد و لکه‌ی روشن پشت تیتر سفید می‌انداخت («کادر رنگی بکش سیاهه»):
+       کارت مشکیِ مات و کاملاً پوشیده (#050507)، بدون بلور — دیگر چیزی از پشتش رد نمی‌شود */
     .service-card {
       max-width: 380px;
       padding: clamp(0.8rem, 1.5vw, 1.1rem) clamp(1rem, 2.2vw, 1.5rem);
       border-radius: 20px;
-      background: rgba(8, 8, 12, 0.26);
+      background: #050507;
       border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
       transform: translateY(22px);
       opacity: 0;
       transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, filter 0.7s ease, visibility 0s;
     }
 
-    /* حالت روشن — کارت ایستگاه هم روشن‌تر (۰٫۷۲→۰٫۵۵) تا هیرو از پشتش دیده شود */
+    /* حالت روشن — کارت هم مات و پوشیده می‌شود (دیگر چیزی از پشتش رد نمی‌شود)،
+       ولی سفیدِ گرم می‌ماند (#fffdf8) چون متن‌های کارت در روشن تیره‌اند و روی مشکی خوانا نبودند */
     [data-theme="light"] .service-card {
-      background: rgba(255, 253, 248, 0.55);
+      background: #fffdf8;
     }
 
     .section.is-visible .service-card {
@@ -1468,12 +1471,13 @@
         padding: 4.5rem 1.15rem 4.2rem;
       }
 
-      /* موبایل: کارت شیشه‌ای حذف می‌شود تا تیتر مستقیم روی ویدیو بنشیند و پرده دیده شود؛
-         کارت ۱۷۰ پیکسل بالا می‌آید (روی پرده) و کارت‌های نمونه ۹۰ پیکسل تا فاصله متعادل شود */
+      /* موبایل: کارت مشکیِ مات می‌شود (۲۲:۴۱ — لکه‌ی نور ویدیو پشت تیتر بود)؛
+         متن‌ها سفید می‌مانند و روی مشکی خوانا هستند؛ کارت ۱۵۰ پیکسل بالا می‌آید
+         (روی پرده) و کارت‌های نمونه ۹۰ پیکسل تا فاصله متعادل شود */
       .service-card {
         max-width: 100%;
         width: 100%;
-        background: transparent;
+        background: #050507;
         border-color: transparent;
         box-shadow: none;
         backdrop-filter: none;
