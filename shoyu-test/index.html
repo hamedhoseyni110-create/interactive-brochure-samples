@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سفر اسکرول H2 — تست ساختار Shoyu</title>
+<meta name="theme-color" content="#050507">
+<style>
+  /* Vazirmatn (local, variable font 100–900) — no CDN dependency */
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('vazirmatn-arabic.woff2') format('woff2');
+    font-weight: 100 900; font-style: normal; font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+  }
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('vazirmatn-latin.woff2') format('woff2');
+    font-weight: 100 900; font-style: normal; font-display: swap;
+    unicode-range: U+0000-00FF, U+2000-206F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  html, body { height: 100%; }
+  body {
+    background: #050507;
+    color: #f5f5f7;
+    font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --- Fixed 3D canvas (the ring), behind everything --- */
+  #scene-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; display: block;
+  }
+  .vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(5,5,7,0.65) 100%);
+  }
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%224%22/%3E%3C/filter%3E%3Crect width=%22200%22 height=%22200%22 filter=%22url(%23n)%22/%3E%3C/svg%3E');
+  }
+
+  /* --- Fixed header --- */
+  header {
+    position: fixed; top: 0; inset-inline: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.9rem 1.25rem;
+    background: linear-gradient(to bottom, rgba(5,5,7,0.85), rgba(5,5,7,0));
+    pointer-events: none;
+  }
+  header > * { pointer-events: auto; }
+  .logo { font-weight: 900; letter-spacing: 0.18em; font-size: 0.95rem; color: #f5f5f7; text-decoration: none; }
+  .logo b { color: #d4af37; }
+  nav { display: flex; gap: 1.4rem; }
+  nav a {
+    color: rgba(245,245,247,0.75); text-decoration: none; font-size: 0.85rem; font-weight: 700;
+  }
+  nav a:hover { color: #d4af37; }
+  .hud { display: flex; align-items: center; gap: 0.7rem; }
+  .hud-count { font-size: 0.85rem; font-weight: 700; color: rgba(245,245,247,0.85); letter-spacing: 0.08em; white-space: nowrap; }
+  .hud-bar { display: flex; gap: 4px; }
+  .hud-bar i { width: 14px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.18); }
+  .hud-bar i.on { background: #d4af37; }
+  .cta {
+    background: #d4af37; color: #1c1a17; border: 0; border-radius: 999px;
+    padding: 0.55rem 1.15rem; font-family: inherit; font-size: 0.85rem; font-weight: 900;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  @media (max-width: 767px) {
+    nav { display: none; }
+    .cta { display: none; }
+  }
+
+  main { position: relative; z-index: 10; }
+
+  section {
+    min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 6rem 1.25rem 4rem;
+  }
+  /* Hero: centred */
+  .hero { align-items: center; text-align: center; }
+  .eyebrow {
+    font-size: 0.8rem; letter-spacing: 0.35em; font-weight: 700;
+    color: rgba(212,175,55,0.95); margin-bottom: 1.1rem;
+  }
+  .hero-title {
+    font-size: clamp(2.6rem, 10vw, 5.5rem);
+    font-weight: 900; line-height: 1.15; color: #f5f5f7;
+    text-shadow: 0 4px 40px rgba(0,0,0,0.8);
+  }
+  .hero-title .gold {
+    color: #d4af37;
+    text-shadow: 0 0 32px rgba(212,175,55,0.5), 0 4px 40px rgba(0,0,0,0.8);
+  }
+  .hero-sub {
+    margin-top: 1.2rem; font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+    color: rgba(245,245,247,0.75);
+    text-shadow: 0 2px 16px rgba(0,0,0,0.85);
+  }
+  .scroll-hint {
+    margin-top: 3rem; display: inline-flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    color: rgba(245,245,247,0.85); font-size: 0.9rem;
+  }
+  .scroll-hint .pill {
+    background: rgba(255,253,248,0.88); color: #1c1a17; border-radius: 999px;
+    padding: 0.45rem 1.15rem; font-weight: 700;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .scroll-hint .chev { font-size: 1.3rem; line-height: 1; color: #d4af37; animation: bob 1.8s ease-in-out infinite; }
+
+  /* Station sections: card on one side, alternating */
+  .station { align-items: flex-start; }
+  .station.flip { align-items: flex-end; }
+  .service-card {
+    max-width: 380px; width: 100%;
+    background: #050507;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    padding: 1.1rem 1.4rem;
+    text-align: right;
+  }
+  .service-num {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.22em; color: #fff; margin-bottom: 0.55rem;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+  }
+  .service-title { font-size: 1.6rem; font-weight: 900; color: #fff; line-height: 1.3; }
+  .service-spec {
+    margin-top: 0.5rem; font-size: 0.8rem; letter-spacing: 0.08em;
+    color: rgba(245,245,247,0.8);
+  }
+  .service-proof {
+    margin-top: 0.8rem; font-size: 0.92rem; line-height: 1.9;
+    color: rgba(245,245,247,0.75);
+  }
+  .service-proof-btn {
+    margin-top: 1rem; display: inline-block;
+    background: none; border: 1px solid rgba(255,255,255,0.25);
+    color: #f5f5f7; border-radius: 999px; padding: 0.55rem 1.2rem;
+    font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  }
+
+  /* Closing */
+  .closing { align-items: center; text-align: center; }
+  .closing-title {
+    font-size: clamp(2rem, 7vw, 3.6rem); font-weight: 900; line-height: 1.25; color: #f5f5f7;
+    text-shadow: 0 4px 40px rgba(0,0,0,0.8);
+  }
+  .closing-title .gold { color: #d4af37; }
+  .closing-sub { margin-top: 1rem; color: rgba(245,245,247,0.75); font-size: 1.05rem; }
+  .closing .cta { margin-top: 1.8rem; font-size: 1rem; padding: 0.8rem 1.8rem; }
+  footer {
+    position: relative; z-index: 10; text-align: center;
+    padding: 2rem 1.25rem 2.5rem; color: rgba(245,245,247,0.45); font-size: 0.85rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sample-tag {
+    position: fixed; bottom: 0.9rem; inset-inline-start: 0.9rem; z-index: 20;
+    font-size: 0.75rem; font-weight: 700; color: #1c1a17;
+    background: rgba(255,253,248,0.9); border-radius: 999px; padding: 0.35rem 0.85rem;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-hint .chev { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+  <canvas id="scene-canvas"></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <div class="sample-tag">تست سفر Shoyu — نمونه</div>
+
+  <header>
+    <a class="logo" href="#top">H2 <b>STUDIO</b></a>
+    <nav>
+      <a href="#s2">ویدیوسازی</a>
+      <a href="#s4">سایت سینمایی</a>
+      <a href="#s5">تدوین</a>
+      <a href="#s8">تماس</a>
+    </nav>
+    <div class="hud">
+      <span class="hud-count" id="hudCount">۱ از ۸</span>
+      <span class="hud-bar" id="hudBar"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <a class="cta" href="#s8">شروع پروژه</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Station 1 — Hero / brand -->
+    <section class="hero" id="s1">
+      <p class="eyebrow">H2 STUDIO</p>
+      <h1 class="hero-title">ایده‌ات را سینمایی <span class="gold">بساز</span></h1>
+      <p class="hero-sub">ویدیوسازی با AI · سایت سینمایی · تدوین</p>
+      <div class="scroll-hint">
+        <span class="pill">اسکرول کن</span>
+        <span class="chev">⌄</span>
+      </div>
+    </section>
+
+    <!-- Station 2 — Video making -->
+    <section class="station" id="s2">
+      <article class="service-card">
+        <span class="service-num">۲/۸</span>
+        <h2 class="service-title">ویدیوسازی با AI</h2>
+        <p class="service-spec">VEO · FLOW · SEEDANCE</p>
+        <p class="service-proof">کارگردانی فنی و وسواس فریم‌به‌فریم — تیزرها و فیلم‌های کوتاه هوش مصنوعی.</p>
+        <button class="service-proof-btn" type="button">دیدن نمونه‌ها ↖</button>
+      </article>
+    </section>
+
+    <!-- Station 3 — AI video -->
+    <section class="station flip" id="s3">
+      <article class="service-card">
+        <span class="service-num">۳/۸</span>
+        <h2 class="service-title">ویدیوی AI</h2>
+        <p class="service-spec">TEASER · SHORT FILM</p>
+        <p class="service-proof">از ایده تا فریم نهایی — فیلم کوتاه، تیزر تبلیغاتی و موشن‌گرافیک سینمایی.</p>
+        <button class="service-proof-btn" type="button">دیدن نمونه‌ها ↖</button>
+      </article>
+    </section>
+
+    <!-- Station 4 — Cinematic site -->
+    <section class="station" id="s4">
+      <article class="service-card">
+        <span class="service-num">۴/۸</span>
+        <h2 class="service-title">سایت سینمایی</h2>
+        <p class="service-spec">SCROLL · 3D TUNNEL</p>
+        <p class="service-proof">سایت‌های اسکرول‌محور و تونل سه‌بعدی — سایتی که مثل فیلم دیده می‌شود.</p>
+        <button class="service-proof-btn" type="button">دیدن نمونه‌ها ↖</button>
+      </article>
+    </section>
+
+    <!-- Station 5 — Editing -->
+    <section class="station flip" id="s5">
+      <article class="service-card">
+        <span class="service-num">۵/۸</span>
+        <h2 class="service-title">تدوین ویدیو</h2>
+        <p class="service-spec">CUT · COLOR · KINETIC TYPE</p>
+        <p class="service-proof">تدوین ریتمیک، کینتیک تایپ و رنگ — ریتم تصویر روی ضرباهنگ داستان.</p>
+        <button class="service-proof-btn" type="button">دیدن نمونه‌ها ↖</button>
+      </article>
+    </section>
+
+    <!-- Station 6 — App building -->
+    <section class="station" id="s6">
+      <article class="service-card">
+        <span class="service-num">۶/۸</span>
+        <h2 class="service-title">اپلیکیشن‌سازی</h2>
+        <p class="service-spec">ORDER APP · TOUCH UI</p>
+        <p class="service-proof">اپلیکیشن‌های سفارش و رابط لمسی — ساده، سریع و خوش‌دست.</p>
+        <button class="service-proof-btn" type="button">دیدن نمونه‌ها ↖</button>
+      </article>
+    </section>
+
+    <!-- Station 7 — White-label -->
+    <section class="station flip" id="s7">
+      <article class="service-card">
+        <span class="service-num">۷/۸</span>
+        <h2 class="service-title">مدل وایت‌لیبل</h2>
+        <p class="service-spec">STRICT NDA · SOURCE DELIVERY</p>
+        <p class="service-proof">سیستم‌های طراحی و تولید وایت‌لیبل — برند شما، موتور ما.</p>
+        <button class="service-proof-btn" type="button">دیدن نمونه‌ها ↖</button>
+      </article>
+    </section>
+
+    <!-- Station 8 — Contact -->
+    <section class="station" id="s8">
+      <article class="service-card">
+        <span class="service-num">۸/۸</span>
+        <h2 class="service-title">تماس</h2>
+        <p class="service-spec">DIRECT BRIEF · WHATSAPP</p>
+        <p class="service-proof">پروژه‌ی بعدی‌ات را همین‌جا شروع کن — مستقیم با حامد حرف بزن.</p>
+        <button class="service-proof-btn" type="button">شروع گفتگو ↖</button>
+      </article>
+    </section>
+
+    <!-- Closing -->
+    <section class="closing" id="closing">
+      <h2 class="closing-title">پروژه‌ی بعدی‌ات را <span class="gold">همین‌جا</span> شروع کن</h2>
+      <p class="closing-sub">یک پیام بده؛ بقیه‌اش با ما.</p>
+      <a class="cta" href="#s8">شروع پروژه</a>
+    </section>
+  </main>
+
+  <footer>
+    H2 STUDIO — ساخته‌شده با نور · نمونه‌ی تست سفر Shoyu (ساختار اسکرول، محتوای H2)
+  </footer>
+
+  <script src="three.min.js"></script>
+  <script>
+    // ---------- H2 scroll journey (Shoyu structure, H2 content) ----------
+    // Shoyu's journey, rebuilt vanilla: ONE fixed full-screen 3D canvas;
+    // HTML scrolls normally over it; ONE smooth continuous scroll-linked
+    // camera flight (dolly/tilt/orbit, no pin/snap/jump); the hero object
+    // never disassembles — its parts ASSEMBLE as you scroll (Shoyu: 7
+    // toppings drop in, counter 01/07 + "N OF 7 IN THE BOWL"). Here the
+    // hero object is a golden ring (H2's light motif) and its 8 station
+    // beads light up one per station (counter N OF 8 + 8-dash bar).
+    (function () {
+      var canvas = document.getElementById('scene-canvas');
+      var isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x050507, 1);
+
+      var scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x050507, 0.038);
+      var camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
+
+      // --- lights: warm lantern key from above-right, cool fill from left ---
+      scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+      var key = new THREE.DirectionalLight(0xffd9a0, 1.25);
+      key.position.set(5, 8, 6);
+      scene.add(key);
+      var fill = new THREE.DirectionalLight(0x2a6a8a, 0.35);
+      fill.position.set(-6, 2, 4);
+      scene.add(fill);
+      var coreLight = new THREE.PointLight(0xd4af37, 1.6, 14, 2);
+      coreLight.position.set(0, 1.2, 0);
+      scene.add(coreLight);
+
+      // --- soft radial texture (glow / ember / bokeh / light pool) ---
+      function radialTex(inner, outer) {
+        var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        var g = c.getContext('2d');
+        var grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        grad.addColorStop(0, inner); grad.addColorStop(1, outer);
+        g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+      var glowTex = radialTex('rgba(255,255,255,1)', 'rgba(255,255,255,0)');
+
+      // --- ground: dark table disc + warm light pool + contact shadow ---
+      var ground = new THREE.Mesh(
+        new THREE.CircleGeometry(16, 48),
+        new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.9, metalness: 0.1 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = 0;
+      scene.add(ground);
+
+      var pool = new THREE.Mesh(
+        new THREE.PlaneGeometry(11, 11),
+        new THREE.MeshBasicMaterial({
+          map: radialTex('rgba(212,175,55,0.30)', 'rgba(212,175,55,0)'),
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        })
+      );
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.y = 0.02;
+      scene.add(pool);
+
+      // contact shadow: soft dark ellipse under the ring (moves with it)
+      var shadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.2, 2.2),
+        new THREE.MeshBasicMaterial({
+          map: radialTex('rgba(0,0,0,0.55)', 'rgba(0,0,0,0)'),
+          transparent: true, depthWrite: false
+        })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.03;
+      scene.add(shadow);
+
+      // --- the ring (hero object): golden torus, floating ---
+      var ringGroup = new THREE.Group();
+      ringGroup.position.y = 1.35;
+      var ring = new THREE.Mesh(
+        new THREE.TorusGeometry(2.2, 0.27, 32, 120),
+        new THREE.MeshStandardMaterial({
+          color: 0xd4af37, metalness: 0.9, roughness: 0.28,
+          emissive: 0x2a1c00, emissiveIntensity: 0.5
+        })
+      );
+      ringGroup.add(ring);
+      // inner core: bright heart + glow
+      var core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.5, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffe9b0 })
+      );
+      ringGroup.add(core);
+      var coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color: 0xd4af37, transparent: true, opacity: 0.55,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      coreGlow.scale.set(4.2, 4.2, 1);
+      ringGroup.add(coreGlow);
+      scene.add(ringGroup);
+
+      // --- 8 station beads around the ring (the "toppings") ---
+      var beads = [];
+      var beadGeo = new THREE.SphereGeometry(0.17, 20, 20);
+      for (var i = 0; i < 8; i++) {
+        var a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+        var m = new THREE.MeshStandardMaterial({
+          color: 0x1a1a1e, metalness: 0.6, roughness: 0.4,
+          emissive: 0xd4af37, emissiveIntensity: 0
+        });
+        var b = new THREE.Mesh(beadGeo, m);
+        b.position.set(Math.cos(a) * 3.35, 1.35 + Math.sin(a) * 3.35, 0);
+        b.userData.target = 0; // 0 = dim, 1 = lit
+        scene.add(b);
+        beads.push(b);
+      }
+
+      // --- embers: ambient drift, independent of scroll ---
+      var EMBERS = 320;
+      var ePos = new Float32Array(EMBERS * 3);
+      var eSpd = new Float32Array(EMBERS);
+      for (var j = 0; j < EMBERS; j++) {
+        ePos[j * 3] = (Math.random() - 0.5) * 13;
+        ePos[j * 3 + 1] = Math.random() * 8;
+        ePos[j * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
+        eSpd[j] = 0.12 + Math.random() * 0.3;
+      }
+      var eGeo = new THREE.BufferGeometry();
+      eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+      var embers = new THREE.Points(eGeo, new THREE.PointsMaterial({
+        map: glowTex, color: 0xffc95e, size: 0.14, transparent: true, opacity: 0.75,
+        blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+      }));
+      scene.add(embers);
+
+      // --- bokeh: large soft background glows ---
+      var bokehCols = [0x2a9d8f, 0xd4af37, 0xc0392b, 0x7c3aed, 0x0891b8];
+      var bokehs = [];
+      for (var k = 0; k < 12; k++) {
+        var s = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: bokehCols[k % bokehCols.length],
+          transparent: true, opacity: 0.07 + Math.random() * 0.09,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        var sc = 2.5 + Math.random() * 3.5;
+        s.scale.set(sc, sc, 1);
+        s.position.set((Math.random() - 0.5) * 18, 0.5 + Math.random() * 6, -5 - Math.random() * 5);
+        s.userData.base = s.material.opacity;
+        s.userData.ph = Math.random() * 6.28;
+        scene.add(s);
+        bokehs.push(s);
+      }
+
+      // --- camera flight: one continuous curve through 9 stops ---
+      // hero + 7 stations + closing (station 1 IS the hero)
+      var camPos = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(5.5, 2.0, 9.0),   // 0 hero (ring right, text left)
+        new THREE.Vector3(3.5, 1.5, 6.5),   // 1 s2 video (dolly in, ring left)
+        new THREE.Vector3(-2.0, 3.0, 6.0),  // 2 s3 ai video (orbit, tilt up)
+        new THREE.Vector3(0.5, 6.5, 4.5),   // 3 s4 site (high, near top-down)
+        new THREE.Vector3(1.5, 0.8, 4.2),   // 4 s5 edit (low close-up)
+        new THREE.Vector3(-4.5, 2.0, 5.5),  // 5 s6 app (orbit left)
+        new THREE.Vector3(2.5, 4.0, 7.5),   // 6 s7 white-label (pull back)
+        new THREE.Vector3(0.0, 1.2, 9.5),   // 7 s8 contact (low wide)
+        new THREE.Vector3(0.0, 3.5, 12.0)   // 8 closing (widest distant)
+      ]);
+      var camLook = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.0, 0.6, 0),
+        new THREE.Vector3(0.8, 0.5, 0),
+        new THREE.Vector3(0.5, 0.3, 0),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0.4, 0),
+        new THREE.Vector3(0.8, 0.5, 0),
+        new THREE.Vector3(0, 0.5, 0),
+        new THREE.Vector3(0, 0.8, 0),
+        new THREE.Vector3(0, 0.5, 0)
+      ]);
+
+      // --- HUD: N OF 8 + 8-dash bar ---
+      var hudCount = document.getElementById('hudCount');
+      var hudDashes = Array.prototype.slice.call(document.querySelectorAll('#hudBar i'));
+      var FA = ['۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸'];
+      // sections in journey order (s1..s8 + closing) for the active-station read
+      var secEls = ['s1','s2','s3','s4','s5','s6','s7','s8','closing'].map(function (id) {
+        return document.getElementById(id);
+      });
+
+      var target = 0, smooth = 0;
+      function progress() {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      }
+      window.addEventListener('scroll', function () { target = progress(); }, { passive: true });
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        target = progress();
+      });
+
+      var clock = new THREE.Clock();
+      var tmpPos = new THREE.Vector3(), tmpLook = new THREE.Vector3();
+      function tick() {
+        requestAnimationFrame(tick);
+        var dt = Math.min(0.05, clock.getDelta());
+        var t = clock.getElapsedTime();
+
+        // smooth scroll progress (buttery, like Shoyu's continuous flight)
+        // TIME-based lerp (not per-frame): on a slow device the camera/HUD
+        // must still track the scroll — a per-frame factor lags badly at
+        // low fps (desktop headless showed HUD 6/8 at the bottom).
+        smooth += (target - smooth) * (reduced ? 1 : (1 - Math.exp(-dt * 4)));
+        var u = Math.min(1, Math.max(0, smooth));
+
+        // camera flight
+        camPos.getPoint(u, tmpPos);
+        camLook.getPoint(u, tmpLook);
+        camera.position.copy(tmpPos);
+        camera.lookAt(tmpLook);
+
+        // ring: gentle sway + slow scroll-linked turn (never fully edge-on)
+        ringGroup.rotation.y = Math.sin(t * 0.25) * 0.3 + u * 0.9;
+        ringGroup.rotation.x = Math.sin(t * 0.18) * 0.12;
+        ringGroup.position.y = 1.35 + Math.sin(t * 0.5) * 0.08;
+
+        // core pulse (breathing)
+        var pulse = 1 + 0.1 * Math.sin(t * 1.2);
+        core.scale.set(pulse, pulse, pulse);
+        coreGlow.material.opacity = 0.45 + 0.15 * Math.sin(t * 1.2);
+        coreLight.intensity = 1.4 + 0.4 * Math.sin(t * 1.2);
+
+        // beads + HUD follow the STATION in view (not raw scroll progress):
+        // the card you're reading is the station — so the HUD number and
+        // the lit beads match it (Shoyu's counter likewise names the step
+        // you're on; the "in the bowl" count only lags by design there).
+        var midY = window.innerHeight / 2;
+        var active = 1;
+        for (var s = 0; s < 9; s++) {
+          var r = secEls[s].getBoundingClientRect();
+          if (r.top <= midY && r.bottom >= midY) { active = Math.min(8, s + 1); break; }
+          if (r.top > midY) break; // past the viewport centre
+          active = Math.min(8, s + 1);
+        }
+        var lit = active;
+        for (var i = 0; i < 8; i++) {
+          var b = beads[i];
+          var want = i < lit ? 1 : 0;
+          b.material.emissiveIntensity += (want * 1.6 - b.material.emissiveIntensity) * 0.08;
+          b.material.color.setHex(b.material.emissiveIntensity > 0.8 ? 0xd4af37 : 0x1a1a1e);
+        }
+        // HUD
+        hudCount.textContent = FA[lit - 1] + ' از ۸';
+        for (var d = 0; d < 8; d++) hudDashes[d].classList.toggle('on', d < lit);
+
+        // embers drift up, wrap around (ambient, independent of scroll)
+        if (!reduced) {
+          var arr = eGeo.attributes.position.array;
+          for (var e = 0; e < EMBERS; e++) {
+            arr[e * 3 + 1] += eSpd[e] * dt;
+            arr[e * 3] += Math.sin(t * 0.6 + e) * 0.0015;
+            if (arr[e * 3 + 1] > 8) arr[e * 3 + 1] = 0;
+          }
+          eGeo.attributes.position.needsUpdate = true;
+        }
+
+        // bokeh breathe
+        for (var q = 0; q < bokehs.length; q++) {
+          var bk = bokehs[q];
+          bk.material.opacity = bk.userData.base * (0.8 + 0.2 * Math.sin(t * 0.4 + bk.userData.ph));
+        }
+
+        renderer.render(scene, camera);
+      }
+      target = progress();
+      tick();
+    })();
+  </script>
+</body>
+</html>
