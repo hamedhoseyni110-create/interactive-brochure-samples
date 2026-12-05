@@ -39,6 +39,25 @@
       --on-prism: #08131a;
       --spray-a: 0.24;
     }
+
+    /* حالت روشن — استودیوی گرم: پس‌زمینه‌ی گرم، شیشه‌ی روشن، متن تیره */
+    [data-theme="light"] {
+      --bg: #F4F1EA;
+      --bg-soft: #fffdf8;
+      --text: #1c1a17;
+      --muted: rgba(28, 26, 23, 0.68);
+      --glass: rgba(255, 253, 248, 0.72);
+      --glass-strong: rgba(255, 253, 248, 0.88);
+      --border: rgba(28, 26, 23, 0.14);
+      --prism-glow: rgba(34, 211, 238, 0.35);
+      /* روی پس‌زمینه‌ی روشن، گرادیان تیره‌تر می‌شود تا خوانا بماند + نوشته‌ی روی دکمه سفید */
+      --prism-a: #059669;
+      --prism-b: #0891b2;
+      --prism-c: #7c3aed;
+      --on-prism: #ffffff;
+      --spray-a: 0.18;
+    }
+
     /* گرادیان منشوری متحرک — جریان نور روی دکمه‌ها، تیتر و نوار پیشرفت */
     @keyframes prismFlow {
       0% { background-position: 0% 50%; }
@@ -89,6 +108,14 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
+
+    /* ساختار B — پس‌زمینه‌ی گالری به‌جای کرم تخت (فقط روشن): گرادیان گرم ملایم
+       (کرم روشن مرکز → کمی تیره‌تر در لبه‌ها) + بافت ریز کاغذ/فیلم */
+    [data-theme="light"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"), radial-gradient(120% 90% at 50% 38%, #F8F5EE 0%, #F4F1EA 55%, #EAE4D6 100%);
+      background-size: 140px 140px, auto;
+    }
+
     /* بوم سه‌بعدی ثابت در پس‌زمینه */
     #scene-canvas {
       position: fixed;
@@ -110,6 +137,13 @@
         radial-gradient(circle at 50% 45%, rgba(5, 5, 7, 0) 45%, rgba(5, 5, 7, 0.68) 100%),
         linear-gradient(to top, rgba(5, 5, 7, 0.78) 0%, rgba(5, 5, 7, 0.15) 32%, rgba(5, 5, 7, 0) 60%);
     }
+
+    /* حالت روشن: وینیت حذف می‌شود (صفحه‌ی سفید مثل تلویزیون خاموش نشود) */
+    [data-theme="light"] .cinema-vignette {
+      display: none;
+    }
+
+    /* قاب گالری در حالت روشن — پرده‌ها مثل نمایشگرهای موزه در فضای روشن قاب می‌گیرند */
     .gallery-frame {
       position: fixed;
       inset: 0;
@@ -120,6 +154,10 @@
         inset 0 0 0 1px rgba(28, 26, 23, 0.14),
         inset 0 0 70px rgba(28, 26, 23, 0.10);
     }
+    [data-theme="light"] .gallery-frame {
+      display: block;
+    }
+
     /* اسپری رنگ — مهِ رنگی مهارشده در قسمت‌های خالی (حداکثر ۳ لکه، حداکثر ۲ رنگ در یک جا) */
     .spray-blob {
       position: absolute;
@@ -277,7 +315,44 @@
       background-size: 300% 100%;
       animation: prismFlow 7s ease-in-out infinite;
       color: var(--on-prism);
-    }    
+    }
+
+    .theme-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .theme-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .theme-btn__sun {
+      display: none;
+    }
+
+    [data-theme="light"] .theme-btn__sun {
+      display: block;
+    }
+
+    [data-theme="light"] .theme-btn__moon {
+      display: none;
+    }
+
+    
 
     /* لایه‌ی محتوای HTML روی بوم سه‌بعدی */
     main {
@@ -406,6 +481,13 @@
     .lang-en .outro-title {
       font-size: clamp(0.75rem, 3vw, 1.8rem);
     }
+
+    /* حالت روشن: جمله‌ی پایانی تیره می‌شود (سفید روی سفید خوانا نبود) */
+    [data-theme="light"] .outro-title {
+      color: #1c1a17;
+      text-shadow: 0 2px 16px rgba(255, 255, 255, 0.8);
+    }
+
     .outro-word {
       display: inline-block;
       opacity: 0;
@@ -459,6 +541,13 @@
       opacity: 0;
       transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, filter 0.7s ease, visibility 0s;
     }
+
+    /* حالت روشن — کارت هم مات و پوشیده می‌شود (دیگر چیزی از پشتش رد نمی‌شود)،
+       ولی سفیدِ گرم می‌ماند (#fffdf8) چون متن‌های کارت در روشن تیره‌اند و روی مشکی خوانا نبودند */
+    [data-theme="light"] .service-card {
+      background: #fffdf8;
+    }
+
     .section.is-visible .service-card {
       transform: translateY(0);
       opacity: 1;
@@ -542,7 +631,12 @@
     .outro-sub b {
       font-weight: 600;
       color: rgba(245, 245, 247, 0.95);
-    }    /* کلمه‌ی اکسنت تیتر («بساز») — طلایی در متن DOM؛ ذره‌ها را ماژول طلایی می‌کند */
+    }
+    /* زیرنویس پایینِ فیلم روی پس‌زمینه‌ی صفحه می‌نشیند، نه روی ویدیو — در روشن
+       باید جوهر تیره باشد (ساختار B آن را سفید نگه داشته بود و روی کرم محو می‌شد) */
+    [data-theme="light"] .outro-sub { color: rgba(20, 20, 24, 0.78); }
+    [data-theme="light"] .outro-sub b { color: rgba(20, 20, 24, 0.95); }
+    /* کلمه‌ی اکسنت تیتر («بساز») — طلایی در متن DOM؛ ذره‌ها را ماژول طلایی می‌کند */
     .hero-title .title-accent,
     .outro-title .title-accent { color: #d4af37; }
     /* پنجره‌های رویی — دراور خلاصه‌ی پروژه + «چطور کار می‌کنیم؟» */
@@ -608,7 +702,11 @@
     .hud-rail__btn.is-active::before {
       width: 12px; height: 12px; background: #fff;
       box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
-    }    .hud-rail__label {
+    }
+    [data-theme="light"] .hud-rail::before { background: rgba(28, 26, 23, 0.18); }
+    [data-theme="light"] .hud-rail__btn::before { background: rgba(28, 26, 23, 0.35); }
+    [data-theme="light"] .hud-rail__btn.is-active::before { background: #1c1a17; box-shadow: 0 0 10px rgba(28, 26, 23, 0.35); }
+    .hud-rail__label {
       position: absolute; left: 36px; top: 50%; transform: translateY(-50%);
       white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--text);
       background: var(--glass-strong); border: 1px solid var(--border); border-radius: 999px;
@@ -656,7 +754,9 @@
       background: transparent; border: none; border-radius: 12px; padding: 8px 10px;
       cursor: pointer; color: var(--text); font-family: inherit;
     }
-    .nav-row:hover, .nav-row:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }    .nav-row__thumb { width: 48px; height: 28px; border-radius: 6px; overflow: hidden; flex: none; background: var(--glass); }
+    .nav-row:hover, .nav-row:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }
+    [data-theme="light"] .nav-row:hover, [data-theme="light"] .nav-row:focus-visible { background: rgba(28, 26, 23, 0.06); }
+    .nav-row__thumb { width: 48px; height: 28px; border-radius: 6px; overflow: hidden; flex: none; background: var(--glass); }
     .nav-row__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
     .nav-row__num { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; opacity: 0.6; white-space: nowrap; }
     .nav-row__num:empty { display: none; }
@@ -685,6 +785,46 @@
     }
     .site-footer a { color: inherit; text-decoration: none; }
     .site-footer a:hover { text-decoration: underline; }
+
+    /* حالت روشن روی دسکتاپ: متن‌های کارت شیشه‌ای تیره می‌شوند (سفید روی کارتِ روشن خوانا نبود)؛
+       روی موبایل کارت شفاف است و همین متن‌ها روی ویدیوی تیره می‌نشینند، پس سفید می‌مانند */
+    @media (min-width: 768px) {
+      [data-theme="light"] .service-num {
+        color: #1c1a17;
+        text-shadow: none;
+      }
+      [data-theme="light"] .service-spec {
+        color: rgba(28, 26, 23, 0.8);
+        text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.9);
+      }
+      [data-theme="light"] .service-proof {
+        color: rgba(28, 26, 23, 0.75);
+      }
+      [data-theme="light"] .service-proof b {
+        color: rgba(28, 26, 23, 0.95);
+      }
+    }
+
+    /* حالت روشن (همه‌ی اندازه‌ها): فوتر روی پس‌زمینه‌ی روشن تیره می‌شود.
+       ساختار B: زیرتیتر پایان روی صحنه‌ی تاریک می‌نشیند، پس در روشن هم سفید می‌ماند
+       (تیره روی ویدیوی تیره خوانا نبود — باگ بازبینی) */
+
+    [data-theme="light"] .site-footer {
+      color: rgba(28, 26, 23, 0.55);
+    }
+    /* راهنمای اسکرول روی صحنه‌ی تاریک می‌نشیند (ساختار B: فیلم تیره است)، پس در روشن هم سفید می‌ماند
+       — تیره روی فیلم تیره خوانا نبود (باگ بازبینی ۰۵:۲۰: «اسکرول کن» در روشن محو بود) */
+    [data-theme="light"] .scroll-hint {
+      color: #fff;
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9), 0 0 24px rgba(0, 0, 0, 0.6);
+    }
+    /* حالت روشن: نام و نقش‌ها تیره می‌شوند (چت‌جی‌پی‌تی یافته‌ی ۵ — متن سفید روی
+       پس‌زمینه‌ی روشن با هاله‌ی تیره هم خوانا نبود)؛ سایه حذف می‌شود */
+    [data-theme="light"] .intro-name,
+    [data-theme="light"] .intro-role {
+      color: var(--text);
+      text-shadow: none;
+    }
 
     /* هوک موشن‌تایپوگرافی — [data-motion-title]: نقطه‌ی اتصال درمان ذرات گوی (نمونه‌ی نئون)؛
        متن همیشه از دیکشنری می‌آید (هر سه زبان، فرم ثابت) و حروف فارسی/عربی هرگز جدا نمی‌شوند */
@@ -1365,7 +1505,7 @@
       }
       /* ساختار B — موقع پیش‌نمایش نمونه، سایه محو می‌شود تا ویدیوی نمونه تیره نشود */
       .service-section.is-previewing .scene-scrim { opacity: 0; }
-      /* ساختار B — هر متنی که روی ویدیوست سفید می‌ماند */
+      /* ساختار B — هر متنی که روی ویدیوست، حتی در روشن هم سفید می‌ماند */
       .service-proof-btn { color: #f5f5f7; }
       /* حذف ۰۲/۰۵ تکراری روی موبایل (کپسول HUD آن را نگه می‌دارد) */
       .service-num { display: none; }
@@ -1409,6 +1549,10 @@
         <button type="button" class="lang-btn" data-lang="en">EN</button>
         <button type="button" class="lang-btn" data-lang="ar">AR</button>
       </div>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="تغییر تم روشن / تیره" data-i18n-aria="themeLabel">
+        <svg class="theme-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="theme-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
     </div>
   </header>
 
@@ -1723,7 +1867,7 @@
     gsap.registerPlugin(ScrollTrigger);
 
     // ---------------------------------------------------------
-    // ۰. سه زبان — یک دیکشنری مرکزی
+    // ۰. سه زبان + تم روشن/تیره — یک دیکشنری مرکزی
     // ---------------------------------------------------------
     const I18N = {
       fa: {
@@ -1754,6 +1898,7 @@
         film: 'فیلم',
         close: 'بستن',
         navLabel: 'ناوبری بخش‌ها',
+        themeLabel: 'تغییر تم روشن / تیره',
         altTemplate: (n) => `نمونه‌کار ${n}`,
         services: [
           { num: '۰۱/۰۵', title: 'ویدیوسازی با AI', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'از فیلم آبرنگی ۵۶ ثانیه‌ای «<b>قطره</b>» تا تبلیغ ۱۰ ثانیه‌ای «<b>مونتاژ برگر</b>».', proofBtn: 'دیدن نمونه‌ها ↖' },
@@ -1796,6 +1941,7 @@
         film: 'Film',
         close: 'Close',
         navLabel: 'Section navigation',
+        themeLabel: 'Toggle light / dark theme',
         altTemplate: (n) => `${n} sample`,
         services: [
           { num: '01/05', title: 'AI video production', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'From the 56-second watercolor film “<b>Qatre</b>” to the 10-second “<b>Burger Montage</b>” ad.', proofBtn: 'See the samples ↗' },
@@ -1838,6 +1984,7 @@
         film: 'الفيلم',
         close: 'إغلاق',
         navLabel: 'التنقل بين الأقسام',
+        themeLabel: 'تبديل المظهر الفاتح / الداكن',
         altTemplate: (n) => `عينة ${n}`,
         services: [
           { num: '٠١/٠٥', title: 'إنتاج الفيديو بالذكاء الاصطناعي', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'من فيلم «<b>قطرة</b>» المائي الذي مدته ٥٦ ثانية إلى إعلان «<b>مونتاج البرغر</b>» الذي مدته ١٠ ثوانٍ.', proofBtn: 'شاهد العينات ↖' },
@@ -1983,29 +2130,34 @@
       try { localStorage.setItem('h2-lang', lang); } catch (e) {}
     }
 
-    // تم همیشه تیره است — حالت روشن ۲۰۲۶-۱۲-۰۵ کاملاً حذف شد (حکم حامد: سایت ذاتاً
-    // تاریک/سینمایی است و تم روشن قابل درست‌شدنِ خوب نیست؛ اگر روزی تم روشنِ واقعی
-    // خواست، جداگانه ساخته می‌شود). هر تمِ روشنِ ذخیره‌شده‌ی قبلی هم پاک می‌شود.
-    function applyTheme() {
-      currentTheme = 'dark';
-      document.documentElement.dataset.theme = 'dark';
-      scene.background.setHex(0x050507);
-      if (scene.fog) scene.fog.color.setHex(0x050507);
-      particleMat.color.setHex(0x22d3ee);
+    // تم روشن/تیره — رنگ‌های صحنه‌ی سه‌بعدی هم با تم هماهنگ می‌شوند
+    function applyTheme(theme) {
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = currentTheme;
+      const light = currentTheme === 'light';
+      const bgHex = light ? 0xF4F1EA : 0x050507;
+      scene.background.setHex(bgHex);
+      if (scene.fog) scene.fog.color.setHex(bgHex);
+      particleMat.color.setHex(light ? 0x0e7490 : 0x22d3ee);
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', '#050507');
-      try { localStorage.removeItem('h2-theme'); } catch (e) {}
+      if (meta) meta.setAttribute('content', light ? '#F4F1EA' : '#050507');
+      try { localStorage.setItem('h2-theme', currentTheme); } catch (e) {}
     }
 
     // اتصال کنترل‌های هدر
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
     });
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
 
-    // زبان ذخیره‌شده (اگر بود) — پیش‌فرض فارسی
+    // زبان/تم ذخیره‌شده (اگر بود) — پیش‌فرض فارسی + تیره
     try {
       const savedLang = localStorage.getItem('h2-lang');
       if (savedLang && I18N[savedLang]) currentLang = savedLang;
+      const savedTheme = localStorage.getItem('h2-theme');
+      if (savedTheme) currentTheme = savedTheme;
     } catch (e) {}
 
     // ---------------------------------------------------------
@@ -2891,7 +3043,7 @@
       }
     });
 
-    // اعمال زبان ذخیره‌شده (یا پیش‌فرض فارسی) + تم تیره پیش از شروع
+    // اعمال زبان و تم ذخیره‌شده (یا پیش‌فرض فارسی + تیره) پیش از شروع
     applyLanguage(currentLang);
     applyTheme(currentTheme);
 
@@ -3307,7 +3459,9 @@
     const stationFogColor = new THREE.Color();
 
     // چرخه‌ی رنگ زنده‌ی ذرات و نور محیطی بین سه رنگ فیلم (زمردی → فیروزه‌ای → بنفش)
+    // در حالت روشن نسخه‌های تیره‌تر همان رنگ‌ها تا روی پس‌زمینه‌ی روشن خوانا بمانند
     const prismCycleDark = [new THREE.Color(0x34d399), new THREE.Color(0x22d3ee), new THREE.Color(0xa78bfa)];
+    const prismCycleLight = [new THREE.Color(0x059669), new THREE.Color(0x0891b2), new THREE.Color(0x7c3aed)];
     const prismCycleTmp = new THREE.Color();
 
     function animate() {
@@ -3355,10 +3509,11 @@
       // کلاد S11: سحابیِ نامرئی رسم نمی‌شود — پنج مشِ تمام‌صفحه با opacity 0 بیهوده رستر می‌شدند
       for (let i = 0; i < nebulaMeshes.length; i++) nebulaMeshes[i].visible = nebulaMaterials[i].opacity > 0.01;
 
-      // مه و پس‌زمینه از دفتر صحنه — ۷۰٪ به سمت مه‌ی فصل (صحنه‌ی سه‌بعدی همیشه تیره می‌ماند)
+      // مه و پس‌زمینه از دفتر صحنه — با رنگ پایه‌ی تم ترکیب می‌شود
+      // (روشن: ۲۵٪ به سمت مه‌ی فصل؛ تیره: ۷۰٪ — صحنه‌ی سه‌بعدی همیشه تیره می‌ماند)
       stationFogColor.setHex(cs.fogHex);
-      fogTargetColor.setHex(0x050507)
-        .lerp(stationFogColor, 0.7);
+      fogTargetColor.setHex(currentTheme === 'light' ? 0xF4F1EA : 0x050507)
+        .lerp(stationFogColor, currentTheme === 'light' ? 0.25 : 0.7);
       const kFog = 1 - Math.exp(-2 * dt);
       scene.fog.color.lerp(fogTargetColor, kFog);
       scene.background.lerp(fogTargetColor, kFog);
@@ -3401,7 +3556,7 @@
         particleSpin += dt * 0.012 * cs.particleSpeed;
         particles.rotation.z = particleSpin;
         // رنگ زنده: ذرات و نور محیطی هر ۲۴ ثانیه بین سه رنگ فیلم می‌چرخند
-        const palette = prismCycleDark;
+        const palette = currentTheme === 'light' ? prismCycleLight : prismCycleDark;
         const cycleT = ((elapsed % 24) / 24) * 3;
         const cycleI = Math.floor(cycleT) % 3;
         const cycleF = cycleT - Math.floor(cycleT);
