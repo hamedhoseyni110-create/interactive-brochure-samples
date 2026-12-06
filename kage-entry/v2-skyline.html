@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ورودی کیج ۲ — بام شهر</title>
+<meta name="theme-color" content="#0a0d16">
+<style>
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('vazirmatn-arabic.woff2') format('woff2');
+    font-weight: 100 900; font-style: normal; font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+  }
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('vazirmatn-latin.woff2') format('woff2');
+    font-weight: 100 900; font-style: normal; font-display: swap;
+    unicode-range: U+0000-00FF, U+2000-206F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #0a0d16; color: #f5f5f7;
+    font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    overflow: hidden; -webkit-font-smoothing: antialiased;
+  }
+  #scene-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(5,6,12,0.6) 100%);
+  }
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay;
+    background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%224%22/%3E%3C/filter%3E%3Crect width=%22200%22 height=%22200%22 filter=%22url(%23n)%22/%3E%3C/svg%3E');
+  }
+  main {
+    position: relative; z-index: 10; height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 1.25rem;
+  }
+  .eyebrow { font-size: 0.8rem; letter-spacing: 0.35em; font-weight: 700; color: rgba(255,190,90,0.95); margin-bottom: 1.1rem; }
+  .hero-title {
+    font-size: clamp(2.6rem, 10vw, 5.5rem); font-weight: 900; line-height: 1.15; color: #f5f5f7;
+    text-shadow: 0 4px 40px rgba(0,0,0,0.9);
+  }
+  .hero-title .gold { color: #d4af37; text-shadow: 0 0 32px rgba(212,175,55,0.55), 0 4px 40px rgba(0,0,0,0.9); }
+  .hero-sub {
+    margin-top: 1.2rem; font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+    color: rgba(245,245,247,0.78); text-shadow: 0 2px 16px rgba(0,0,0,0.9);
+  }
+  .scroll-hint { margin-top: 3rem; display: inline-flex; flex-direction: column; align-items: center; gap: 0.4rem; color: rgba(245,245,247,0.85); font-size: 0.9rem; }
+  .scroll-hint .pill {
+    background: rgba(255,253,248,0.88); color: #1c1a17; border-radius: 999px;
+    padding: 0.45rem 1.15rem; font-weight: 700;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .scroll-hint .chev { font-size: 1.3rem; line-height: 1; color: #d4af37; animation: bob 1.8s ease-in-out infinite; }
+  .sample-tag {
+    position: fixed; bottom: 0.9rem; inset-inline-start: 0.9rem; z-index: 20;
+    font-size: 0.75rem; font-weight: 700; color: #1c1a17;
+    background: rgba(255,253,248,0.9); border-radius: 999px; padding: 0.35rem 0.85rem;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .scroll-hint .chev { animation: none; } }
+</style>
+</head>
+<body>
+  <canvas id="scene-canvas"></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <div class="sample-tag">ورودی کیج ۲ — بام شهر</div>
+  <main>
+    <p class="eyebrow">H2 STUDIO</p>
+    <h1 class="hero-title">ایده‌ات را سینمایی <span class="gold">بساز</span></h1>
+    <p class="hero-sub">ویدیوسازی با AI · سایت سینمایی · تدوین</p>
+    <div class="scroll-hint">
+      <span class="pill">اسکرول کن</span>
+      <span class="chev">⌄</span>
+    </div>
+  </main>
+
+  <script src="three.min.js"></script>
+  <script>
+    // ---------- Kage entry 2: rooftop skyline ----------
+    // A REAL night city: you stand on a rooftop, the parapet at your feet,
+    // and the city falls away in layers — near buildings dark with a few
+    // warm lit windows, far towers dissolving into fog, a big moon above.
+    // Depth comes from the LAYERS + fog, not from hiding the scene.
+    (function () {
+      var canvas = document.getElementById('scene-canvas');
+      var isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x0a0d16, 1);
+
+      var scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0a0d16, 0.016);
+      var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 3.2, 6);
+      camera.lookAt(0, 4.5, -40);
+
+      // --- lights: cool moonlight + faint warm bounce from the city ---
+      scene.add(new THREE.AmbientLight(0x33405c, 0.7));
+      var moon = new THREE.DirectionalLight(0x9db8ff, 0.55);
+      moon.position.set(-8, 14, 6);
+      scene.add(moon);
+      var cityGlow = new THREE.PointLight(0xffb347, 0.5, 60, 2);
+      cityGlow.position.set(0, 2, -25);
+      scene.add(cityGlow);
+
+      function radialTex(inner, outer) {
+        var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        var g = c.getContext('2d');
+        var grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        grad.addColorStop(0, inner); grad.addColorStop(1, outer);
+        g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+      var glowTex = radialTex('rgba(255,255,255,1)', 'rgba(255,255,255,0)');
+
+      // --- building-face texture: dark facade + DENSE grid of small windows ---
+      // (v1 verdict: 5x12 large windows read as a regular game grid. Real
+      // facades have many SMALL windows, varied brightness, curtains.)
+      function facadeTexture(litRatio, tone) {
+        var c = document.createElement('canvas'); c.width = 256; c.height = 512;
+        var g = c.getContext('2d');
+        g.fillStyle = tone; g.fillRect(0, 0, 256, 512);
+        var cols = 10, rows = 26;
+        var ww = 256 / cols, hh = 512 / rows;
+        for (var r = 0; r < rows; r++) {
+          for (var col = 0; col < cols; col++) {
+            var lit = Math.random() < litRatio;
+            if (lit) {
+              var warm = Math.random() < 0.85;
+              var a = 0.45 + Math.random() * 0.55;
+              // some windows half-curtained (darker lower half)
+              var curtained = Math.random() < 0.3;
+              g.fillStyle = warm
+                ? 'rgba(255,' + (165 + Math.floor(Math.random() * 55)) + ',75,' + a + ')'
+                : 'rgba(165,195,255,' + (a * 0.8) + ')';
+              g.fillRect(col * ww + 4, r * hh + 4, ww - 8, hh - 8);
+              if (curtained) {
+                g.fillStyle = 'rgba(10,10,14,0.65)';
+                g.fillRect(col * ww + 4, r * hh + hh / 2, ww - 8, hh / 2 - 4);
+              }
+            } else {
+              g.fillStyle = 'rgba(8,10,16,0.9)';
+              g.fillRect(col * ww + 4, r * hh + 4, ww - 8, hh - 8);
+            }
+          }
+        }
+        var tex = new THREE.CanvasTexture(c);
+        return tex;
+      }
+      var facades = [
+        facadeTexture(0.28, '#0e1016'),
+        facadeTexture(0.18, '#0c0e14'),
+        facadeTexture(0.38, '#101218')
+      ];
+
+      // --- the city: layers of buildings receding into fog ---
+      var buildings = [];
+      function building(x, z, w, h, d, texIdx) {
+        var tex = facades[texIdx % facades.length];
+        var mat = new THREE.MeshStandardMaterial({
+          map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.85,
+          roughness: 0.9, metalness: 0.1
+        });
+        var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, h / 2 - 2, z);
+        scene.add(m);
+        buildings.push(m);
+        // rooftop clutter (water tower / AC box / antenna) — breaks the flat slab
+        if (Math.random() < 0.7) {
+          var cw = 0.8 + Math.random() * 1.2, ch = 0.7 + Math.random() * 1.1;
+          var clutter = new THREE.Mesh(
+            new THREE.BoxGeometry(cw, ch, cw),
+            new THREE.MeshStandardMaterial({ color: 0x12141a, roughness: 0.9 })
+          );
+          clutter.position.set(x + (Math.random() - 0.5) * (w - cw - 0.6), h - 2 + ch / 2, z + (Math.random() - 0.5) * (d - cw - 0.6));
+          scene.add(clutter);
+        }
+        if (Math.random() < 0.4) {
+          var ant = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.03, 0.05, 2.2, 6),
+            new THREE.MeshStandardMaterial({ color: 0x1a1c22, roughness: 0.6, metalness: 0.6 })
+          );
+          ant.position.set(x + (Math.random() - 0.5) * (w - 1), h - 2 + 1.1, z);
+          scene.add(ant);
+        }
+        // rooftop beacon on the tallest ones (red aircraft light)
+        if (h > 14 && Math.random() < 0.6) {
+          var bc = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: glowTex, color: 0xff2a2a, transparent: true, opacity: 0.8,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          }));
+          bc.scale.set(0.9, 0.9, 1);
+          bc.position.set(x, h - 1.6, z);
+          bc.userData.ph = Math.random() * 6.28;
+          scene.add(bc);
+          buildings.push(bc);
+        }
+        return m;
+      }
+      // near layer (z -10..-20): big, dark, few lit windows
+      building(-9, -14, 7, 12, 7, 1);
+      building(8, -16, 8, 15, 8, 0);
+      building(-16, -18, 6, 9, 6, 2);
+      building(15, -20, 7, 11, 7, 1);
+      building(0, -22, 9, 10, 8, 2);
+      // mid layer (z -26..-40)
+      building(-12, -30, 8, 16, 8, 0);
+      building(11, -32, 9, 19, 9, 1);
+      building(-20, -34, 7, 13, 7, 2);
+      building(20, -36, 8, 15, 8, 0);
+      building(-4, -38, 7, 12, 7, 1);
+      building(5, -42, 8, 17, 8, 2);
+      // far layer (z -48..-70): tall towers dissolving into fog
+      building(-14, -52, 10, 24, 10, 1);
+      building(13, -56, 11, 28, 11, 0);
+      building(-2, -62, 9, 22, 9, 2);
+      building(24, -64, 10, 26, 10, 1);
+      building(-26, -68, 9, 20, 9, 0);
+
+      // --- foreground rooftop: the parapet at your feet + the roof surface ---
+      var roofMat = new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 0.85, metalness: 0.15 });
+      var roof = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), roofMat);
+      roof.rotation.x = -Math.PI / 2;
+      roof.position.set(0, 0, 2);
+      scene.add(roof);
+      var parapet = new THREE.Mesh(new THREE.BoxGeometry(30, 1.1, 0.6), roofMat);
+      parapet.position.set(0, 0.55, -5.4);
+      scene.add(parapet);
+      // a rooftop lamp (warm, near the camera — the foreground light)
+      var lampPost = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.08, 2.4, 10),
+        new THREE.MeshStandardMaterial({ color: 0x1c1e24, roughness: 0.6, metalness: 0.6 })
+      );
+      lampPost.position.set(-3.4, 1.2, -4.6);
+      scene.add(lampPost);
+      var lampHead = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 12),
+        new THREE.MeshStandardMaterial({ color: 0xffc46b, emissive: 0xffb347, emissiveIntensity: 2.2, roughness: 0.4 })
+      );
+      lampHead.position.set(-3.4, 2.5, -4.6);
+      scene.add(lampHead);
+      var lampGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color: 0xffb347, transparent: true, opacity: 0.55,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      lampGlow.scale.set(3.4, 3.4, 1);
+      lampGlow.position.set(-3.4, 2.5, -4.6);
+      scene.add(lampGlow);
+      var lampLight = new THREE.PointLight(0xffb347, 1.4, 10, 2);
+      lampLight.position.set(-3.4, 2.5, -4.6);
+      scene.add(lampLight);
+      // warm pool on the roof under the lamp
+      var pool = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.5, 4.5),
+        new THREE.MeshBasicMaterial({
+          map: radialTex('rgba(255,170,80,0.30)', 'rgba(255,170,80,0)'),
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        })
+      );
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(-3.4, 0.02, -4.6);
+      scene.add(pool);
+      // second foreground element: a roof vent box (right side) so the
+      // roof isn't a featureless black plane
+      var vent = new THREE.Mesh(
+        new THREE.BoxGeometry(1.4, 0.9, 1.0),
+        new THREE.MeshStandardMaterial({ color: 0x181a20, roughness: 0.85, metalness: 0.2 })
+      );
+      vent.position.set(3.6, 0.45, -3.4);
+      scene.add(vent);
+      var ventTop = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.12, 1.1),
+        new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.9 })
+      );
+      ventTop.position.set(3.6, 0.95, -3.4);
+      scene.add(ventTop);
+
+      // --- moon: big disc + halo (upper-LEFT, clear of the tall towers) ---
+      var moonDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(2.6, 40),
+        new THREE.MeshBasicMaterial({ color: 0xe8efff, fog: false })
+      );
+      moonDisc.position.set(-24, 26, -70);
+      moonDisc.lookAt(camera.position);
+      scene.add(moonDisc);
+      var moonHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color: 0xbdd0ff, transparent: true, opacity: 0.4,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      }));
+      moonHalo.scale.set(14, 14, 1);
+      moonHalo.position.set(-24, 26, -70);
+      scene.add(moonHalo);
+
+      // --- stars ---
+      var STARS = 350;
+      var sPos = new Float32Array(STARS * 3);
+      for (var s = 0; s < STARS; s++) {
+        sPos[s * 3] = (Math.random() - 0.5) * 160;
+        sPos[s * 3 + 1] = 12 + Math.random() * 45;
+        sPos[s * 3 + 2] = -40 - Math.random() * 60;
+      }
+      var sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      var stars = new THREE.Points(sGeo, new THREE.PointsMaterial({
+        map: glowTex, color: 0xcdd8ff, size: 0.5, transparent: true, opacity: 0.85,
+        depthWrite: false, sizeAttenuation: true
+      }));
+      scene.add(stars);
+
+      // --- drifting mist between the buildings ---
+      var mists = [];
+      for (var m = 0; m < 8; m++) {
+        var ms = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: 0x7d94b8, transparent: true, opacity: 0.05 + Math.random() * 0.05,
+          depthWrite: false
+        }));
+        var sc = 10 + Math.random() * 12;
+        ms.scale.set(sc, sc * 0.35, 1);
+        ms.position.set((Math.random() - 0.5) * 40, 2 + Math.random() * 6, -15 - Math.random() * 40);
+        ms.userData.base = ms.material.opacity;
+        ms.userData.ph = Math.random() * 6.28;
+        ms.userData.x0 = ms.position.x;
+        scene.add(ms);
+        mists.push(ms);
+      }
+
+      // --- mouse parallax + slow drift ---
+      var mx = 0, my = 0, tx = 0, ty = 0;
+      window.addEventListener('pointermove', function (e) {
+        tx = (e.clientX / window.innerWidth - 0.5) * 2;
+        ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      var clock = new THREE.Clock();
+      function tick() {
+        requestAnimationFrame(tick);
+        var t = clock.getElapsedTime();
+
+        // aircraft beacons blink
+        buildings.forEach(function (b) {
+          if (b.isSprite) b.material.opacity = (Math.sin(t * 1.5 + b.userData.ph) > 0.2) ? 0.85 : 0.08;
+        });
+        lampGlow.material.opacity = 0.5 + 0.08 * Math.sin(t * 2.2);
+        lampLight.intensity = 1.3 + 0.15 * Math.sin(t * 2.2);
+        stars.material.opacity = 0.6 + 0.15 * Math.sin(t * 0.5);
+
+        mists.forEach(function (s) {
+          s.position.x = s.userData.x0 + Math.sin(t * 0.08 + s.userData.ph) * 2.5;
+          s.material.opacity = s.userData.base * (0.8 + 0.2 * Math.sin(t * 0.25 + s.userData.ph));
+        });
+
+        mx += (tx - mx) * 0.04;
+        my += (ty - my) * 0.04;
+        camera.position.x = mx * 0.9 + Math.sin(t * 0.08) * 0.15;
+        camera.position.y = 3.2 - my * 0.45 + Math.sin(t * 0.12) * 0.08;
+        camera.lookAt(mx * 1.2, 4.5 - my * 0.6, -40);
+
+        renderer.render(scene, camera);
+      }
+      tick();
+    })();
+  </script>
+</body>
+</html>
