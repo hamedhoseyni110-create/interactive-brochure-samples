@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>H2 Studio | ایده‌ات را سینمایی بساز</title>
+
+  <!-- Google Fonts: Vazirmatn for crisp, cinematic Persian typography -->
+  <style>
+    :root {
+      --bg-void: #050507;
+      --gold-primary: #d4af37;
+      --gold-highlight: #f6dc88;
+      --gold-deep: #7a5f18;
+      --emerald-deep: #0d6e52;
+      --emerald-glow: #10b981;
+      --text-ivory: #f3efe6;
+      --text-muted: rgba(243, 239, 230, 0.64);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--text-ivory);
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      touch-action: none;
+    }
+
+    /* Fullscreen WebGL Canvas Container */
+    #scene-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 48%, #0d0d12 0%, #050507 75%);
+    }
+
+    #scene-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Cinematic Vignette & Subtle Anamorphic Letterbox Framing */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, rgba(5, 5, 7, 0) 42%, rgba(5, 5, 7, 0.58) 82%, rgba(5, 5, 7, 0.92) 100%),
+        linear-gradient(to bottom, rgba(5, 5, 7, 0.55) 0%, rgba(5, 5, 7, 0) 14%, rgba(5, 5, 7, 0) 84%, rgba(5, 5, 7, 0.72) 100%);
+    }
+
+    /* Ultra-Fine Animated 35mm Film Grain Overlay */
+    .film-grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.042;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainShift 0.45s steps(4) infinite;
+    }
+
+    @keyframes grainShift {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2%, 1.5%); }
+      50% { transform: translate(1.5%, -2%); }
+      75% { transform: translate(-1.5%, -1%); }
+      100% { transform: translate(1%, 2%); }
+    }
+
+    /* Minimal Luxury Top Navigation Bar */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(1rem, 2.8vw, 2rem) clamp(1.25rem, 4vw, 3.25rem);
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      direction: ltr;
+    }
+
+    .brand-monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(5, 5, 7, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      color: var(--gold-highlight);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.14), inset 0 0 12px rgba(212, 175, 55, 0.12);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--text-ivory);
+    }
+
+    .brand-title span {
+      color: var(--gold-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.62rem;
+      font-weight: 300;
+      letter-spacing: 0.28em;
+      color: rgba(243, 239, 230, 0.45);
+      margin-top: 2px;
+    }
+
+    .nav-controls {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      direction: ltr;
+    }
+
+    .cinema-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 5, 7, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: rgba(243, 239, 230, 0.72);
+    }
+
+    .emerald-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--emerald-glow);
+      box-shadow: 0 0 10px var(--emerald-glow), 0 0 18px rgba(16, 185, 129, 0.5);
+      animation: pulseEmerald 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseEmerald {
+      0%, 100% { opacity: 0.55; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: rgba(5, 5, 7, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-ivory);
+      font-family: inherit;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: rgba(212, 175, 55, 0.75);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
+    }
+
+    .sound-btn.active {
+      border-color: rgba(16, 185, 129, 0.6);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+    }
+
+    .sound-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .sound-bars i {
+      display: block;
+      width: 2px;
+      height: 3px;
+      background: var(--gold-primary);
+      border-radius: 1px;
+      transition: height 0.25s ease;
+    }
+
+    .sound-btn.active .sound-bars i {
+      background: var(--emerald-glow);
+      animation: eqBar 1.1s ease-in-out infinite;
+    }
+    .sound-btn.active .sound-bars i:nth-child(2) { animation-delay: 0.18s; }
+    .sound-btn.active .sound-bars i:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes eqBar {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    /* Center Hero Overlay */
+    .hero-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 clamp(1.25rem, 5vw, 3rem);
+      pointer-events: none;
+      will-change: opacity, transform, filter;
+      transition: opacity 0.12s linear;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: clamp(0.74rem, 1.3vw, 0.9rem);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: rgba(246, 220, 136, 0.82);
+      margin-bottom: 1.15rem;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      width: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.65), transparent);
+    }
+
+    .hero-title {
+      font-size: clamp(2.15rem, 6.4vw, 5.1rem);
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+      color: var(--text-ivory);
+      text-shadow: 0 12px 45px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.75);
+      margin-bottom: 1.15rem;
+      max-width: 16ch;
+    }
+
+    .hero-title .gold-word {
+      background: linear-gradient(135deg, #fff3c4 0%, #f6dc88 28%, #d4af37 64%, #9c7a1f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.38));
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.92rem, 1.65vw, 1.16rem);
+      font-weight: 300;
+      line-height: 1.85;
+      color: var(--text-muted);
+      max-width: 44ch;
+      margin-bottom: 2.35rem;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Primary Glassmorphic Obsidian & Gold CTA */
+    .cta-btn {
+      pointer-events: auto;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.95rem 2.25rem;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      background: linear-gradient(180deg, rgba(16, 16, 22, 0.78) 0%, rgba(5, 5, 7, 0.88) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-ivory);
+      font-family: inherit;
+      font-size: clamp(0.92rem, 1.4vw, 1.04rem);
+      font-weight: 700;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.65),
+        0 0 26px rgba(212, 175, 55, 0.14),
+        inset 0 1px 0 rgba(246, 220, 136, 0.25);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease;
+    }
+
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 120%, rgba(16, 185, 129, 0.28), transparent 68%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-highlight);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.75),
+        0 0 34px rgba(16, 185, 129, 0.24),
+        0 0 22px rgba(212, 175, 55, 0.28),
+        inset 0 1px 0 rgba(246, 220, 136, 0.4);
+    }
+
+    .cta-btn:hover::before {
+      opacity: 1;
+    }
+
+    .cta-btn:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .cta-btn span, .cta-btn svg {
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-arrow {
+      width: 18px;
+      height: 18px;
+      color: var(--gold-highlight);
+      transition: transform 0.35s ease;
+    }
+
+    .cta-btn:hover .cta-arrow {
+      transform: translateX(-4px);
+    }
+
+    /* Bottom Scroll Hint */
+    .scroll-hint {
+      position: fixed;
+      bottom: clamp(1.25rem, 3.5vh, 2.4rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .scroll-hint-text {
+      font-size: 0.74rem;
+      font-weight: 300;
+      color: rgba(243, 239, 230, 0.56);
+      letter-spacing: 0.03em;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 38px;
+      background: rgba(212, 175, 55, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-line::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--gold-highlight), transparent);
+      animation: scrollPulse 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    @keyframes scrollPulse {
+      0% { top: -100%; }
+      100% { top: 100%; }
+    }
+
+    /* Minimalist Vertical Golden Cinema Progress Indicator */
+    .depth-indicator {
+      position: fixed;
+      left: clamp(1rem, 2.8vw, 2.4rem);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      pointer-events: none;
+    }
+
+    .depth-track {
+      width: 2px;
+      height: clamp(110px, 22vh, 180px);
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .depth-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(to bottom, var(--gold-primary), var(--gold-highlight), var(--emerald-glow));
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.65);
+      border-radius: 2px;
+    }
+
+    .depth-label {
+      font-size: 0.64rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: rgba(212, 175, 55, 0.78);
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* End-of-Tunnel Portal Reveal Overlay */
+    .portal-reveal {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 clamp(1.25rem, 5vw, 3rem);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      filter: blur(8px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.65s ease;
+    }
+
+    .portal-reveal.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      filter: blur(0px);
+    }
+
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(13, 110, 82, 0.16);
+      color: #a7f3d0;
+      font-size: 0.76rem;
+      font-weight: 400;
+      margin-bottom: 1.2rem;
+    }
+
+    .portal-title {
+      font-size: clamp(1.85rem, 4.8vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--text-ivory);
+      text-shadow: 0 10px 40px rgba(0, 0, 0, 0.85);
+      margin-bottom: 1rem;
+    }
+
+    .portal-title span {
+      color: var(--gold-highlight);
+    }
+
+    .portal-desc {
+      font-size: clamp(0.92rem, 1.5vw, 1.12rem);
+      font-weight: 300;
+      line-height: 1.85;
+      color: rgba(243, 239, 230, 0.78);
+      max-width: 46ch;
+      margin-bottom: 2.2rem;
+    }
+
+    .return-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: rgba(5, 5, 7, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--gold-highlight);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: var(--gold-highlight);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.25);
+      transform: translateY(-2px);
+    }
+
+    /* WebGL Fallback */
+    .webgl-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: radial-gradient(circle at 50% 40%, #141218 0%, #050507 75%);
+    }
+
+    @media (max-width: 640px) {
+      .cinema-badge { display: none; }
+      .depth-indicator { left: 0.75rem; }
+      .brand-sub { display: none; }
+    }
+  </style>
+<style>
+  @font-face { font-family: 'Vazirmatn'; src: url('vazirmatn-arabic.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+  @font-face { font-family: 'Vazirmatn'; src: url('vazirmatn-latin.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+</style>
+</head>
+<body>
+  <!-- 3D WebGL Scene Container -->
+  <div id="scene-container" aria-hidden="true"></div>
+
+  <!-- Cinematic Post-Look Overlays -->
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Minimal Luxury Top Navigation -->
+  <header class="top-nav">
+    <a href="#" class="brand-mark" id="brand-reset" aria-label="H2 Studio">
+      <div class="brand-monogram">H2</div>
+      <div class="brand-text">
+        <span class="brand-title">H2 <span>STUDIO</span></span>
+        <span class="brand-sub">CINEMA &amp; DESIGN</span>
+      </div>
+    </a>
+
+    <div class="nav-controls">
+      <div class="cinema-badge" title="Cinematic Frame Rate">
+        <span class="emerald-dot"></span>
+        <span>24 FPS</span>
+      </div>
+      <button type="button" class="sound-btn" id="sound-toggle" aria-pressed="false">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="sound-label">صدا: خاموش</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Center Hero Overlay (Fades & blurs as camera dives into tunnel) -->
+  <main class="hero-overlay" id="hero-overlay">
+    <div class="hero-eyebrow">استودیو خلاقیت و تولید سینمایی</div>
+    <h1 class="hero-title">ایده‌ات را سینمایی <span class="gold-word">بساز</span></h1>
+    <p class="hero-subtitle">خلق تجربه‌های بصری، ویدیوهای تبلیغاتی و طراحی تعاملی در سطح سینما</p>
+    <button type="button" class="cta-btn" id="enter-studio-btn">
+      <span>ورود به استودیو</span>
+      <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+  </main>
+
+  <!-- Scroll Hint -->
+  <div class="scroll-hint" id="scroll-hint" aria-hidden="true">
+    <span class="scroll-hint-text">اسکرول کنید یا کلیک نمایید</span>
+    <div class="scroll-line"></div>
+  </div>
+
+  <!-- Vertical Golden Cinema Progress Indicator -->
+  <aside class="depth-indicator" aria-hidden="true">
+    <span class="depth-label" id="depth-percent">00%</span>
+    <div class="depth-track">
+      <div class="depth-fill" id="depth-fill"></div>
+    </div>
+  </aside>
+
+  <!-- End-of-Tunnel Portal Reveal -->
+  <section class="portal-reveal" id="portal-reveal" aria-live="polite">
+    <div class="portal-badge">
+      <span class="emerald-dot"></span>
+      <span>صحنه آماده است</span>
+    </div>
+    <h2 class="portal-title">به دنیای <span>H2 Studio</span> خوش آمدید</h2>
+    <p class="portal-desc">جایی که نور، عمق و روایت در هم می‌آمیزند تا برند شما مانند یک اثر سینمایی ماندگار شود.</p>
+    <button type="button" class="return-btn" id="return-entrance-btn">
+      <span>بازگشت به ورودی</span>
+    </button>
+  </section>
+
+  <!-- Graceful WebGL Fallback -->
+  <div class="webgl-fallback" id="webgl-fallback">
+    <h1 class="hero-title" style="margin-bottom: 1rem;">ایده‌ات را سینمایی <span class="gold-word">بساز</span></h1>
+    <p class="hero-subtitle">مرورگر شما از WebGL پشتیبانی نمی‌کند. برای مشاهده محیط سه‌بعدی H2 Studio لطفاً از مرورگر به‌روز استفاده کنید.</p>
+  </div>
+
+  <!-- Three.js Photorealistic Cinema Corridor Engine -->
+  <script type="module">
+    import * as THREE from './three.module.js';
+
+    // =========================================================================
+    // 1. PROCEDURAL HIGH-RES PBR TEXTURE GENERATORS (HTML5 Canvas)
+    // =========================================================================
+
+    function createConcreteTextures() {
+      const size = 512;
+      const diffCanvas = document.createElement('canvas');
+      const bumpCanvas = document.createElement('canvas');
+      const roughCanvas = document.createElement('canvas');
+      diffCanvas.width = bumpCanvas.width = roughCanvas.width = size;
+      diffCanvas.height = bumpCanvas.height = roughCanvas.height = size;
+
+      const dCtx = diffCanvas.getContext('2d');
+      const bCtx = bumpCanvas.getContext('2d');
+      const rCtx = roughCanvas.getContext('2d');
+
+      // Base dark brutalist concrete
+      dCtx.fillStyle = '#17171c';
+      dCtx.fillRect(0, 0, size, size);
+      bCtx.fillStyle = '#808080';
+      bCtx.fillRect(0, 0, size, size);
+      rCtx.fillStyle = '#b0b0b0';
+      rCtx.fillRect(0, 0, size, size);
+
+      // Subtle mineral aggregate & mottled damp patches
+      for (let i = 0; i < 4800; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const r = Math.random() * 2.4 + 0.5;
+        const shade = 16 + Math.floor(Math.random() * 22);
+        dCtx.fillStyle = `rgba(${shade},${shade},${shade + 4},0.28)`;
+        dCtx.fillRect(x, y, r, r);
+
+        const bShade = 100 + Math.floor(Math.random() * 60);
+        bCtx.fillStyle = `rgba(${bShade},${bShade},${bShade},0.35)`;
+        bCtx.fillRect(x, y, r, r);
+      }
+
+      // Vertical rain-water streaks & weathered damp sheen
+      for (let i = 0; i < 42; i++) {
+        const x = Math.random() * size;
+        const w = 4 + Math.random() * 22;
+        const h = 120 + Math.random() * 380;
+        const y = Math.random() * (size - h * 0.5);
+
+        const gDiff = dCtx.createLinearGradient(x, y, x, y + h);
+        gDiff.addColorStop(0, 'rgba(6, 6, 9, 0.35)');
+        gDiff.addColorStop(0.6, 'rgba(10, 11, 14, 0.18)');
+        gDiff.addColorStop(1, 'rgba(10, 11, 14, 0)');
+        dCtx.fillStyle = gDiff;
+        dCtx.fillRect(x, y, w, h);
+
+        // Damp streaks are smoother (darker in roughness map)
+        const gRough = rCtx.createLinearGradient(x, y, x, y + h);
+        gRough.addColorStop(0, 'rgba(55, 55, 55, 0.65)');
+        gRough.addColorStop(1, 'rgba(160, 160, 160, 0)');
+        rCtx.fillStyle = gRough;
+        rCtx.fillRect(x, y, w, h);
+      }
+
+      // Architectural formwork seams & tie-rod holes
+      dCtx.strokeStyle = 'rgba(4, 4, 6, 0.75)';
+      dCtx.lineWidth = 2;
+      bCtx.strokeStyle = 'rgba(20, 20, 20, 0.85)';
+      bCtx.lineWidth = 3;
+      for (let y = 128; y < size; y += 128) {
+        dCtx.beginPath(); dCtx.moveTo(0, y); dCtx.lineTo(size, y); dCtx.stroke();
+        bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(size, y); bCtx.stroke();
+      }
+      for (let x = 256; x < size; x += 256) {
+        dCtx.beginPath(); dCtx.moveTo(x, 0); dCtx.lineTo(x, size); dCtx.stroke();
+        bCtx.beginPath(); bCtx.moveTo(x, 0); bCtx.lineTo(x, size); bCtx.stroke();
+      }
+
+      const map = new THREE.CanvasTexture(diffCanvas);
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      [map, bumpMap, roughnessMap].forEach((t) => {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(2, 2);
+      });
+      map.colorSpace = THREE.SRGBColorSpace;
+      return { map, bumpMap, roughnessMap };
+    }
+
+    function createWetFloorTextures() {
+      const size = 512;
+      const diffCanvas = document.createElement('canvas');
+      const bumpCanvas = document.createElement('canvas');
+      const roughCanvas = document.createElement('canvas');
+      diffCanvas.width = bumpCanvas.width = roughCanvas.width = size;
+      diffCanvas.height = bumpCanvas.height = roughCanvas.height = size;
+
+      const dCtx = diffCanvas.getContext('2d');
+      const bCtx = bumpCanvas.getContext('2d');
+      const rCtx = roughCanvas.getContext('2d');
+
+      // Deep dark wet slate/asphalt
+      dCtx.fillStyle = '#09090d';
+      dCtx.fillRect(0, 0, size, size);
+      bCtx.fillStyle = '#808080';
+      bCtx.fillRect(0, 0, size, size);
+      // Base damp concrete roughness (fairly glossy)
+      rCtx.fillStyle = '#686868';
+      rCtx.fillRect(0, 0, size, size);
+
+      // Asphalt micro-grain
+      for (let i = 0; i < 9000; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const v = 8 + Math.floor(Math.random() * 14);
+        dCtx.fillStyle = `rgba(${v},${v},${v + 3},0.35)`;
+        dCtx.fillRect(x, y, 1.5, 1.5);
+
+        const bv = 95 + Math.floor(Math.random() * 65);
+        bCtx.fillStyle = `rgba(${bv},${bv},${bv},0.4)`;
+        bCtx.fillRect(x, y, 1.5, 1.5);
+      }
+
+      // Organic rain puddles (very low roughness = mirror-like specular sheen)
+      for (let i = 0; i < 24; i++) {
+        const cx = Math.random() * size;
+        const cy = Math.random() * size;
+        const rx = 28 + Math.random() * 75;
+        const ry = 45 + Math.random() * 110;
+
+        const gRough = rCtx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(rx, ry));
+        gRough.addColorStop(0, 'rgba(10, 10, 10, 0.95)');
+        gRough.addColorStop(0.55, 'rgba(22, 22, 22, 0.78)');
+        gRough.addColorStop(1, 'rgba(104, 104, 104, 0)');
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        rCtx.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
+        rCtx.beginPath();
+        rCtx.arc(0, 0, Math.max(rx, ry), 0, Math.PI * 2);
+        rCtx.fillStyle = gRough;
+        rCtx.fill();
+        rCtx.restore();
+
+        // Puddles flatten micro-bump
+        bCtx.save();
+        bCtx.translate(cx, cy);
+        bCtx.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
+        bCtx.beginPath();
+        bCtx.arc(0, 0, Math.max(rx, ry) * 0.7, 0, Math.PI * 2);
+        bCtx.fillStyle = 'rgba(128, 128, 128, 0.6)';
+        bCtx.fill();
+        bCtx.restore();
+      }
+
+      const map = new THREE.CanvasTexture(diffCanvas);
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      [map, bumpMap, roughnessMap].forEach((t) => {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(3, 28);
+      });
+      map.colorSpace = THREE.SRGBColorSpace;
+      return { map, bumpMap, roughnessMap };
+    }
+
+    function createGlowTexture(innerColor, midColor, outerColor, anamorphic = false) {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const half = size / 2;
+
+      const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.22, midColor);
+      grad.addColorStop(0.58, outerColor);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      if (anamorphic) {
+        // Subtle horizontal anamorphic cinema lens streak
+        const streak = ctx.createLinearGradient(0, half, size, half);
+        streak.addColorStop(0, 'rgba(0,0,0,0)');
+        streak.addColorStop(0.35, outerColor);
+        streak.addColorStop(0.5, innerColor);
+        streak.addColorStop(0.65, outerColor);
+        streak.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = streak;
+        ctx.globalAlpha = 0.42;
+        ctx.fillRect(0, half - 6, size, 12);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createMistTexture() {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      for (let i = 0; i < 18; i++) {
+        const x = 48 + Math.random() * 160;
+        const y = 64 + Math.random() * 128;
+        const r = 34 + Math.random() * 68;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+        g.addColorStop(0, 'rgba(180, 195, 190, 0.14)');
+        g.addColorStop(0.5, 'rgba(120, 145, 140, 0.06)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    // =========================================================================
+    // 2. INITIALIZE WEBGL RENDERER, SCENE & CAMERA
+    // =========================================================================
+
+    const container = document.getElementById('scene-container');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance',
+        alpha: false
+      });
+    } catch (e) {
+      document.getElementById('webgl-fallback').style.display = 'flex';
+      throw e;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050507);
+    scene.fog = new THREE.FogExp2(0x050507, 0.0215);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 180);
+    const START_Z = 14.0;
+    const END_Z = -96.0;
+    camera.position.set(0, 2.15, START_Z);
+
+    // Subtle atmospheric ambient & cool emerald bounce light
+    const hemiLight = new THREE.HemisphereLight(0x162420, 0x050507, 0.55);
+    scene.add(hemiLight);
+
+    // Subtle emerald rim light near the entrance for Blade Runner depth
+    const entranceEmerald = new THREE.PointLight(0x0d6e52, 4.5, 28, 1.8);
+    entranceEmerald.position.set(0, 6.2, 6);
+    scene.add(entranceEmerald);
+
+    // =========================================================================
+    // 3. PBR MATERIALS & SHARED TEXTURES
+    // =========================================================================
+
+    const concreteTex = createConcreteTextures();
+    const wetFloorTex = createWetFloorTextures();
+
+    const concreteMat = new THREE.MeshStandardMaterial({
+      color: 0x26262d,
+      map: concreteTex.map,
+      bumpMap: concreteTex.bumpMap,
+      bumpScale: 0.045,
+      roughnessMap: concreteTex.roughnessMap,
+      roughness: 0.85,
+      metalness: 0.12
+    });
+
+    const blackenedSteelMat = new THREE.MeshStandardMaterial({
+      color: 0x16171d,
+      roughness: 0.36,
+      metalness: 0.82
+    });
+
+    const brushedGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xd4af37,
+      roughness: 0.26,
+      metalness: 0.92,
+      emissive: 0x3b2c08,
+      emissiveIntensity: 0.35
+    });
+
+    const emeraldAccentMat = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0.55
+    });
+
+    // =========================================================================
+    // 4. WET REFLECTIVE CORRIDOR FLOOR & SHIMMERING PUDDLE REFLECTIONS
+    // =========================================================================
+
+    const floorGeo = new THREE.PlaneGeometry(18, 150);
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0x101116,
+      map: wetFloorTex.map,
+      bumpMap: wetFloorTex.bumpMap,
+      bumpScale: 0.018,
+      roughnessMap: wetFloorTex.roughnessMap,
+      roughness: 0.42,
+      metalness: 0.38
+    });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.set(0, 0, -52);
+    scene.add(floorMesh);
+
+    // Custom GLSL Wet-Floor Reflection Shimmer Shader for mirrored lantern & portal streaks
+    const reflectionUniforms = {
+      uTime: { value: 0 },
+      uColorGold: { value: new THREE.Color(0xd4af37) },
+      uColorHot: { value: new THREE.Color(0xf6dc88) },
+      uColorEmerald: { value: new THREE.Color(0x0d6e52) }
+    };
+
+    const floorReflectionMat = new THREE.ShaderMaterial({
+      uniforms: reflectionUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColorGold;
+        uniform vec3 uColorHot;
+        uniform vec3 uColorEmerald;
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+
+        void main() {
+          // Subtle rain-ripple micro-distortion on wet slate
+          float n1 = noise(vWorldPos.xz * vec2(1.4, 0.35) + vec2(0.0, uTime * 0.12));
+          float n2 = noise(vWorldPos.xz * vec2(3.8, 1.2) - vec2(uTime * 0.08, 0.0));
+          float puddleMask = smoothstep(0.28, 0.78, n1 * 0.7 + n2 * 0.3);
+
+          // Central golden-emerald portal reflection river running down the corridor
+          float centerX = abs(vWorldPos.x);
+          float portalBeam = exp(-centerX * centerX * 0.22);
+          float distPortal = smoothstep(18.0, -108.0, vWorldPos.z);
+          float portalStrength = portalBeam * (0.14 + 0.78 * pow(distPortal, 1.55)) * (0.45 + 0.55 * puddleMask);
+
+          vec3 col = mix(uColorGold, uColorHot, pow(distPortal, 2.0) * 0.7);
+          // Subtle emerald rim reflection along the outer edges of the wet corridor
+          float edgeBand = exp(-pow(centerX - 3.6, 2.0) * 1.4) * 0.22 * puddleMask;
+          col = col * portalStrength + uColorEmerald * edgeBand * (0.4 + 0.6 * distPortal);
+
+          float alpha = clamp(portalStrength * 0.65 + edgeBand * 0.45, 0.0, 0.78);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+
+    const reflectionPlane = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 136), floorReflectionMat);
+    reflectionPlane.rotation.x = -Math.PI / 2;
+    reflectionPlane.position.set(0, 0.015, -48);
+    scene.add(reflectionPlane);
+
+    // Fine architectural emerald & gold recessed floor edge strips
+    [-4.35, 4.35].forEach((x) => {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.012, 128), emeraldAccentMat);
+      strip.position.set(x, 0.01, -50);
+      scene.add(strip);
+    });
+
+    // =========================================================================
+    // 5. BRUTALIST CINEMA SOUNDSTAGE CORRIDOR (ARCHED RIBS, WALLS, CONDUITS)
+    // =========================================================================
+
+    // Create a beveled brutalist architectural arch rib using ExtrudeGeometry
+    function createArchRibGeometry() {
+      const outerW = 6.2;
+      const outerH = 7.4;
+      const innerW = 4.45;
+      const innerH = 5.85;
+      const chamfer = 1.15;
+
+      const shape = new THREE.Shape();
+      shape.moveTo(-outerW, 0);
+      shape.lineTo(-outerW, outerH);
+      shape.lineTo(outerW, outerH);
+      shape.lineTo(outerW, 0);
+      shape.lineTo(innerW, 0);
+      shape.lineTo(innerW, innerH - chamfer);
+      shape.lineTo(innerW - chamfer, innerH);
+      shape.lineTo(-(innerW - chamfer), innerH);
+      shape.lineTo(-innerW, innerH - chamfer);
+      shape.lineTo(-innerW, 0);
+      shape.closePath();
+
+      return new THREE.ExtrudeGeometry(shape, {
+        depth: 0.78,
+        bevelEnabled: true,
+        bevelThickness: 0.08,
+        bevelSize: 0.07,
+        bevelSegments: 2
+      });
+    }
+
+    const archGeo = createArchRibGeometry();
+    const trimGeo = new THREE.BoxGeometry(0.045, 4.4, 0.06);
+    const steelCollarGeo = new THREE.BoxGeometry(0.18, 4.6, 0.92);
+
+    const tunnelGroup = new THREE.Group();
+    scene.add(tunnelGroup);
+
+    // Repeating recessed brutalist arches from z = 10 to z = -108
+    for (let z = 10; z >= -108; z -= 6.5) {
+      const rib = new THREE.Mesh(archGeo, concreteMat);
+      rib.position.set(0, 0, z);
+      tunnelGroup.add(rib);
+
+      // Vertical brushed-gold trim & blackened-steel pilasters catching lantern rim light
+      [-4.42, 4.42].forEach((x) => {
+        const trim = new THREE.Mesh(trimGeo, brushedGoldMat);
+        trim.position.set(x, 2.25, z + 0.84);
+        tunnelGroup.add(trim);
+
+        const collar = new THREE.Mesh(steelCollarGeo, blackenedSteelMat);
+        collar.position.set(x * 1.03, 2.3, z + 0.38);
+        tunnelGroup.add(collar);
+      });
+    }
+
+    // Continuous recessed dark side walls & ceiling behind the ribs
+    const sideWallGeo = new THREE.PlaneGeometry(132, 8.2);
+    const leftWall = new THREE.Mesh(sideWallGeo, concreteMat);
+    leftWall.rotation.y = Math.PI / 2;
+    leftWall.position.set(-5.6, 4.0, -50);
+    tunnelGroup.add(leftWall);
+
+    const rightWall = new THREE.Mesh(sideWallGeo, concreteMat);
+    rightWall.rotation.y = -Math.PI / 2;
+    rightWall.position.set(5.6, 4.0, -50);
+    tunnelGroup.add(rightWall);
+
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 132), blackenedSteelMat);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(0, 6.6, -50);
+    tunnelGroup.add(ceiling);
+
+    // Overhead industrial cinema cable conduits
+    [-2.4, -1.9, 1.9, 2.4].forEach((x) => {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 128, 8), blackenedSteelMat);
+      pipe.rotation.x = Math.PI / 2;
+      pipe.position.set(x, 5.72, -50);
+      tunnelGroup.add(pipe);
+    });
+
+    // =========================================================================
+    // 6. WARM HANGING STUDIO LANTERNS + VOLUMETRIC HALOS + WET REFLECTIONS
+    // =========================================================================
+
+    const lanternGlowTex = createGlowTexture(
+      'rgba(255, 244, 210, 0.95)',
+      'rgba(212, 175, 55, 0.52)',
+      'rgba(140, 92, 18, 0.16)',
+      true
+    );
+
+    const puddleStreakTex = createGlowTexture(
+      'rgba(246, 220, 136, 0.72)',
+      'rgba(212, 175, 55, 0.32)',
+      'rgba(122, 95, 24, 0.05)',
+      false
+    );
+
+    const lanternCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff0c2 });
+    const lanternGlassMat = new THREE.MeshStandardMaterial({
+      color: 0xd4af37,
+      emissive: 0xd4af37,
+      emissiveIntensity: 1.4,
+      roughness: 0.2,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.72
+    });
+
+    const lanterns = [];
+    const lanternZPositions = [4, -9, -22, -35, -48, -61, -74, -87];
+
+    lanternZPositions.forEach((z, idx) => {
+      [-3.55, 3.55].forEach((x, sideIdx) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(x, 5.5, z);
+
+        // Thin steel suspension rod
+        const rodLen = 1.45 + (idx % 2) * 0.25;
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, rodLen, 6), blackenedSteelMat);
+        rod.position.y = -rodLen / 2;
+        pivot.add(rod);
+
+        // Lantern housing assembly
+        const body = new THREE.Group();
+        body.position.y = -rodLen;
+
+        // Top iron cap & bottom finial
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 0.12, 8), blackenedSteelMat);
+        cap.position.y = 0.26;
+        body.add(cap);
+
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.06, 0.1, 8), blackenedSteelMat);
+        base.position.y = -0.26;
+        body.add(base);
+
+        // 4 slender dark-iron cage struts
+        for (let s = 0; s < 4; s++) {
+          const angle = (s / 4) * Math.PI * 2 + Math.PI / 4;
+          const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.52, 5), blackenedSteelMat);
+          strut.position.set(Math.cos(angle) * 0.16, 0, Math.sin(angle) * 0.16);
+          body.add(strut);
+        }
+
+        // Frosted amber glass cylinder + luminous tungsten core
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.44, 12), lanternGlassMat);
+        body.add(glass);
+
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.28, 8), lanternCoreMat);
+        body.add(core);
+
+        // Multi-layered volumetric glow halo sprite
+        const glowSprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: lanternGlowTex,
+            color: 0xffd97d,
+            transparent: true,
+            opacity: 0.72,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        glowSprite.scale.set(3.4, 2.2, 1);
+        body.add(glowSprite);
+
+        // Real PointLight on alternating lanterns for optimal 60fps performance
+        if (idx % 2 === sideIdx % 2 && idx < 6) {
+          const ptLight = new THREE.PointLight(0xe5b84b, 8.5, 22, 1.75);
+          ptLight.position.set(0, -0.05, 0);
+          body.add(ptLight);
+        }
+
+        pivot.add(body);
+        scene.add(pivot);
+
+        // Elongated wet-floor reflection pool directly beneath each lantern
+        const reflMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.1, 7.5),
+          new THREE.MeshBasicMaterial({
+            map: puddleStreakTex,
+            color: 0xd4af37,
+            transparent: true,
+            opacity: 0.42,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        reflMesh.rotation.x = -Math.PI / 2;
+        reflMesh.position.set(x * 0.92, 0.02, z);
+        scene.add(reflMesh);
+
+        lanterns.push({
+          pivot,
+          reflMesh,
+          phase: idx * 1.15 + sideIdx * 2.4,
+          speed: 0.65 + (idx % 3) * 0.12
+        });
+      });
+    });
+
+    // =========================================================================
+    // 7. LIGHT AT THE END OF THE TUNNEL (GOLDEN-EMERALD CINEMA PORTAL + GOD RAYS)
+    // =========================================================================
+
+    const PORTAL_Z = -108;
+    const portalGroup = new THREE.Group();
+    portalGroup.position.set(0, 2.85, PORTAL_Z);
+    scene.add(portalGroup);
+
+    // Luminous Cinema Aperture Disc (Custom GLSL radial golden core + emerald outer rim)
+    const portalUniforms = {
+      uTime: { value: 0 }
+    };
+    const portalDiscMat = new THREE.ShaderMaterial({
+      uniforms: portalUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          vec2 p = vUv * 2.0 - 1.0;
+          float r = length(p);
+          float pulse = 0.94 + 0.06 * sin(uTime * 1.4);
+
+          // Intense warm tungsten-gold center
+          float core = exp(-r * r * 6.5) * pulse;
+          // Crisp golden cinema aperture ring
+          float ring = exp(-pow(r - 0.56, 2.0) * 95.0) * 0.95;
+          // Subtle emerald atmospheric outer aura
+          float emeraldHalo = exp(-pow(r - 0.72, 2.0) * 18.0) * 0.52;
+
+          vec3 col = vec3(1.0, 0.95, 0.80) * core * 1.35
+                   + vec3(0.83, 0.68, 0.22) * ring * 1.1
+                   + vec3(0.06, 0.68, 0.50) * emeraldHalo;
+
+          float alpha = clamp(core + ring + emeraldHalo, 0.0, 1.0) * smoothstep(1.0, 0.82, r);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const portalDisc = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 11.5), portalDiscMat);
+    portalGroup.add(portalDisc);
+
+    // Physical brushed-gold architectural ring framing the portal
+    const portalFrame = new THREE.Mesh(
+      new THREE.TorusGeometry(3.25, 0.09, 16, 64),
+      brushedGoldMat
+    );
+    portalGroup.add(portalFrame);
+
+    // Strong warm portal light illuminating the far end of the corridor
+    const portalLight = new THREE.PointLight(0xf6dc88, 28, 65, 1.4);
+    portalLight.position.set(0, 0, 4);
+    portalGroup.add(portalLight);
+
+    // Volumetric God-Rays Cone streaming forward from the portal with animated GLSL mist noise
+    const godRayUniforms = {
+      uTime: { value: 0 },
+      uGold: { value: new THREE.Color(0xd4af37) },
+      uEmerald: { value: new THREE.Color(0x0d6e52) }
+    };
+
+    const godRayMat = new THREE.ShaderMaterial({
+      uniforms: godRayUniforms,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          vUv = uv;
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPos.xyz);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uGold;
+        uniform vec3 uEmerald;
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+
+        void main() {
+          // vUv.y = 1 near portal, 0 further forward into tunnel
+          float lengthFade = smoothstep(0.0, 0.85, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
+          float fresnel = pow(abs(dot(vNormal, vViewDir)), 1.6);
+
+          // Animated drifting mist modulated through light shafts
+          float beam1 = noise(vec2(vUv.x * 10.0, vUv.y * 3.0 - uTime * 0.16));
+          float beam2 = noise(vec2(vUv.x * 20.0 + uTime * 0.07, vUv.y * 5.0 - uTime * 0.24));
+          float mistMod = 0.45 + 0.55 * (beam1 * 0.65 + beam2 * 0.35);
+
+          vec3 col = mix(uEmerald, uGold, smoothstep(0.15, 0.78, vUv.y));
+          float alpha = lengthFade * fresnel * mistMod * 0.24;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+
+    const godRayGeo = new THREE.CylinderGeometry(2.8, 6.2, 52, 32, 1, true);
+    godRayGeo.rotateX(Math.PI / 2);
+    const godRayMesh = new THREE.Mesh(godRayGeo, godRayMat);
+    godRayMesh.position.set(0, 0, 26);
+    portalGroup.add(godRayMesh);
+
+    // =========================================================================
+    // 8. VOLUMETRIC DRIFTING FLOOR MIST & FLOATING GOLDEN DUST MOTES
+    // =========================================================================
+
+    const mistTex = createMistTexture();
+    const mistPlanes = [];
+    for (let i = 0; i < 18; i++) {
+      const mMat = new THREE.MeshBasicMaterial({
+        map: mistTex,
+        color: i % 3 === 0 ? 0x164a3b : 0x262420,
+        transparent: true,
+        opacity: 0.26,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const mPlane = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 4.2), mMat);
+      mPlane.position.set(
+        (Math.random() - 0.5) * 3.2,
+        1.05 + Math.random() * 0.85,
+        8 - i * 6.4
+      );
+      scene.add(mPlane);
+      mistPlanes.push({
+        mesh: mPlane,
+        baseX: mPlane.position.x,
+        speed: 0.14 + Math.random() * 0.16,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Floating Golden/Ivory Dust Motes & Bokeh Embers (Custom GLSL Points)
+    const particleCount = 420;
+    const pPositions = new Float32Array(particleCount * 3);
+    const pScales = new Float32Array(particleCount);
+    const pSeeds = new Float32Array(particleCount);
+
+    for (let i = 0; i < particleCount; i++) {
+      pPositions[i * 3] = (Math.random() - 0.5) * 8.6;
+      pPositions[i * 3 + 1] = 0.25 + Math.random() * 5.2;
+      pPositions[i * 3 + 2] = 12 - Math.random() * 122;
+      pScales[i] = 0.6 + Math.random() * 1.9;
+      pSeeds[i] = Math.random() * Math.PI * 2;
+    }
+
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    particleGeo.setAttribute('aScale', new THREE.BufferAttribute(pScales, 1));
+    particleGeo.setAttribute('aSeed', new THREE.BufferAttribute(pSeeds, 1));
+
+    const particleUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+    };
+
+    const particleMat = new THREE.ShaderMaterial({
+      uniforms: particleUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute float aScale;
+        attribute float aSeed;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying float vAlpha;
+        varying float vGoldMix;
+        void main() {
+          vec3 pos = position;
+          pos.x += sin(uTime * 0.35 + aSeed) * 0.28;
+          pos.y += cos(uTime * 0.28 + aSeed * 1.3) * 0.22;
+          vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mvPos;
+          float dist = max(1.2, -mvPos.z);
+          gl_PointSize = clamp((38.0 * aScale * uPixelRatio) / dist, 1.5, 18.0);
+          vAlpha = smoothstep(75.0, 8.0, dist) * (0.35 + 0.45 * sin(uTime * 0.9 + aSeed));
+          vGoldMix = fract(aSeed * 3.17);
+        }
+      `,
+      fragmentShader: `
+        varying float vAlpha;
+        varying float vGoldMix;
+        void main() {
+          float d = length(gl_PointCoord - vec2(0.5));
+          if (d > 0.5) discard;
+          float soft = smoothstep(0.5, 0.08, d);
+          vec3 col = mix(vec3(0.96, 0.86, 0.53), vec3(0.88, 0.96, 0.92), step(0.84, vGoldMix));
+          gl_FragColor = vec4(col, soft * vAlpha);
+        }
+      `
+    });
+
+    const dustParticles = new THREE.Points(particleGeo, particleMat);
+    scene.add(dustParticles);
+
+    // =========================================================================
+    // 9. CAMERA DIVE, SCROLL/TOUCH CONTROLS & UI SYNCHRONIZATION
+    // =========================================================================
+
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let isAutoDiving = false;
+    let pointerX = 0;
+    let pointerY = 0;
+    let smoothPointerX = 0;
+    let smoothPointerY = 0;
+
+    const heroOverlay = document.getElementById('hero-overlay');
+    const scrollHint = document.getElementById('scroll-hint');
+    const depthFill = document.getElementById('depth-fill');
+    const depthPercent = document.getElementById('depth-percent');
+    const portalReveal = document.getElementById('portal-reveal');
+
+    // Mouse wheel scroll to glide smoothly forward/backward
+    window.addEventListener('wheel', (e) => {
+      isAutoDiving = false;
+      targetProgress = THREE.MathUtils.clamp(targetProgress + e.deltaY * 0.00055, 0, 1);
+    }, { passive: true });
+
+    // Touch drag for mobile dive
+    let touchStartY = 0;
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        const dy = touchStartY - e.touches[0].clientY;
+        touchStartY = e.touches[0].clientY;
+        isAutoDiving = false;
+        targetProgress = THREE.MathUtils.clamp(targetProgress + dy * 0.0024, 0, 1);
+      }
+    }, { passive: true });
+
+    // Subtle mouse parallax
+    window.addEventListener('mousemove', (e) => {
+      pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+    }, { passive: true });
+
+    // Primary CTA: Cinematic eased dive into the tunnel
+    document.getElementById('enter-studio-btn').addEventListener('click', () => {
+      isAutoDiving = true;
+      targetProgress = 1;
+    });
+
+    // Return to entrance button & Brand logo reset
+    function returnToEntrance() {
+      isAutoDiving = false;
+      targetProgress = 0;
+    }
+    document.getElementById('return-entrance-btn').addEventListener('click', returnToEntrance);
+    document.getElementById('brand-reset').addEventListener('click', (e) => {
+      e.preventDefault();
+      returnToEntrance();
+    });
+
+    // =========================================================================
+    // 10. OPTIONAL WEB AUDIO API AMBIENT CINEMA DRONE & DISTANT RAIN
+    // =========================================================================
+
+    let audioCtx = null;
+    let masterGain = null;
+    let isSoundOn = false;
+    const soundBtn = document.getElementById('sound-toggle');
+    const soundLabel = document.getElementById('sound-label');
+
+    function initAmbientAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+      masterGain.connect(audioCtx.destination);
+
+      // Deep dark cinema sub-drone (2 detuned low-pass oscillators)
+      const droneFilter = audioCtx.createBiquadFilter();
+      droneFilter.type = 'lowpass';
+      droneFilter.frequency.value = 140;
+      droneFilter.connect(masterGain);
+
+      [55, 82.41].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = i === 0 ? 'sine' : 'triangle';
+        osc.frequency.value = freq;
+        const g = audioCtx.createGain();
+        g.gain.value = i === 0 ? 0.16 : 0.06;
+        osc.connect(g);
+        g.connect(droneFilter);
+        osc.start();
+      });
+
+      // Soft distant rain (filtered white noise)
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      const rainFilter = audioCtx.createBiquadFilter();
+      rainFilter.type = 'bandpass';
+      rainFilter.frequency.value = 850;
+      rainFilter.Q.value = 0.6;
+
+      const rainGain = audioCtx.createGain();
+      rainGain.gain.value = 0.045;
+
+      whiteNoise.connect(rainFilter);
+      rainFilter.connect(rainGain);
+      rainGain.connect(masterGain);
+      whiteNoise.start();
+    }
+
+    soundBtn.addEventListener('click', () => {
+      if (!audioCtx) {
+        initAmbientAudio();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      isSoundOn = !isSoundOn;
+      soundBtn.classList.toggle('active', isSoundOn);
+      soundBtn.setAttribute('aria-pressed', String(isSoundOn));
+      soundLabel.textContent = isSoundOn ? 'صدا: روشن' : 'صدا: خاموش';
+
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(isSoundOn ? 0.85 : 0.0001, now, 0.35);
+    });
+
+    // =========================================================================
+    // 11. ANIMATION LOOP & RESPONSIVE RESIZE
+    // =========================================================================
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      // Smooth camera dive interpolation (slower cinematic easing during auto-dive)
+      const lerpSpeed = isAutoDiving ? 0.022 : 0.055;
+      currentProgress += (targetProgress - currentProgress) * lerpSpeed;
+      if (isAutoDiving && Math.abs(targetProgress - currentProgress) < 0.002) {
+        isAutoDiving = false;
+      }
+
+      // Smooth parallax
+      smoothPointerX += (pointerX - smoothPointerX) * 0.05;
+      smoothPointerY += (pointerY - smoothPointerY) * 0.05;
+
+      // Steadicam subtle breathing + corridor dive
+      const camZ = THREE.MathUtils.lerp(START_Z, END_Z, currentProgress);
+      const breathY = Math.sin(elapsed * 0.85) * 0.045;
+      const breathX = Math.cos(elapsed * 0.55) * 0.035;
+
+      camera.position.x = breathX + smoothPointerX * 0.42;
+      camera.position.y = 2.15 + breathY - smoothPointerY * 0.24;
+      camera.position.z = camZ;
+
+      camera.lookAt(
+        smoothPointerX * 0.85,
+        2.35 - smoothPointerY * 0.45,
+        camZ - 26
+      );
+
+      // Swaying hanging lanterns
+      for (let i = 0; i < lanterns.length; i++) {
+        const l = lanterns[i];
+        const sway = Math.sin(elapsed * l.speed + l.phase) * 0.038;
+        l.pivot.rotation.z = sway;
+        l.pivot.rotation.x = Math.cos(elapsed * l.speed * 0.7 + l.phase) * 0.018;
+        l.reflMesh.material.opacity = 0.36 + 0.08 * Math.sin(elapsed * 1.4 + l.phase);
+      }
+
+      // Drifting low-lying mist planes
+      for (let i = 0; i < mistPlanes.length; i++) {
+        const m = mistPlanes[i];
+        m.mesh.position.x = m.baseX + Math.sin(elapsed * m.speed + m.phase) * 0.95;
+      }
+
+      // Update GLSL shader uniforms
+      reflectionUniforms.uTime.value = elapsed;
+      portalUniforms.uTime.value = elapsed;
+      godRayUniforms.uTime.value = elapsed;
+      particleUniforms.uTime.value = elapsed;
+
+      // Synchronize Hero Overlay dissolve (fades & blurs smoothly from 0 -> 0.28)
+      const heroFade = THREE.MathUtils.clamp(1 - currentProgress / 0.26, 0, 1);
+      heroOverlay.style.opacity = heroFade.toFixed(3);
+      heroOverlay.style.transform = `scale(${(1 + (1 - heroFade) * 0.06).toFixed(3)})`;
+      heroOverlay.style.filter = `blur(${((1 - heroFade) * 7).toFixed(2)}px)`;
+      heroOverlay.style.pointerEvents = heroFade > 0.2 ? 'auto' : 'none';
+
+      scrollHint.style.opacity = THREE.MathUtils.clamp(1 - currentProgress / 0.12, 0, 1).toFixed(3);
+
+      // Update vertical golden cinema progress indicator
+      const pct = Math.round(currentProgress * 100);
+      depthFill.style.height = `${pct}%`;
+      depthPercent.textContent = String(pct).padStart(2, '0') + '%';
+
+      // End-of-tunnel portal reveal
+      if (currentProgress > 0.91) {
+        portalReveal.classList.add('visible');
+      } else {
+        portalReveal.classList.remove('visible');
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      particleUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+    });
+
+    window.addEventListener('load', () => {
+      animate();
+    });
+  </script>
+</body>
+</html>
