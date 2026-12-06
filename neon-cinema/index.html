@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>H2 Studio | ایده‌ات را سینمایی بساز</title>
+
+  <!-- Google Font: Vazirmatn for crisp Persian RTL cinema typography -->
+  <!-- Three.js r128 -->
+  <script src="./three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-void: #050507;
+      --gold: #d4af37;
+      --gold-bright: #fde68a;
+      --gold-amber: #f5c767;
+      --gold-deep: #b48811;
+      --emerald-deep: #065f46;
+      --emerald-glow: #34d399;
+      --ivory: #f5f2eb;
+      --muted: rgba(245, 242, 235, 0.66);
+      --glass-bg: rgba(9, 10, 14, 0.62);
+      --glass-border: rgba(212, 175, 55, 0.22);
+      --accent: #d4af37;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: var(--ivory);
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--ivory);
+      overflow-x: hidden;
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    /* =====================================================================
+       FIXED 3D WEBGL CANVAS & CINEMA POST-PROCESSING OVERLAYS
+    ===================================================================== */
+    #webgl-canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, #0c0e14 0%, #050507 78%);
+    }
+
+    #webgl-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Optical Cinema Vignette */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 50%,
+        rgba(5, 5, 7, 0) 35%,
+        rgba(5, 5, 7, 0.45) 74%,
+        rgba(5, 5, 7, 0.88) 100%
+      );
+    }
+
+    /* Subtle 35mm Animated Film Grain */
+    .film-grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.036;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      animation: grainShift 0.48s steps(4) infinite;
+    }
+
+    @keyframes grainShift {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-1.8%, 1.2%); }
+      50% { transform: translate(1.4%, -1.6%); }
+      75% { transform: translate(-1.2%, -1.0%); }
+      100% { transform: translate(1.0%, 1.5%); }
+    }
+
+    /* Ultra-Thin Cinema Letterbox Bars (gently open past Hero) */
+    .letterbox {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: clamp(14px, 2.8vh, 28px);
+      background: #020204;
+      z-index: 30;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letterbox-top {
+      top: 0;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+    }
+    .letterbox-bottom {
+      bottom: 0;
+      border-top: 1px solid rgba(212, 175, 55, 0.12);
+    }
+    body.letterbox-open .letterbox-top { transform: translateY(-100%); }
+    body.letterbox-open .letterbox-bottom { transform: translateY(100%); }
+
+    /* =====================================================================
+       MINIMAL FLOATING RTL TOP NAVBAR
+    ===================================================================== */
+    .top-nav {
+      position: fixed;
+      top: clamp(18px, 3.6vh, 36px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 1180px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(5, 5, 7, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      transition: top 0.45s ease, background 0.3s ease;
+    }
+
+    body.letterbox-open .top-nav {
+      top: 14px;
+      background: rgba(5, 5, 7, 0.72);
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--ivory);
+    }
+
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: radial-gradient(circle at 30% 30%, rgba(212, 175, 55, 0.25), rgba(5, 5, 7, 0.9));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.2);
+      direction: ltr;
+    }
+
+    .brand-label {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-label strong {
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .brand-label strong span {
+      color: var(--gold);
+    }
+
+    .brand-label small {
+      font-size: 0.64rem;
+      font-weight: 300;
+      color: rgba(245, 242, 235, 0.52);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: rgba(245, 242, 235, 0.72);
+      font-size: 0.84rem;
+      font-weight: 400;
+      transition: color 0.25s ease;
+      padding: 0.3rem 0.2rem;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--gold-bright);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .sound-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: rgba(5, 5, 7, 0.6);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .sound-toggle:hover {
+      border-color: var(--gold-bright);
+    }
+
+    .sound-toggle.active {
+      border-color: rgba(52, 211, 153, 0.6);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.2);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .eq-bars i {
+      display: block;
+      width: 2px;
+      height: 3px;
+      border-radius: 1px;
+      background: var(--gold);
+      transition: height 0.2s ease;
+    }
+
+    .sound-toggle.active .eq-bars i {
+      background: var(--emerald-glow);
+      animation: eqDance 1s ease-in-out infinite;
+    }
+    .sound-toggle.active .eq-bars i:nth-child(2) { animation-delay: 0.18s; }
+    .sound-toggle.active .eq-bars i:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes eqDance {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    /* =====================================================================
+       VERTICAL HAIRLINE SCROLL-PROGRESS INDICATOR (4 ACTS)
+    ===================================================================== */
+    .act-rail {
+      position: fixed;
+      left: clamp(0.75rem, 2vw, 1.75rem);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+
+    .act-rail-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: none;
+      border: none;
+      color: rgba(245, 242, 235, 0.38);
+      font-family: inherit;
+      font-size: 0.7rem;
+      cursor: pointer;
+      padding: 0.2rem 0;
+      transition: color 0.3s ease;
+    }
+
+    .act-rail-item:hover { color: rgba(245, 242, 235, 0.85); }
+    .act-rail-item.active { color: var(--gold-bright); font-weight: 600; }
+
+    .act-rail-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(5, 5, 7, 0.8);
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .act-rail-item.active .act-rail-dot {
+      background: var(--gold);
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.85);
+      transform: scale(1.3);
+    }
+
+    .act-rail-track {
+      position: absolute;
+      left: 3px;
+      top: 8px;
+      bottom: 8px;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      z-index: -1;
+    }
+
+    .act-rail-fill {
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(to bottom, var(--gold), var(--emerald-glow));
+    }
+
+    /* =====================================================================
+       MAIN SCROLL CONTENT LAYER
+    ===================================================================== */
+    .content-layer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .section-wrap {
+      width: min(92%, 1160px);
+      margin: 0 auto;
+    }
+
+    /* ---------------------------------------------------------------------
+       ACT 1: HERO (WALKING INTO THE DARK CINEMA SOUNDSTAGE)
+    --------------------------------------------------------------------- */
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6.5rem 1.25rem 5rem;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.38rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      background: rgba(6, 95, 70, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #a7f3d0;
+      font-size: clamp(0.72rem, 1.2vw, 0.84rem);
+      font-weight: 400;
+      margin-bottom: 1.5rem;
+    }
+
+    .emerald-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald-glow);
+      box-shadow: 0 0 10px var(--emerald-glow);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.5; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.3rem, 6.8vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--ivory);
+      text-shadow: 0 16px 50px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.75);
+      margin-bottom: 1.2rem;
+      max-width: 15ch;
+    }
+
+    .hero-title .gold-word {
+      background: linear-gradient(135deg, #d4af37 0%, #fde68a 48%, #b48811 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 26px rgba(212, 175, 55, 0.45));
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 1.6vw, 1.18rem);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 48ch;
+      line-height: 1.9;
+      margin-bottom: 2.3rem;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+    }
+
+    .btn-gold {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.92rem 2.2rem;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.7);
+      background: linear-gradient(135deg, #d4af37 0%, #f5c767 50%, #b48811 100%);
+      color: #08080b;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 12px 36px rgba(212, 175, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 44px rgba(212, 175, 55, 0.42), 0 0 28px rgba(253, 230, 138, 0.35);
+    }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.92rem 1.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 9, 13, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .btn-glass:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 175, 55, 0.55);
+      background: rgba(16, 17, 24, 0.74);
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: clamp(28px, 5vh, 48px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      color: rgba(245, 242, 235, 0.55);
+      font-size: 0.74rem;
+      font-weight: 300;
+    }
+
+    .scroll-cue-line {
+      width: 1px;
+      height: 34px;
+      background: rgba(212, 175, 55, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-cue-line::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--gold-bright), transparent);
+      animation: scrollPulse 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    @keyframes scrollPulse {
+      0% { top: -100%; }
+      100% { top: 100%; }
+    }
+
+    /* ---------------------------------------------------------------------
+       ACT 2: SEAMLESS SCROLL-FILM THROUGH 4 SERVICES
+    --------------------------------------------------------------------- */
+    .services-section {
+      min-height: 120vh;
+      padding: clamp(5rem, 11vh, 8.5rem) 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .services-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: center;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold-amber);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-tag::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .section-heading {
+      font-size: clamp(1.75rem, 3.8vw, 3rem);
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.85);
+    }
+
+    .section-heading span {
+      color: var(--gold-bright);
+    }
+
+    .section-lead {
+      font-size: clamp(0.9rem, 1.35vw, 1.04rem);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 48ch;
+      margin-bottom: 1.8rem;
+    }
+
+    .service-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .service-pill {
+      width: 100%;
+      text-align: right;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.95rem;
+      padding: 1.05rem 1.2rem;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(8, 9, 13, 0.54);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ivory);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .service-pill:hover {
+      border-color: rgba(212, 175, 55, 0.38);
+      background: rgba(14, 15, 22, 0.72);
+      transform: translateX(-4px);
+    }
+
+    .service-pill.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(18, 19, 27, 0.84), rgba(6, 14, 14, 0.76));
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(212, 175, 55, 0.14);
+    }
+
+    .pill-num {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--gold);
+      padding: 0.25rem 0.55rem;
+      border-radius: 8px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .service-pill.active .pill-num {
+      background: var(--accent);
+      color: #050507;
+      border-color: transparent;
+    }
+
+    .pill-body h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .pill-body p {
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* Right column leaves breathing room for the 3D sculptural artifact, with a subtle floating spec badge */
+    .artifact-stage-card {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      padding: 1.5rem;
+      border-radius: 24px;
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      background: linear-gradient(180deg, rgba(5, 5, 7, 0.05) 0%, rgba(5, 5, 7, 0.68) 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .artifact-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      color: var(--emerald-glow);
+      margin-bottom: 0.5rem;
+    }
+
+    .artifact-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    .artifact-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ---------------------------------------------------------------------
+       ACT 3: WORK SAMPLES / STUDIO REEL SHOWCASE
+    --------------------------------------------------------------------- */
+    .work-section {
+      padding: clamp(5rem, 11vh, 8.5rem) 0;
+    }
+
+    .work-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(8, 9, 13, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(245, 242, 235, 0.74);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: rgba(212, 175, 55, 0.5);
+      color: var(--ivory);
+    }
+
+    .filter-btn.active {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.35rem;
+    }
+
+    .work-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(9, 10, 14, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .work-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(212, 175, 55, 0.55);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 175, 55, 0.12);
+    }
+
+    .work-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #07070a;
+      overflow: hidden;
+    }
+
+    .work-thumb-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .work-badge {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      padding: 0.25rem 0.68rem;
+      border-radius: 999px;
+      background: rgba(5, 5, 7, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-bright);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .work-play-hint {
+      position: absolute;
+      bottom: 0.7rem;
+      left: 0.75rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(5, 5, 7, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      color: var(--ivory);
+      font-size: 0.72rem;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .work-card:hover .work-play-hint {
+      transform: scale(1.1);
+      background: var(--gold);
+      color: #050507;
+      border-color: transparent;
+    }
+
+    .work-info {
+      padding: 1.15rem 1.2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .work-client-type {
+      font-size: 0.72rem;
+      color: var(--emerald-glow);
+      font-weight: 400;
+    }
+
+    .work-info h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ivory);
+    }
+
+    .work-info p {
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ---------------------------------------------------------------------
+       ACT 4: «بساز» PROJECT BRIEF FORM
+    --------------------------------------------------------------------- */
+    .brief-section {
+      min-height: 100vh;
+      padding: clamp(5rem, 11vh, 8.5rem) 0 clamp(4rem, 8vh, 6rem);
+      display: flex;
+      align-items: center;
+    }
+
+    .brief-card {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      border-radius: 28px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: linear-gradient(160deg, rgba(10, 11, 16, 0.82) 0%, rgba(5, 8, 9, 0.86) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(212, 175, 55, 0.08);
+    }
+
+    .brief-header {
+      text-align: center;
+      margin-bottom: 2.2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+      margin-bottom: 0.7rem;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .chip-btn {
+      padding: 0.55rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(5, 5, 7, 0.65);
+      color: rgba(245, 242, 235, 0.78);
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: rgba(212, 175, 55, 0.55);
+      color: var(--ivory);
+    }
+
+    .chip-btn.selected {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(6, 95, 70, 0.28));
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .cinema-input,
+    .cinema-textarea {
+      width: 100%;
+      padding: 0.85rem 1.05rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 5, 7, 0.72);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cinema-input:focus,
+    .cinema-textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+    }
+
+    .cinema-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-error {
+      display: none;
+      margin-bottom: 1rem;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(127, 29, 29, 0.28);
+      color: #fecaca;
+      font-size: 0.82rem;
+    }
+
+    .form-error.visible { display: block; }
+
+    .submit-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 1.6rem;
+    }
+
+    /* Confirmation Summary State */
+    .brief-success {
+      display: none;
+      text-align: center;
+    }
+    .brief-success.visible { display: block; }
+
+    .success-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      background: rgba(6, 95, 70, 0.28);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .summary-box {
+      text-align: right;
+      margin: 1.5rem 0;
+      padding: 1.25rem 1.4rem;
+      border-radius: 18px;
+      background: rgba(5, 5, 7, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      font-size: 0.88rem;
+      line-height: 1.9;
+      color: var(--ivory);
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    /* Footer */
+    .studio-footer {
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+      font-size: 0.78rem;
+      color: rgba(245, 242, 235, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* =====================================================================
+       SCREENING LIGHTBOX MODAL
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 3, 5, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: min(96%, 820px);
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      background: #090a0e;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.88);
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: scale(1);
+    }
+
+    .modal-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050507;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #modal-preview-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(5, 5, 7, 0.75);
+      color: var(--ivory);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--gold);
+      color: #050507;
+      border-color: transparent;
+    }
+
+    .modal-body {
+      padding: clamp(1.25rem, 3vw, 2rem);
+    }
+
+    .modal-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .modal-title {
+      font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+      font-weight: 900;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin: 1.25rem 0 1.6rem;
+    }
+
+    .breakdown-box {
+      padding: 0.95rem 1rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .breakdown-box strong {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      margin-bottom: 0.35rem;
+    }
+
+    .breakdown-box p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS (MOBILE 412x915 & TABLET)
+    ===================================================================== */
+    @media (max-width: 960px) {
+      .services-layout { grid-template-columns: 1fr; }
+      .artifact-stage-card { min-height: 220px; }
+      .work-grid { grid-template-columns: repeat(2, 1fr); }
+      .breakdown-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .brand-label small { display: none; }
+      .act-rail { display: none; }
+      .work-grid { grid-template-columns: 1fr; }
+      .input-row { grid-template-columns: 1fr; }
+      .hero-section { padding-top: 5.5rem; }
+    }
+  </style>
+<style>
+  @font-face { font-family: 'Vazirmatn'; src: url('vazirmatn-arabic.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+  @font-face { font-family: 'Vazirmatn'; src: url('vazirmatn-latin.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+</style>
+</head>
+<body>
+
+  <!-- Fixed Full-Bleed 3D WebGL Cinema Soundstage -->
+  <div id="webgl-canvas-wrap" aria-hidden="true"></div>
+
+  <!-- Cinema Post-Processing Overlays -->
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="letterbox letterbox-top" aria-hidden="true"></div>
+  <div class="letterbox letterbox-bottom" aria-hidden="true"></div>
+
+  <!-- Minimal Floating RTL Navbar -->
+  <header class="top-nav">
+    <a href="#act-hero" class="brand-logo" aria-label="H2 Studio">
+      <div class="brand-emblem">H2</div>
+      <div class="brand-label">
+        <strong>H2 <span>STUDIO</span></strong>
+        <small>سینما، هوش مصنوعی و وب سه‌بعدی</small>
+      </div>
+    </a>
+
+    <nav class="nav-links" aria-label="منوی اصلی">
+      <a href="#act-services" data-nav="services">خدمات</a>
+      <a href="#act-work" data-nav="work">نمونه‌کارها</a>
+      <a href="#act-brief" data-nav="brief">بساز</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false">
+        <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="sound-text">صدا: خاموش</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Vertical Hairline 4-Act Progress Indicator -->
+  <aside class="act-rail" aria-label="مسیر صحنه‌ها">
+    <div class="act-rail-track"><div class="act-rail-fill" id="rail-fill"></div></div>
+    <button type="button" class="act-rail-item active" data-target="#act-hero">
+      <span class="act-rail-dot"></span><span>۰۱ ورود</span>
+    </button>
+    <button type="button" class="act-rail-item" data-target="#act-services">
+      <span class="act-rail-dot"></span><span>۰۲ خدمات</span>
+    </button>
+    <button type="button" class="act-rail-item" data-target="#act-work">
+      <span class="act-rail-dot"></span><span>۰۳ نمونه‌کار</span>
+    </button>
+    <button type="button" class="act-rail-item" data-target="#act-brief">
+      <span class="act-rail-dot"></span><span>۰۴ بساز</span>
+    </button>
+  </aside>
+
+  <!-- Main Scroll Journey -->
+  <main class="content-layer">
+
+    <!-- ACT 1: HERO -->
+    <section id="act-hero" class="hero-section">
+      <div class="hero-eyebrow">
+        <span class="emerald-pulse"></span>
+        <span>صحنه آماده است — کارگردانی دیجیتال برندها</span>
+      </div>
+      <h1 class="hero-title">ایده‌ات را سینمایی <span class="gold-word">بساز</span></h1>
+      <p class="hero-sub">استودیو H2 — ویدیوهای هوش مصنوعی و وب‌سایت‌های سه‌بعدی برای برندهایی که نمی‌خواهند شبیه بقیه باشند.</p>
+      <div class="hero-cta-group">
+        <a href="#act-brief" class="btn-gold">بساز</a>
+        <a href="#act-work" class="btn-glass">تماشای نمونه‌کارها</a>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">
+        <span>برای ورود به استودیو اسکرول کنید</span>
+        <div class="scroll-cue-line"></div>
+      </div>
+    </section>
+
+    <!-- ACT 2: SERVICES -->
+    <section id="act-services" class="services-section">
+      <div class="section-wrap services-layout">
+        <div>
+          <div class="section-tag">۰۲ / خدمات استودیو</div>
+          <h2 class="section-heading">چهار ابزار برای <span>سینمایی شدن</span> برند شما</h2>
+          <p class="section-lead">هر سرویس را انتخاب کنید تا نورپردازی و مجسمه سه‌بعدی صحنه با حال‌وهوای آن تغییر کند.</p>
+
+          <div class="service-pills" id="service-pills">
+            <button type="button" class="service-pill active" data-service="0">
+              <span class="pill-num">۰۱</span>
+              <div class="pill-body">
+                <h3>ویدیوهای هوش مصنوعی و تیزر سینمایی</h3>
+                <p>تیزر تبلیغاتی، فیلم منو، ویدیو برند با کیفیت سینما و کارگردانی نور و ریتم.</p>
+              </div>
+            </button>
+
+            <button type="button" class="service-pill" data-service="1">
+              <span class="pill-num">۰۲</span>
+              <div class="pill-body">
+                <h3>وب‌سایت‌های سینمایی و سه‌بعدی</h3>
+                <p>سایت‌های اسکرول‌محور و تعاملی که برند را زنده می‌کنند و مخاطب را میخکوب نگه می‌دارند.</p>
+              </div>
+            </button>
+
+            <button type="button" class="service-pill" data-service="2">
+              <span class="pill-num">۰۳</span>
+              <div class="pill-body">
+                <h3>موشن‌گرافیک و گرافیک حرکتی</h3>
+                <p>تایپوگرافی جنبشی، منوی دیجیتال و انیمیشن برند برای شبکه‌های اجتماعی و نمایشگرها.</p>
+              </div>
+            </button>
+
+            <button type="button" class="service-pill" data-service="3">
+              <span class="pill-num">۰۴</span>
+              <div class="pill-body">
+                <h3>لوگو و هویت بصری برند</h3>
+                <p>طراحی هویت لوکس، پالت سینمایی و سیستم بصری کامل که در ذهن ماندگار می‌شود.</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="artifact-stage-card">
+          <div class="artifact-badge">
+            <span class="emerald-pulse"></span>
+            <span id="artifact-mode-label">حالت صحنه: نور طلایی کارگردانی</span>
+          </div>
+          <h3 class="artifact-title" id="artifact-title">ویدیوهای هوش مصنوعی و تیزر سینمایی</h3>
+          <p class="artifact-meta" id="artifact-meta">نورپردازی گرم سینمایی، کنترل دقیق لنز و ساخت فیلم‌هایی که بدون هزینه سنگین فیلم‌برداری، حس پرده نقره‌ای می‌دهند.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3: WORK SAMPLES / STUDIO REEL SHOWCASE -->
+    <section id="act-work" class="work-section">
+      <div class="section-wrap">
+        <div class="work-header">
+          <div>
+            <div class="section-tag">۰۳ / اتاق نمایش نمونه‌کارها</div>
+            <h2 class="section-heading">پروژه‌هایی که <span>حرف می‌زنند</span></h2>
+          </div>
+
+          <div class="filter-bar" id="work-filters">
+            <button type="button" class="filter-btn active" data-filter="all">همه</button>
+            <button type="button" class="filter-btn" data-filter="ai">ویدیو AI</button>
+            <button type="button" class="filter-btn" data-filter="web3d">وب سه‌بعدی</button>
+            <button type="button" class="filter-btn" data-filter="motion">موشن و برند</button>
+          </div>
+        </div>
+
+        <div class="work-grid" id="work-grid"></div>
+      </div>
+    </section>
+
+    <!-- ACT 4: «بساز» PROJECT BRIEF FORM -->
+    <section id="act-brief" class="brief-section">
+      <div class="section-wrap">
+        <div class="brief-card">
+          <div class="brief-header">
+            <div class="section-tag" style="justify-content:center;">۰۴ / شروع کارگردانی</div>
+            <h2 class="section-heading">پروژه‌ات را <span>بساز</span></h2>
+            <p class="section-lead" style="margin:0 auto;">در ۳۰ ثانیه بگو چه چیزی در ذهن داری؛ بقیه مسیر و کارگردانی بصری‌اش با ماست.</p>
+          </div>
+
+          <form id="brief-form" novalidate>
+            <div class="form-group">
+              <label class="form-label">نوع پروژه</label>
+              <div class="chip-group" id="project-type-chips">
+                <button type="button" class="chip-btn selected" data-value="ویدیو هوش مصنوعی">ویدیو هوش مصنوعی</button>
+                <button type="button" class="chip-btn" data-value="وب‌سایت سه‌بعدی">وب‌سایت سه‌بعدی</button>
+                <button type="button" class="chip-btn" data-value="موشن‌گرافیک">موشن‌گرافیک</button>
+                <button type="button" class="chip-btn" data-value="لوگو و برندینگ">لوگو و برندینگ</button>
+                <button type="button" class="chip-btn" data-value="پکیج کامل">پکیج کامل</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">حوزه کسب‌وکار</label>
+              <div class="chip-group" id="industry-chips">
+                <button type="button" class="chip-btn selected" data-value="کافه / رستوران">کافه / رستوران</button>
+                <button type="button" class="chip-btn" data-value="باشگاه">باشگاه</button>
+                <button type="button" class="chip-btn" data-value="کارخانه / صنعت">کارخانه / صنعت</button>
+                <button type="button" class="chip-btn" data-value="فروشگاه / برند">فروشگاه / برند</button>
+                <button type="button" class="chip-btn" data-value="سایر">سایر</button>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="form-group">
+                <label class="form-label" for="client-name">نام شما</label>
+                <input type="text" id="client-name" class="cinema-input" placeholder="مثلاً: آرش کاظمی" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="client-contact">شماره تماس یا واتساپ / تلگرام</label>
+                <input type="text" id="client-contact" class="cinema-input" placeholder="0912... یا @username" dir="ltr" style="text-align:right;" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="client-idea">توضیح کوتاه ایده</label>
+              <textarea id="client-idea" class="cinema-textarea" placeholder="از برندت بگو؛ چه حسی می‌خواهی مخاطب در ۵ ثانیه اول بگیرد؟"></textarea>
+            </div>
+
+            <div class="form-error" id="form-error" role="alert"></div>
+
+            <div class="submit-wrap">
+              <button type="submit" class="btn-gold">ارسال و شروع کارگردانی</button>
+            </div>
+          </form>
+
+          <!-- Confirmation State -->
+          <div class="brief-success" id="brief-success">
+            <div class="success-badge">
+              <span class="emerald-pulse"></span>
+              <span>سناریوی اولیه ثبت شد</span>
+            </div>
+            <h3 class="section-heading" style="font-size:1.7rem;">عالیه! <span>چراغ صحنه روشن شد</span></h3>
+            <p class="section-lead" style="margin:0 auto;">خلاصه پروژه شما آماده است. می‌توانید همین الان آن را کپی کنید و مستقیم در واتساپ یا تلگرام برای حامد بفرستید.</p>
+            <div class="summary-box" id="summary-box"></div>
+            <div class="summary-actions">
+              <button type="button" class="btn-gold" id="copy-brief-btn">کپی خلاصه برای واتساپ / تلگرام</button>
+              <button type="button" class="btn-glass" id="reset-brief-btn">ثبت پروژه جدید</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="studio-footer">
+      © ۱۴۰۵ H2 Studio — کارگردانی ویدیوهای هوش مصنوعی و وب‌سایت‌های سینمایی سه‌بعدی
+    </footer>
+  </main>
+
+  <!-- Screening Lightbox Modal -->
+  <div class="modal-backdrop" id="screening-modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-canvas-wrap">
+        <canvas id="modal-preview-canvas"></canvas>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="بستن">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-row">
+          <span class="work-client-type" id="modal-category"></span>
+          <span style="font-size:0.75rem; color:var(--gold-amber);">پخش زنده صحنه</span>
+        </div>
+        <h3 class="modal-title" id="modal-title"></h3>
+
+        <div class="breakdown-grid">
+          <div class="breakdown-box">
+            <strong>چالش</strong>
+            <p id="modal-challenge"></p>
+          </div>
+          <div class="breakdown-box">
+            <strong>اجرا</strong>
+            <p id="modal-execution"></p>
+          </div>
+          <div class="breakdown-box">
+            <strong>نتیجه</strong>
+            <p id="modal-result"></p>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-start; gap:0.75rem; flex-wrap:wrap;">
+          <button type="button" class="btn-gold" id="modal-build-similar">می‌خواهم شبیه این بسازم</button>
+          <button type="button" class="btn-glass" id="modal-close-secondary">بستن اتاق نمایش</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. PROJECT & SERVICE DATA
+      ===================================================================== */
+      const SERVICES = [
+        {
+          title: 'ویدیوهای هوش مصنوعی و تیزر سینمایی',
+          mode: 'حالت صحنه: نور طلایی کارگردانی',
+          meta: 'نورپردازی گرم سینمایی، کنترل دقیق لنز و ساخت فیلم‌هایی که بدون هزینه سنگین فیلم‌برداری، حس پرده نقره‌ای می‌دهند.',
+          colorHex: '#d4af37',
+          rgb: [0.83, 0.69, 0.22],
+          rimRgb: [0.20, 0.83, 0.60],
+          morph: 0.0
+        },
+        {
+          title: 'وب‌سایت‌های سینمایی و سه‌بعدی',
+          mode: 'حالت صحنه: عمق زمردی تعاملی',
+          meta: 'معماری اسکرول‌محور با WebGL و شیدرهای اختصاصی که بازدیدکننده را در چند ثانیه قانع می‌کند برند شما سطح دیگری دارد.',
+          colorHex: '#34d399',
+          rgb: [0.16, 0.78, 0.56],
+          rimRgb: [0.83, 0.69, 0.22],
+          morph: 0.35
+        },
+        {
+          title: 'موشن‌گرافیک و گرافیک حرکتی',
+          mode: 'حالت صحنه: ریتم کهربایی-طلایی',
+          meta: 'تایپوگرافی جنبشی، منوی دیجیتال و ریتم تدوین حرفه‌ای برای جلب توجه فوری روی موبایل و نمایشگرهای بزرگ.',
+          colorHex: '#f5c767',
+          rgb: [0.96, 0.76, 0.36],
+          rimRgb: [0.10, 0.55, 0.42],
+          morph: 0.7
+        },
+        {
+          title: 'لوگو و هویت بصری برند',
+          mode: 'حالت صحنه: تعادل طلا و زمرد',
+          meta: 'طراحی سیستم بصری لوکس، نشان تجاری ماندگار و راهنمای رنگ و نور برای برندهایی که به جزئیات اهمیت می‌دهند.',
+          colorHex: '#d4af37',
+          rgb: [0.76, 0.64, 0.26],
+          rimRgb: [0.22, 0.85, 0.62],
+          morph: 1.0
+        }
+      ];
+
+      const PROJECTS = [
+        {
+          id: 'nozheh',
+          title: 'کافه نوژه',
+          category: 'ai',
+          categoryLabel: 'ویدیو AI',
+          clientType: 'کافه — تیزر سینمایی اسپرسو و منوی دیجیتال',
+          briefType: 'ویدیو هوش مصنوعی',
+          briefIndustry: 'کافه / رستوران',
+          challenge: 'نشان دادن عطر، گرما و بافت کرمای اسپرسو در ۵ ثانیه اول ریلز بدون فیلم‌برداری استودیویی پرهزینه.',
+          execution: 'کارگردانی شات‌های ماکرو با هوش مصنوعی، نورپردازی طلایی بخار قهوه و طراحی منوی دیجیتال هماهنگ.',
+          result: 'افزایش چشمگیر تعامل اینستاگرام و تبدیل شدن تیزر به ویترین اصلی کافه.',
+          theme: 'espresso'
+        },
+        {
+          id: 'titan',
+          title: 'باشگاه تایتان',
+          category: 'web3d',
+          categoryLabel: 'وب سه‌بعدی',
+          clientType: 'باشگاه — وب‌سایت سه‌بعدی تعاملی و تیزر معرفی',
+          briefType: 'وب‌سایت سه‌بعدی',
+          briefIndustry: 'باشگاه',
+          challenge: 'تمایز از باشگاه‌های معمولی و انتقال حس قدرت، نظم و فضای VIP پیش از مراجعه حضوری.',
+          execution: 'ساخت فضای سه‌بعدی تاریک با خطوط نور زمردی-طلایی، اسکرول روان موبایل و تیزر معرفی هماهنگ.',
+          result: 'افزایش ثبت‌نام آنلاین عضویت ویژه و تجربه برند ماندگار روی گوشی مخاطبان.',
+          theme: 'gym'
+        },
+        {
+          id: 'steel',
+          title: 'مجتمع فولاد',
+          category: 'web3d',
+          categoryLabel: 'وب سه‌بعدی',
+          clientType: 'کارخانه فولاد — سفر اسکرولی سه‌بعدی صنعتی',
+          briefType: 'وب‌سایت سه‌بعدی',
+          briefIndustry: 'کارخانه / صنعت',
+          challenge: 'ارائه تصویر مدرن و بین‌المللی از یک صنعت سنگین برای مشتریان سازمانی و صادراتی.',
+          execution: 'طراحی سفر اسکرولی با ذرات مذاب طلایی، نورپردازی صنعتی و ارائه تعاملی خطوط تولید.',
+          result: 'ارتقای اعتبار برند در جلسات B2B و نمایشگاه‌های تخصصی.',
+          theme: 'steel'
+        },
+        {
+          id: 'ramin',
+          title: 'رامین برگر',
+          category: 'web3d',
+          categoryLabel: 'وب سه‌بعدی',
+          clientType: 'برند برگر — سایت اسکرولی خوراکی و موشن تبلیغاتی',
+          briefType: 'وب‌سایت سه‌بعدی',
+          briefIndustry: 'کافه / رستوران',
+          challenge: 'ایجاد اشتها و هیجان در همان ثانیه اول ورود به سایت روی موبایل.',
+          execution: 'ترکیب نور گرم ذغال و اخگرهای شناور با منوی اسکرولی سریع و موشن تبلیغاتی.',
+          result: 'رشد سفارش مستقیم و ماندگاری بیشتر کاربران در صفحه منو.',
+          theme: 'burger'
+        },
+        {
+          id: 'pause',
+          title: 'مکث — فیلم کوتاه AI',
+          category: 'ai',
+          categoryLabel: 'ویدیو AI',
+          clientType: 'ویدیو هوش مصنوعی — کارگردانی و توقف زمان',
+          briefType: 'ویدیو هوش مصنوعی',
+          briefIndustry: 'سایر',
+          challenge: 'اثبات قدرت روایت‌گری سینمایی و کنترل دقیق ریتم و نور در تولیدات تماماً هوش مصنوعی.',
+          execution: 'ساخت سکانس‌های توقف زمان با ذرات معلق در نور، تدوین ریتمیک و طراحی صدای اختصاصی.',
+          result: 'بازخورد فوق‌العاده از کارگردانان و جذب پروژه‌های تبلیغاتی برندها.',
+          theme: 'timefreeze'
+        },
+        {
+          id: 'h2brand',
+          title: 'هویت بصری H2',
+          category: 'motion',
+          categoryLabel: 'موشن و برند',
+          clientType: 'لوگو و برندینگ — سیستم بصری لوکس و موشن لوگو',
+          briefType: 'لوگو و برندینگ',
+          briefIndustry: 'فروشگاه / برند',
+          challenge: 'خلق هویتی که هم حس تاریکی سینمایی داشته باشد و هم وقار یک استودیوی طراحی لوکس.',
+          execution: 'طراحی پالت مشکی ابسیدین، طلای متالیک و زمردی همراه با موشن‌لوگو و زبان تایپوگرافی.',
+          result: 'یکپارچگی کامل در وب‌سایت، تیزرها و پرزنتیشن‌های استودیو.',
+          theme: 'brand'
+        }
+      ];
+
+      /* =====================================================================
+         2. THREE.JS r128 CINEMA SOUNDSTAGE ENGINE (PURE SHADERS + PARTICLES)
+      ===================================================================== */
+      const isMobile = window.innerWidth < 768;
+      const webglWrap = document.getElementById('webgl-canvas-wrap');
+
+      let renderer, scene, camera;
+      let scrollProgress = 0;
+      let smoothScroll = 0;
+      let mouseX = 0, mouseY = 0;
+      let smoothMouseX = 0, smoothMouseY = 0;
+
+      // Dynamic service lighting targets
+      const currentAccent = new THREE.Color(0xd4af37);
+      const targetAccent = new THREE.Color(0xd4af37);
+      const currentRim = new THREE.Color(0x34d399);
+      const targetRim = new THREE.Color(0x34d399);
+      let currentMorph = 0;
+      let targetMorph = 0;
+
+      // Shader uniforms shared with animation loop
+      const uniformsFloor = {
+        uTime: { value: 0 },
+        uAccent: { value: new THREE.Color(0xd4af37) },
+        uRim: { value: new THREE.Color(0x34d399) },
+        uScroll: { value: 0 }
+      };
+
+      const uniformsBeam = {
+        uTime: { value: 0 },
+        uColor: { value: new THREE.Color(0xd4af37) },
+        uRim: { value: new THREE.Color(0x34d399) }
+      };
+
+      const uniformsDome = {
+        uTime: { value: 0 },
+        uAccent: { value: new THREE.Color(0xd4af37) }
+      };
+
+      const uniformsArtifact = {
+        uTime: { value: 0 },
+        uAccent: { value: new THREE.Color(0xd4af37) },
+        uRim: { value: new THREE.Color(0x34d399) },
+        uMorph: { value: 0 }
+      };
+
+      const uniformsParticles = {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 1.75) },
+        uAccent: { value: new THREE.Color(0xd4af37) }
+      };
+
+      const uniformsPortal = {
+        uTime: { value: 0 }
+      };
+
+      let artifactGroup, ring1, ring2, cameraCurve, lookAtCurve;
+
+      function initThreeScene() {
+        if (typeof THREE === 'undefined') return false;
+
+        try {
+          renderer = new THREE.WebGLRenderer({
+            antialias: !isMobile,
+            alpha: false,
+            powerPreference: 'high-performance'
+          });
+        } catch (err) {
+          return false;
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        webglWrap.appendChild(renderer.domElement);
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050507);
+        scene.fog = new THREE.FogExp2(0x050507, 0.026);
+
+        camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 160);
+
+        // Smooth 4-Act Spline Camera Journey (Scroll-World seamless path)
+        cameraCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.0, 0.25, 13.5),   // Act 1: Low wide arrival in dark soundstage
+          new THREE.Vector3(1.1, 0.55, 2.5),    // Act 2: Gliding near sculptural artifact
+          new THREE.Vector3(-0.9, 1.35, -12.0), // Act 3: Pulling up into screening room
+          new THREE.Vector3(0.0, 0.55, -26.5)   // Act 4: Arriving at glowing cinema aperture
+        ]);
+
+        lookAtCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.0, 0.15, -6.0),
+          new THREE.Vector3(-0.6, -0.1, -6.5),
+          new THREE.Vector3(0.0, 0.5, -28.0),
+          new THREE.Vector3(0.0, 0.5, -42.0)
+        ]);
+
+        // 1. OVERHEAD ATMOSPHERIC FBM NEBULA / STUDIO-HAZE DOME
+        const domeMat = new THREE.ShaderMaterial({
+          uniforms: uniformsDome,
+          side: THREE.BackSide,
+          depthWrite: false,
+          vertexShader: `
+            varying vec3 vWorldPos;
+            void main() {
+              vec4 wp = modelMatrix * vec4(position, 1.0);
+              vWorldPos = wp.xyz;
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform vec3 uAccent;
+            varying vec3 vWorldPos;
+
+            float hash(vec2 p) {
+              return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+            }
+            float noise(vec2 p) {
+              vec2 i = floor(p);
+              vec2 f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(
+                mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+                f.y
+              );
+            }
+            float fbm(vec2 p) {
+              float v = 0.0;
+              float a = 0.5;
+              for (int i = 0; i < 4; i++) {
+                v += a * noise(p);
+                p *= 2.04;
+                a *= 0.5;
+              }
+              return v;
+            }
+
+            void main() {
+              vec3 dir = normalize(vWorldPos);
+              vec2 uv = vec2(atan(dir.z, dir.x) * 0.5, dir.y * 2.2);
+              float n = fbm(uv * 2.2 + vec2(uTime * 0.02, -uTime * 0.015));
+              float n2 = fbm(uv * 4.5 - vec2(uTime * 0.018, 0.0));
+
+              vec3 base = vec3(0.02, 0.02, 0.028);
+              vec3 emeraldHaze = vec3(0.016, 0.18, 0.16) * smoothstep(0.32, 0.82, n) * 0.55;
+              vec3 goldHaze = uAccent * smoothstep(0.52, 0.92, n2) * 0.12;
+              float horizonFade = smoothstep(-0.2, 0.55, dir.y);
+
+              vec3 col = base + (emeraldHaze + goldHaze) * horizonFade;
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `
+        });
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(95, 32, 24), domeMat);
+        scene.add(dome);
+
+        // 2. WET OBSIDIAN STUDIO FLOOR (y = -2.2) WITH SHIMMERING REFLECTIONS
+        const floorMat = new THREE.ShaderMaterial({
+          uniforms: uniformsFloor,
+          vertexShader: `
+            varying vec3 vWorldPos;
+            void main() {
+              vec4 wp = modelMatrix * vec4(position, 1.0);
+              vWorldPos = wp.xyz;
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform vec3 uAccent;
+            uniform vec3 uRim;
+            uniform float uScroll;
+            varying vec3 vWorldPos;
+
+            float hash(vec2 p) {
+              return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+            }
+            float noise(vec2 p) {
+              vec2 i = floor(p);
+              vec2 f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(
+                mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+                f.y
+              );
+            }
+
+            void main() {
+              vec2 p = vWorldPos.xz;
+              // Wet micro-roughness & subtle rain-slicked ripples
+              float n1 = noise(p * vec2(0.85, 0.25) + vec2(0.0, uTime * 0.08));
+              float n2 = noise(p * vec2(3.2, 1.1) - vec2(uTime * 0.05, 0.0));
+              float puddle = smoothstep(0.24, 0.82, n1 * 0.65 + n2 * 0.35);
+
+              // Shimmering vertical reflection of overhead spotlight & end aperture
+              float centerBeam = exp(-p.x * p.x * 0.14);
+              float apertureGlow = smoothstep(16.0, -40.0, p.y);
+              float reflGold = centerBeam * (0.16 + 0.72 * pow(apertureGlow, 1.4)) * (0.45 + 0.55 * puddle);
+
+              // Subtle emerald rim reflection along stage edges
+              float edgeRim = exp(-pow(abs(p.x) - 4.8, 2.0) * 0.65) * 0.28 * puddle;
+
+              // Grounded soft contact shadow under Act 2 sculptural artifact (at x=-0.6, z=-6.5)
+              float dArtifact = length(p - vec2(-0.6, -6.5));
+              float contactShadow = smoothstep(0.7, 3.2, dArtifact);
+
+              vec3 baseObsidian = vec3(0.022, 0.023, 0.032);
+              vec3 col = baseObsidian
+                       + uAccent * reflGold * 0.68
+                       + uRim * edgeRim * 0.55;
+
+              col *= (0.35 + 0.65 * contactShadow);
+
+              // Distance fog blend into #050507
+              float distFade = exp(-length(p - vec2(0.0, 8.0 - uScroll * 36.0)) * 0.028);
+              col = mix(vec3(0.02, 0.02, 0.027), col, clamp(distFade, 0.0, 1.0));
+
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `
+        });
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 110), floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.set(0, -2.2, -16);
+        scene.add(floor);
+
+        // 3. VOLUMETRIC CINEMA LIGHT CONES / GOD-RAYS
+        const beamMat = new THREE.ShaderMaterial({
+          uniforms: uniformsBeam,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vViewDir;
+            void main() {
+              vUv = uv;
+              vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+              vNormal = normalize(normalMatrix * normal);
+              vViewDir = normalize(-mvPos.xyz);
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform vec3 uColor;
+            uniform vec3 uRim;
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vViewDir;
+
+            void main() {
+              float fresnel = pow(abs(dot(vNormal, vViewDir)), 1.8);
+              float vFade = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.2, vUv.y);
+              float dustWave = 0.72 + 0.28 * sin(vUv.y * 14.0 - uTime * 0.8 + vUv.x * 6.28);
+              vec3 col = mix(uRim, uColor, smoothstep(0.15, 0.8, vUv.y));
+              float alpha = fresnel * vFade * dustWave * 0.15;
+              gl_FragColor = vec4(col, alpha);
+            }
+          `
+        });
+
+        const beamGeo = new THREE.CylinderGeometry(0.45, 5.2, 16, 32, 1, true);
+        const heroBeam = new THREE.Mesh(beamGeo, beamMat);
+        heroBeam.position.set(0, 5.2, 2.0);
+        heroBeam.rotation.z = 0.14;
+        scene.add(heroBeam);
+
+        const stageBeam = new THREE.Mesh(beamGeo, beamMat);
+        stageBeam.position.set(-0.6, 5.2, -6.5);
+        stageBeam.rotation.z = -0.1;
+        scene.add(stageBeam);
+
+        // 4. ACT 2 CENTERPIECE: PHOTOREALISTIC 3D SCULPTURAL ARTIFACT
+        artifactGroup = new THREE.Group();
+        artifactGroup.position.set(-0.6, -0.1, -6.5);
+        scene.add(artifactGroup);
+
+        const artifactMat = new THREE.ShaderMaterial({
+          uniforms: uniformsArtifact,
+          vertexShader: `
+            uniform float uTime;
+            uniform float uMorph;
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            varying vec3 vPos;
+            void main() {
+              vec3 pos = position;
+              float wave = sin(pos.x * 3.5 + uTime * 1.1) * cos(pos.y * 3.5 - uTime * 0.9) * (0.06 + uMorph * 0.08);
+              pos += normal * wave;
+              vPos = pos;
+              vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+              vViewPos = -mvPos.xyz;
+              vNormal = normalize(normalMatrix * normal);
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform vec3 uAccent;
+            uniform vec3 uRim;
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            varying vec3 vPos;
+
+            void main() {
+              vec3 N = normalize(vNormal);
+              vec3 V = normalize(vViewPos);
+              float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+              // Brushed metallic anisotropic highlight
+              vec3 L1 = normalize(vec3(2.0, 4.0, 3.0));
+              vec3 H1 = normalize(L1 + V);
+              float spec1 = pow(max(dot(N, H1), 0.0), 42.0);
+
+              vec3 L2 = normalize(vec3(-3.0, 1.0, -2.0));
+              vec3 H2 = normalize(L2 + V);
+              float spec2 = pow(max(dot(N, H2), 0.0), 22.0);
+
+              float grain = 0.92 + 0.08 * sin(vPos.y * 65.0 + vPos.x * 20.0);
+
+              vec3 obsidianBase = vec3(0.035, 0.038, 0.05) * grain;
+              vec3 col = obsidianBase
+                       + uAccent * (spec1 * 1.35 + fresnel * 0.65)
+                       + uRim * (spec2 * 0.75 + fresnel * 0.42);
+
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `
+        });
+
+        const knotGeo = new THREE.TorusKnotGeometry(1.05, 0.32, isMobile ? 96 : 160, 28, 2, 3);
+        const knotMesh = new THREE.Mesh(knotGeo, artifactMat);
+        artifactGroup.add(knotMesh);
+
+        // Orbiting refractive/metallic studio lens rings
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0xd4af37,
+          transparent: true,
+          opacity: 0.42,
+          blending: THREE.AdditiveBlending
+        });
+        ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.014, 12, 96), ringMat);
+        ring1.rotation.x = Math.PI * 0.38;
+        artifactGroup.add(ring1);
+
+        const ring2Mat = new THREE.MeshBasicMaterial({
+          color: 0x34d399,
+          transparent: true,
+          opacity: 0.34,
+          blending: THREE.AdditiveBlending
+        });
+        ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.01, 12, 96), ring2Mat);
+        ring2.rotation.y = Math.PI * 0.25;
+        ring2.rotation.x = Math.PI * 0.62;
+        artifactGroup.add(ring2);
+
+        // 5. ACT 4 END-OF-TUNNEL GOLDEN-EMERALD CINEMA APERTURE + ANAMORPHIC FLARE
+        const portalMat = new THREE.ShaderMaterial({
+          uniforms: uniformsPortal,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            varying vec2 vUv;
+            void main() {
+              vec2 p = vUv * 2.0 - 1.0;
+              float r = length(p);
+              float pulse = 0.94 + 0.06 * sin(uTime * 1.4);
+
+              float core = exp(-r * r * 7.5) * pulse;
+              float ring = exp(-pow(r - 0.54, 2.0) * 85.0) * 0.95;
+              float emeraldAura = exp(-pow(r - 0.68, 2.0) * 16.0) * 0.55;
+              // Horizontal anamorphic cinema lens flare
+              float flare = exp(-abs(p.y) * 28.0) * exp(-abs(p.x) * 2.2) * 0.55;
+
+              vec3 col = vec3(1.0, 0.95, 0.80) * (core * 1.25 + flare * 0.9)
+                       + vec3(0.83, 0.69, 0.22) * (ring * 1.1 + flare * 0.6)
+                       + vec3(0.08, 0.72, 0.52) * emeraldAura;
+
+              float alpha = clamp(core + ring + emeraldAura + flare, 0.0, 1.0) * smoothstep(1.0, 0.82, r);
+              gl_FragColor = vec4(col, alpha);
+            }
+          `
+        });
+        const portal = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), portalMat);
+        portal.position.set(0, 0.55, -39.5);
+        scene.add(portal);
+
+        // 6. GPU PARTICLE FIELD (DUST MOTES + RISING EMBERS + CONSTELLATION)
+        const pCount = isMobile ? 900 : 1800;
+        const positions = new Float32Array(pCount * 3);
+        const scales = new Float32Array(pCount);
+        const seeds = new Float32Array(pCount);
+
+        for (let i = 0; i < pCount; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 24.0;
+          positions[i * 3 + 1] = -2.0 + Math.random() * 11.0;
+          positions[i * 3 + 2] = 16.0 - Math.random() * 58.0;
+          scales[i] = 0.5 + Math.random() * 1.8;
+          seeds[i] = Math.random() * 100.0;
+        }
+
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        pGeo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+        pGeo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+
+        const pMat = new THREE.ShaderMaterial({
+          uniforms: uniformsParticles,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `
+            attribute float aScale;
+            attribute float aSeed;
+            uniform float uTime;
+            uniform float uPixelRatio;
+            varying float vAlpha;
+            varying float vType;
+            void main() {
+              vec3 pos = position;
+              // Gentle rising ember & swirling studio dust motion
+              pos.y += mod(uTime * (0.12 + fract(aSeed) * 0.14) + aSeed, 10.0) * 0.15;
+              pos.x += sin(uTime * 0.35 + aSeed) * 0.35;
+              pos.z += cos(uTime * 0.25 + aSeed * 1.3) * 0.25;
+
+              vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+              gl_Position = projectionMatrix * mvPos;
+              float dist = max(1.5, -mvPos.z);
+              gl_PointSize = clamp((36.0 * aScale * uPixelRatio) / dist, 1.4, 15.0);
+              vAlpha = smoothstep(52.0, 5.0, dist) * (0.35 + 0.45 * sin(uTime * 1.1 + aSeed));
+              vType = fract(aSeed * 7.13);
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uAccent;
+            varying float vAlpha;
+            varying float vType;
+            void main() {
+              float d = length(gl_PointCoord - vec2(0.5));
+              if (d > 0.5) discard;
+              float bokeh = smoothstep(0.5, 0.06, d);
+              vec3 col = mix(uAccent, vec3(0.20, 0.83, 0.60), step(0.82, vType));
+              gl_FragColor = vec4(col, bokeh * vAlpha);
+            }
+          `
+        });
+
+        const particles = new THREE.Points(pGeo, pMat);
+        scene.add(particles);
+
+        return true;
+      }
+
+      /* =====================================================================
+         3. PROCEDURAL ANIMATED CANVAS PREVIEWS FOR WORK SAMPLES & MODAL
+      ===================================================================== */
+      const activeThumbRenderers = [];
+
+      function drawProjectFrame(ctx, w, h, theme, t) {
+        ctx.fillStyle = '#060609';
+        ctx.fillRect(0, 0, w, h);
+
+        if (theme === 'espresso') {
+          // Warm golden espresso light rays & rising steam
+          const g = ctx.createRadialGradient(w * 0.5, h * 0.72, 10, w * 0.5, h * 0.5, w * 0.7);
+          g.addColorStop(0, 'rgba(212, 175, 55, 0.38)');
+          g.addColorStop(0.5, 'rgba(120, 72, 20, 0.16)');
+          g.addColorStop(1, 'rgba(5, 5, 7, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          for (let i = 0; i < 6; i++) {
+            ctx.beginPath();
+            const baseX = w * (0.32 + i * 0.07);
+            ctx.moveTo(baseX, h * 0.85);
+            for (let y = h * 0.85; y > h * 0.12; y -= 12) {
+              const x = baseX + Math.sin(y * 0.04 - t * 1.8 + i) * 14;
+              ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = 'rgba(253, 230, 138, 0.18)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        } else if (theme === 'gym') {
+          // Architectural emerald & gold perspective gym grid
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.24)';
+          ctx.lineWidth = 1;
+          for (let i = -6; i <= 6; i++) {
+            ctx.beginPath();
+            ctx.moveTo(w * 0.5 + i * 16, h * 0.45);
+            ctx.lineTo(w * 0.5 + i * 75, h);
+            ctx.stroke();
+          }
+          for (let j = 0; j < 7; j++) {
+            const p = ((j / 7) + (t * 0.15)) % 1;
+            const y = h * 0.45 + p * p * h * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+          const glow = ctx.createRadialGradient(w * 0.5, h * 0.45, 4, w * 0.5, h * 0.45, w * 0.38);
+          glow.addColorStop(0, 'rgba(212, 175, 55, 0.45)');
+          glow.addColorStop(1, 'rgba(5, 5, 7, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, w, h);
+        } else if (theme === 'steel') {
+          // Molten steel sparks flying diagonally
+          const g = ctx.createLinearGradient(0, h, w, 0);
+          g.addColorStop(0, 'rgba(212, 175, 55, 0.22)');
+          g.addColorStop(1, 'rgba(5, 5, 7, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          for (let i = 0; i < 28; i++) {
+            const prog = (t * (0.45 + (i % 5) * 0.12) + i * 0.17) % 1;
+            const x = w * 0.15 + prog * w * 0.85;
+            const y = h * 0.88 - prog * h * 0.72 + Math.sin(prog * 5 + i) * 18;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - 14, y + 8);
+            ctx.strokeStyle = i % 3 === 0 ? 'rgba(253, 230, 138, 0.85)' : 'rgba(245, 158, 11, 0.65)';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        } else if (theme === 'burger') {
+          // Warm grill embers & amber aura
+          const g = ctx.createRadialGradient(w * 0.5, h * 0.85, 8, w * 0.5, h * 0.75, w * 0.65);
+          g.addColorStop(0, 'rgba(245, 158, 11, 0.42)');
+          g.addColorStop(0.6, 'rgba(180, 83, 9, 0.14)');
+          g.addColorStop(1, 'rgba(5, 5, 7, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          for (let i = 0; i < 22; i++) {
+            const p = (t * 0.35 + i * 0.19) % 1;
+            const x = w * 0.2 + ((i * 37) % 60) * (w / 100) + Math.sin(t * 2 + i) * 10;
+            const y = h * (1.0 - p);
+            ctx.beginPath();
+            ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(253, 230, 138, ${(1 - p) * 0.8})`;
+            ctx.fill();
+          }
+        } else if (theme === 'timefreeze') {
+          // Time-freeze concentric cinema rings & suspended gold motes
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
+          for (let r = 1; r <= 4; r++) {
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.5, r * 24 + Math.sin(t + r) * 5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2 + t * 0.25;
+            const rad = 28 + (i % 4) * 20;
+            ctx.beginPath();
+            ctx.arc(w * 0.5 + Math.cos(ang) * rad, h * 0.5 + Math.sin(ang) * rad * 0.65, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = i % 2 === 0 ? '#fde68a' : '#34d399';
+            ctx.fill();
+          }
+        } else {
+          // Luxury H2 Brand Gold Emblem & Emerald Sweep
+          const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 4, w * 0.5, h * 0.5, w * 0.5);
+          g.addColorStop(0, 'rgba(212, 175, 55, 0.28)');
+          g.addColorStop(0.6, 'rgba(6, 95, 70, 0.18)');
+          g.addColorStop(1, 'rgba(5, 5, 7, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          ctx.translate(w * 0.5, h * 0.5);
+          ctx.rotate(t * 0.22);
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.min(w, h) * 0.28, 0, Math.PI * 1.65);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '900 26px Vazirmatn, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('H2', w * 0.5, h * 0.5);
+        }
+      }
+
+      function renderWorkCards(filter) {
+        const grid = document.getElementById('work-grid');
+        grid.innerHTML = '';
+        activeThumbRenderers.length = 0;
+
+        const filtered = filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+
+        filtered.forEach((proj) => {
+          const card = document.createElement('article');
+          card.className = 'work-card';
+          card.innerHTML = `
+            <div class="work-thumb-wrap">
+              <canvas class="work-thumb-canvas" width="360" height="225"></canvas>
+              <span class="work-badge">${proj.categoryLabel}</span>
+              <span class="work-play-hint" aria-hidden="true">▶</span>
+            </div>
+            <div class="work-info">
+              <span class="work-client-type">${proj.clientType}</span>
+              <h3>${proj.title}</h3>
+              <p>${proj.execution}</p>
+            </div>
+          `;
+          const canvas = card.querySelector('canvas');
+          activeThumbRenderers.push({ ctx: canvas.getContext('2d'), w: canvas.width, h: canvas.height, theme: proj.theme });
+          card.addEventListener('click', () => openScreeningModal(proj));
+          grid.appendChild(card);
+        });
+      }
+
+      /* =====================================================================
+         4. SCREENING LIGHTBOX MODAL
+      ===================================================================== */
+      const modal = document.getElementById('screening-modal');
+      const modalCanvas = document.getElementById('modal-preview-canvas');
+      const modalCtx = modalCanvas.getContext('2d');
+      let currentModalProject = null;
+
+      function openScreeningModal(proj) {
+        currentModalProject = proj;
+        modalCanvas.width = 720;
+        modalCanvas.height = 405;
+        document.getElementById('modal-category').textContent = proj.clientType;
+        document.getElementById('modal-title').textContent = proj.title;
+        document.getElementById('modal-challenge').textContent = proj.challenge;
+        document.getElementById('modal-execution').textContent = proj.execution;
+        document.getElementById('modal-result').textContent = proj.result;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeScreeningModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        currentModalProject = null;
+      }
+
+      document.getElementById('modal-close-btn').addEventListener('click', closeScreeningModal);
+      document.getElementById('modal-close-secondary').addEventListener('click', closeScreeningModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeScreeningModal();
+      });
+
+      document.getElementById('modal-build-similar').addEventListener('click', () => {
+        if (currentModalProject) {
+          selectChipByValue('#project-type-chips', currentModalProject.briefType);
+          selectChipByValue('#industry-chips', currentModalProject.briefIndustry);
+        }
+        closeScreeningModal();
+        document.getElementById('act-brief').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      /* =====================================================================
+         5. INTERACTIVE SERVICE PILLS, WORK FILTERS & BRIEF FORM
+      ===================================================================== */
+      const servicePills = document.querySelectorAll('.service-pill');
+      servicePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const idx = Number(pill.dataset.service);
+          const srv = SERVICES[idx];
+          servicePills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+
+          document.documentElement.style.setProperty('--accent', srv.colorHex);
+          document.getElementById('artifact-mode-label').textContent = srv.mode;
+          document.getElementById('artifact-title').textContent = srv.title;
+          document.getElementById('artifact-meta').textContent = srv.meta;
+
+          targetAccent.setRGB(srv.rgb[0], srv.rgb[1], srv.rgb[2]);
+          targetRim.setRGB(srv.rimRgb[0], srv.rimRgb[1], srv.rimRgb[2]);
+          targetMorph = srv.morph;
+        });
+      });
+
+      // Work filters
+      document.querySelectorAll('#work-filters .filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#work-filters .filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderWorkCards(btn.dataset.filter);
+        });
+      });
+
+      // Chip selectors
+      function bindChipGroup(selector) {
+        const group = document.querySelector(selector);
+        group.querySelectorAll('.chip-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            group.querySelectorAll('.chip-btn').forEach((b) => b.classList.remove('selected'));
+            btn.classList.add('selected');
+          });
+        });
+      }
+      function selectChipByValue(selector, val) {
+        const group = document.querySelector(selector);
+        group.querySelectorAll('.chip-btn').forEach((b) => {
+          b.classList.toggle('selected', b.dataset.value === val);
+        });
+      }
+      bindChipGroup('#project-type-chips');
+      bindChipGroup('#industry-chips');
+
+      // Brief Form Submission & Copy (using execCommand for iframe safety)
+      let generatedBriefText = '';
+      const briefForm = document.getElementById('brief-form');
+      const formError = document.getElementById('form-error');
+      const briefSuccess = document.getElementById('brief-success');
+
+      briefForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('client-name').value.trim();
+        const contact = document.getElementById('client-contact').value.trim();
+        const idea = document.getElementById('client-idea').value.trim();
+        const projectType = document.querySelector('#project-type-chips .chip-btn.selected').dataset.value;
+        const industry = document.querySelector('#industry-chips .chip-btn.selected').dataset.value;
+
+        if (!name || !contact) {
+          formError.textContent = 'لطفاً نام و شماره تماس (یا آیدی واتساپ/تلگرام) خود را وارد کنید تا بتوانیم با شما هماهنگ کنیم.';
+          formError.classList.add('visible');
+          return;
+        }
+        formError.classList.remove('visible');
+
+        generatedBriefText =
+          `درخواست پروژه جدید — H2 Studio\n` +
+          `نام: ${name}\n` +
+          `تماس: ${contact}\n` +
+          `نوع پروژه: ${projectType}\n` +
+          `حوزه کسب‌وکار: ${industry}\n` +
+          `ایده: ${idea || 'در جلسه مشاوره توضیح داده می‌شود'}`;
+
+        document.getElementById('summary-box').innerHTML =
+          `<strong>نام:</strong> ${name}<br>` +
+          `<strong>تماس:</strong> ${contact}<br>` +
+          `<strong>نوع پروژه:</strong> ${projectType}<br>` +
+          `<strong>حوزه کسب‌وکار:</strong> ${industry}<br>` +
+          `<strong>ایده:</strong> ${idea || 'در جلسه مشاوره توضیح داده می‌شود'}`;
+
+        briefForm.style.display = 'none';
+        briefSuccess.classList.add('visible');
+      });
+
+      document.getElementById('copy-brief-btn').addEventListener('click', function () {
+        const temp = document.createElement('textarea');
+        temp.value = generatedBriefText;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          this.textContent = 'کپی شد! آماده ارسال';
+          setTimeout(() => { this.textContent = 'کپی خلاصه برای واتساپ / تلگرام'; }, 2400);
+        } catch (err) {
+          this.textContent = 'متن خلاصه آماده است';
+        }
+        document.body.removeChild(temp);
+      });
+
+      document.getElementById('reset-brief-btn').addEventListener('click', () => {
+        briefForm.reset();
+        briefForm.style.display = 'block';
+        briefSuccess.classList.remove('visible');
+      });
+
+      /* =====================================================================
+         6. PROCEDURAL WEB AUDIO CINEMA AMBIENT SOUND (OFF BY DEFAULT)
+      ===================================================================== */
+      let audioCtx = null, masterGain = null, isSoundOn = false;
+      const soundBtn = document.getElementById('sound-toggle');
+      const soundText = document.getElementById('sound-text');
+
+      function initAudio() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(audioCtx.destination);
+
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 135;
+        lp.connect(masterGain);
+
+        [55, 82.41].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = i === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          const g = audioCtx.createGain();
+          g.gain.value = i === 0 ? 0.16 : 0.05;
+          osc.connect(g);
+          g.connect(lp);
+          osc.start();
+        });
+
+        // Soft studio room-tone air
+        const len = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        noise.loop = true;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 620;
+        bp.Q.value = 0.7;
+
+        const ng = audioCtx.createGain();
+        ng.gain.value = 0.03;
+        noise.connect(bp);
+        bp.connect(ng);
+        ng.connect(masterGain);
+        noise.start();
+      }
+
+      soundBtn.addEventListener('click', () => {
+        if (!audioCtx) initAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isSoundOn = !isSoundOn;
+        soundBtn.classList.toggle('active', isSoundOn);
+        soundBtn.setAttribute('aria-pressed', String(isSoundOn));
+        soundText.textContent = isSoundOn ? 'صدا: روشن' : 'صدا: خاموش';
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(isSoundOn ? 0.85 : 0.0001, now, 0.35);
+      });
+
+      /* =====================================================================
+         7. SCROLL, RAIL & PARALLAX LISTENERS
+      ===================================================================== */
+      const railItems = document.querySelectorAll('.act-rail-item');
+      const railFill = document.getElementById('rail-fill');
+
+      railItems.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const el = document.querySelector(btn.dataset.target);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      function updateScrollMetrics() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+
+        // Open cinema letterbox bars gently past Hero
+        document.body.classList.toggle('letterbox-open', scrollProgress > 0.1);
+
+        // Update vertical progress rail
+        railFill.style.height = (scrollProgress * 100).toFixed(1) + '%';
+        let activeIdx = 0;
+        if (scrollProgress >= 0.80) activeIdx = 3;
+        else if (scrollProgress >= 0.56) activeIdx = 2;
+        else if (scrollProgress >= 0.18) activeIdx = 1;
+        railItems.forEach((item, idx) => item.classList.toggle('active', idx === activeIdx));
+      }
+
+      window.addEventListener('scroll', updateScrollMetrics, { passive: true });
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        uniformsParticles.uPixelRatio.value = dpr;
+      });
+
+      /* =====================================================================
+         8. MAIN ANIMATION LOOP (STARTED ON WINDOW LOAD)
+      ===================================================================== */
+      const clock = typeof THREE !== 'undefined' ? new THREE.Clock() : null;
+      let fallbackTime = 0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock ? clock.getElapsedTime() : (fallbackTime += 0.016);
+
+        // Smooth scroll & pointer damping
+        smoothScroll += (scrollProgress - smoothScroll) * 0.065;
+        smoothMouseX += (mouseX - smoothMouseX) * 0.05;
+        smoothMouseY += (mouseY - smoothMouseY) * 0.05;
+
+        // Smoothly interpolate service mood colors & artifact morph
+        currentAccent.lerp(targetAccent, 0.05);
+        currentRim.lerp(targetRim, 0.05);
+        currentMorph += (targetMorph - currentMorph) * 0.05;
+
+        if (renderer && scene && camera) {
+          const camPos = cameraCurve.getPoint(smoothScroll);
+          const lookPos = lookAtCurve.getPoint(smoothScroll);
+
+          // Steadicam breathing + mouse parallax
+          camera.position.set(
+            camPos.x + smoothMouseX * 0.55 + Math.cos(t * 0.5) * 0.04,
+            camPos.y - smoothMouseY * 0.28 + Math.sin(t * 0.8) * 0.04,
+            camPos.z
+          );
+          camera.lookAt(
+            lookPos.x + smoothMouseX * 0.35,
+            lookPos.y - smoothMouseY * 0.2,
+            lookPos.z
+          );
+
+          // Animate Act 2 sculptural artifact & rings
+          if (artifactGroup) {
+            artifactGroup.rotation.y = t * 0.22 + smoothScroll * 2.4;
+            artifactGroup.rotation.x = Math.sin(t * 0.4) * 0.14;
+            ring1.rotation.z = t * 0.3;
+            ring2.rotation.z = -t * 0.24;
+          }
+
+          // Update GLSL uniforms
+          uniformsFloor.uTime.value = t;
+          uniformsFloor.uScroll.value = smoothScroll;
+          uniformsFloor.uAccent.value.copy(currentAccent);
+          uniformsFloor.uRim.value.copy(currentRim);
+
+          uniformsBeam.uTime.value = t;
+          uniformsBeam.uColor.value.copy(currentAccent);
+          uniformsBeam.uRim.value.copy(currentRim);
+
+          uniformsDome.uTime.value = t;
+          uniformsDome.uAccent.value.copy(currentAccent);
+
+          uniformsArtifact.uTime.value = t;
+          uniformsArtifact.uAccent.value.copy(currentAccent);
+          uniformsArtifact.uRim.value.copy(currentRim);
+          uniformsArtifact.uMorph.value = currentMorph;
+
+          uniformsParticles.uTime.value = t;
+          uniformsParticles.uAccent.value.copy(currentAccent);
+
+          uniformsPortal.uTime.value = t;
+
+          renderer.render(scene, camera);
+        }
+
+        // Animate procedural work sample thumbnails
+        for (let i = 0; i < activeThumbRenderers.length; i++) {
+          const item = activeThumbRenderers[i];
+          drawProjectFrame(item.ctx, item.w, item.h, item.theme, t);
+        }
+
+        // Animate open lightbox preview
+        if (currentModalProject) {
+          drawProjectFrame(modalCtx, modalCanvas.width, modalCanvas.height, currentModalProject.theme, t);
+        }
+      }
+
+      window.onload = function () {
+        renderWorkCards('all');
+        initThreeScene();
+        updateScrollMetrics();
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>
