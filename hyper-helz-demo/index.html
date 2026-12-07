@@ -699,26 +699,61 @@
     resizeCanvas();
     window.addEventListener('resize', function () { resizeCanvas(); });
 
-    /* سییک زمان‌بندی‌شده (فیکس نرمی ۲۰۲۶-۱۲-۰۳): فقط آخرین هدف، فقط یک سییک در جریان.
+    /* سییک زمان‌بندی‌شده (فیکس نرمی ۲۰۲۶-۱۲-۰۳ + فیکس لگ ۲۰۲۶-۱۲-۰۷): فقط آخرین هدف، فقط یک سییک در جریان.
        سییک‌های قبلی دیگر هم‌زمان صادر نمی‌شوند و همدیگر را کنسل نمی‌کنند — فریز/پرش فیلم از همین بود.
-       deadband ‏۰٫۰۸ قبلی حذف شد (حرکت‌های کوچک را سرکوب و پاسخ را ناهموار می‌کرد). */
+       deadband ‏۰٫۰۸ قبلی حذف شد (حرکت‌های کوچک را سرکوب و پاسخ را ناهموار می‌کرد).
+       فیکس لگ: (۱) سییک هرگز جلوتر از بافر نمی‌رود — سییک به نقطه‌ی دانلودنشده ثانیه‌ها قفل می‌ماند
+       و همه‌ی سییک‌های بعدی را بلوکه می‌کند، فیلم فریز می‌شود؛ هدفِ واقعی جدا نگه داشته می‌شود و با
+       رشد بافر (رویداد progress) سییک به‌سمتش ادامه پیدا می‌کند. حاشیه‌ی ۱ ثانیه پشت لبه‌ی بافر
+       (اندازه‌گیری‌شده؛ ۰٫۲۵ ثانیه نیمی از سییک‌ها را قفل می‌کرد). (۲) حداکثر یک سییک در هر ۱۰۰ms —
+       فیلم ۱۲ فریم‌برثانیه است و سییک بیشتر فقط دیکد اضافه روی گوشی است. */
     let desiredTime = 0;
     let lastRequestedTime = -1;
     let seekInProgress = false;
+    let lastSeekIssuedAt = 0;
+    let scrubRetryTimer = null;
+    function bufferedEnd() {
+      try {
+        if (video.buffered.length > 0) return video.buffered.end(video.buffered.length - 1);
+      } catch (e) { /* ignore */ }
+      return 0;
+    }
     function scrubTo(filmProgress) {
       if (!videoReady || video.error || !Number.isFinite(video.duration)) return;
       desiredTime = Math.max(0, Math.min(video.duration - 0.05, filmProgress * videoDuration));
       processScrub();
     }
     function processScrub() {
+      if (!videoReady || video.error || !Number.isFinite(video.duration)) return;
       if (seekInProgress) return;
       if (Math.abs(desiredTime - lastRequestedTime) < 1 / 30) return;
+      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      if (now - lastSeekIssuedAt < 100) {
+        if (!scrubRetryTimer) {
+          scrubRetryTimer = setTimeout(function () { scrubRetryTimer = null; processScrub(); },
+            100 - (now - lastSeekIssuedAt));
+        }
+        return;
+      }
+      var target = desiredTime;
+      var bufEnd = bufferedEnd();
+      /* حاشیه‌ی ۱ ثانیه (اندازه‌گیری‌شده): لبه‌ی بافر نرم است — سییک تا ۰٫۲۵ ثانیه‌ی لبه
+         نیمی از وقت‌ها قفل می‌ماند؛ با ۱ ثانیه همه‌ی سییک‌ها زیر ۱۲ms تمام می‌شوند.
+         وقتی بافر کامل شد کلمپ برداشته می‌شود تا ثانیه‌ی آخر فیلم هم در دسترس بماند. */
+      if (bufEnd > 0 && bufEnd < video.duration - 0.1)
+        target = Math.min(target, Math.max(0, bufEnd - 1.0));
+      if (Math.abs(target - lastRequestedTime) < 1 / 30) return;
       seekInProgress = true;
-      lastRequestedTime = desiredTime;
-      try { video.currentTime = desiredTime; } catch (e) { seekInProgress = false; }
+      lastRequestedTime = target;
+      lastSeekIssuedAt = now;
+      try { video.currentTime = target; } catch (e) { seekInProgress = false; }
     }
     video.addEventListener('seeked', function () {
       seekInProgress = false;
+      if (Math.abs(desiredTime - lastRequestedTime) >= 1 / 30) processScrub();
+    });
+    /* با رشد بافر، فیلم به‌سمت هدفِ واقعیِ اسکرول ادامه پیدا کند — حتی وقتی کاربر دیگر اسکرول نمی‌کند */
+    video.addEventListener('progress', function () {
       if (Math.abs(desiredTime - lastRequestedTime) >= 1 / 30) processScrub();
     });
 
