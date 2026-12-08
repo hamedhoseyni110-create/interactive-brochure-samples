@@ -1,0 +1,3699 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050507" />
+  <title>H2 STUDIO — ایده‌ات را بساز</title>
+
+  <!-- فونت فارسی Estedad با fallback استاندارد سیستم -->
+  <style>
+@font-face{font-family:'Estedad';font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/estedad-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Estedad';font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/estedad-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/inter-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/vazirmatn-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+</style>
+  <!-- قرارداد فونت (نئون، تأیید حامد ۰۵:۲۰): استعداد = تیتر، وزیرمتن = بدنه/میکروکپی/HUD، Inter = لاتین -->
+  
+
+  <!-- Three.js 0.160.0 + GSAP 3.12.5 — در فایل تکی، vendor (مثل فونت و ویدیو) به‌صورت base64 داخل فایل است؛ importmap به data: URI اشاره می‌کند، نه CDN -->
+  <script type="importmap">
+{"imports": {"three": "./vendor/three.module.min.js", "gsap": "./vendor/gsap.js", "gsap/ScrollTrigger": "./vendor/ScrollTrigger.js", "scene-ledger": "./scene-ledger.js", "scroll-conductor": "./scroll-conductor.js", "nav-morph": "./nav-morph.js"}}
+</script>
+
+  <style>
+    :root {
+      --bg: #050507;
+      --bg-soft: #0b0b10;
+      --text: #f5f5f7;
+      --muted: rgba(245, 245, 247, 0.72);
+      --glass: rgba(8, 8, 12, 0.40);
+      --glass-strong: rgba(8, 8, 12, 0.62);
+      --border: rgba(255, 255, 255, 0.12);
+      /* منشور زنده — رنگ‌های خود فیلم گوی: زمردی + فیروزه‌ای + بنفش (صفر نارنجی/کهربایی) */
+      --prism-a: #34d399;
+      --prism-b: #22d3ee;
+      --prism-c: #a78bfa;
+      --prism: linear-gradient(90deg, var(--prism-a), var(--prism-b), var(--prism-c), var(--prism-a));
+      --prism-glow: rgba(34, 211, 238, 0.45);
+      --on-prism: #08131a;
+      --spray-a: 0.24;
+    }
+
+    /* حالت روشن — استودیوی گرم: پس‌زمینه‌ی گرم، شیشه‌ی روشن، متن تیره */
+    [data-theme="light"] {
+      --bg: #F4F1EA;
+      --bg-soft: #fffdf8;
+      --text: #1c1a17;
+      --muted: rgba(28, 26, 23, 0.68);
+      --glass: rgba(255, 253, 248, 0.72);
+      --glass-strong: rgba(255, 253, 248, 0.88);
+      --border: rgba(28, 26, 23, 0.14);
+      --prism-glow: rgba(34, 211, 238, 0.35);
+      /* روی پس‌زمینه‌ی روشن، گرادیان تیره‌تر می‌شود تا خوانا بماند + نوشته‌ی روی دکمه سفید */
+      --prism-a: #059669;
+      --prism-b: #0891b2;
+      --prism-c: #7c3aed;
+      --on-prism: #ffffff;
+      --spray-a: 0.18;
+    }
+
+    /* گرادیان منشوری متحرک — جریان نور روی دکمه‌ها، تیتر و نوار پیشرفت */
+    @keyframes prismFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* زاویه‌ی چرخان برای حاشیه‌ی مخروطی (نور مداری دور عکس و بج) */
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes spinAngle {
+      to { --angle: 360deg; }
+    }
+
+    /* انگلیسی: Inter برای متن، استعداد برای تیتر */
+    .lang-en body {
+      font-family: 'Inter', 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .lang-en .hero-title,
+    .lang-en .outro-title,
+    .lang-en .service-title,
+    .lang-en .intro-name {
+      font-family: 'Estedad', sans-serif;
+      letter-spacing: 0;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Vazirmatn', 'Inter', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ساختار B — پس‌زمینه‌ی گالری به‌جای کرم تخت (فقط روشن): گرادیان گرم ملایم
+       (کرم روشن مرکز → کمی تیره‌تر در لبه‌ها) + بافت ریز کاغذ/فیلم */
+    [data-theme="light"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"), radial-gradient(120% 90% at 50% 38%, #F8F5EE 0%, #F4F1EA 55%, #EAE4D6 100%);
+      background-size: 140px 140px, auto;
+    }
+
+    /* بوم سه‌بعدی ثابت در پس‌زمینه */
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* --- دمو نبولا: سحابی threeui زیر بوم سه‌بعدی (نمونه‌ی تأییدشده) --- */
+    #nebula-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+    .nebula-grain {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+      mix-blend-mode: overlay;
+      background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%224%22/%3E%3C/filter%3E%3Crect width=%22200%22 height=%22200%22 filter=%22url(%23n)%22/%3E%3C/svg%3E');
+    }
+    /* برچسب کوچک دمو — هرگز کلیک را نمی‌گیرد */
+    .demo-tag {
+      position: fixed; bottom: 12px; inset-inline-start: 12px; z-index: 60;
+      font-size: 0.72rem; font-weight: 700; color: #1c1a17;
+      background: rgba(255,253,248,0.88); border-radius: 999px; padding: 0.3rem 0.8rem;
+      pointer-events: none;
+    }
+
+    /* وینیت سینمایی خیلی ملایم برای خوانایی متن بدون تیره کردن ویدیو */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(5, 5, 7, 0) 45%, rgba(5, 5, 7, 0.68) 100%),
+        linear-gradient(to top, rgba(5, 5, 7, 0.78) 0%, rgba(5, 5, 7, 0.15) 32%, rgba(5, 5, 7, 0) 60%);
+    }
+
+    /* حالت روشن: وینیت حذف می‌شود (صفحه‌ی سفید مثل تلویزیون خاموش نشود) */
+    [data-theme="light"] .cinema-vignette {
+      display: none;
+    }
+
+    /* قاب گالری در حالت روشن — پرده‌ها مثل نمایشگرهای موزه در فضای روشن قاب می‌گیرند */
+    .gallery-frame {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      display: none;
+      box-shadow:
+        inset 0 0 0 1px rgba(28, 26, 23, 0.14),
+        inset 0 0 70px rgba(28, 26, 23, 0.10);
+    }
+    [data-theme="light"] .gallery-frame {
+      display: block;
+    }
+
+    /* اسپری رنگ — مهِ رنگی مهارشده در قسمت‌های خالی (حداکثر ۳ لکه، حداکثر ۲ رنگ در یک جا) */
+    .spray-blob {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: 50%;
+      filter: blur(40px);
+      /* حرکت خیلی کند (±۲٪ در ۲۰ ثانیه) */
+      animation: sprayDrift 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes sprayDrift {
+      from { transform: translate(0, 0); }
+      to { transform: translate(2%, -2%); }
+    }
+
+    .spray--emerald { background: radial-gradient(circle, rgba(52, 211, 153, var(--spray-a)) 0%, rgba(52, 211, 153, 0) 100%); }
+    .spray--violet { background: radial-gradient(circle, rgba(167, 139, 250, var(--spray-a)) 0%, rgba(167, 139, 250, 0) 100%); }
+    .spray--cyan { background: radial-gradient(circle, rgba(34, 211, 238, var(--spray-a)) 0%, rgba(34, 211, 238, 0) 100%); }
+    .spray--gold { background: linear-gradient(to top, rgba(212, 175, 55, var(--spray-a)) 0%, rgba(212, 175, 55, 0) 100%); }
+
+    /* جای لکه‌ها — فقط گوشه‌ها و لبه‌های خالی، هرگز پشت نوشته */
+    .spray--bl { left: -12vw; bottom: 4vh; width: 42vw; height: 42vw; }
+    .spray--tr { right: -10vw; top: 6vh; width: 36vw; height: 36vw; }
+    .spray--tl { left: -12vw; top: 4vh; width: 34vw; height: 34vw; }
+    .spray--wash-bottom {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24vh;
+      border-radius: 0;
+      filter: blur(30px);
+    }
+
+    /* نوار پیشرفت اسکرول بالا */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 2px;
+      z-index: 40;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .scroll-progress__bar {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      background: var(--prism);
+      background-size: 300% 100%;
+      animation: prismFlow 7s ease-in-out infinite;
+      box-shadow: 0 0 12px var(--prism-glow);
+    }
+
+    /* سرِ روشنِ ردّ نور در لبه‌ی جلویی نوار پیشرفت */
+    .scroll-progress__bar::after {
+      content: '';
+      position: absolute;
+      inset-inline-end: -3px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 10px 2px var(--prism-glow);
+    }
+
+    /* هدر مینیمال ثابت — با محو تدریجی بالا تا هیچ دکمه‌ای از زیر/روی لوگو رد نشود */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      inset-inline: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem clamp(1.25rem, 4vw, 3rem);
+      pointer-events: none;
+    }
+
+    /* نوار بالا روی تصویر ننشیند (یافته‌ی حامد ۰۵:۲۰): محو تا ردیف HUD موبایل
+       (کپسول ۱/۵ در top:64px) کاملاً یکدست است، بعد محو می‌شود */
+    .top-bar::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 -3rem 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 85%, transparent 100%);
+    }
+
+    .brand-mark {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      direction: ltr;
+    }
+
+    .brand-mark__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--prism);
+      background-size: 300% 100%;
+      animation: prismFlow 7s ease-in-out infinite;
+      box-shadow: 0 0 12px var(--prism-glow);
+    }
+
+    /* کنترل‌های هدر — تغییر زبان + تم (جای شمارنده‌ی ثابت که حذف شد) */
+    .header-controls {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 2px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .lang-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.32rem 0.55rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .lang-btn.is-active {
+      background: var(--prism);
+      background-size: 300% 100%;
+      animation: prismFlow 7s ease-in-out infinite;
+      color: var(--on-prism);
+    }
+
+    .theme-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .theme-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .theme-btn__sun {
+      display: none;
+    }
+
+    [data-theme="light"] .theme-btn__sun {
+      display: block;
+    }
+
+    [data-theme="light"] .theme-btn__moon {
+      display: none;
+    }
+
+    
+
+    /* لایه‌ی محتوای HTML روی بوم سه‌بعدی */
+    main {
+      position: relative;
+      z-index: 10;
+    }
+
+    .section {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      scroll-margin-top: -12px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      padding: clamp(5rem, 10vh, 7rem) clamp(1.25rem, 6vw, 5.5rem) clamp(4.2rem, 9vh, 5.5rem);
+    }
+
+    /* بخش هیرو و پایانی وسط‌چین و سینمایی */
+    .section--center {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding-inline: clamp(1.5rem, 6vw, 4rem);
+    }
+
+    .hero-eyebrow {
+      font-family: 'Estedad', 'Vazirmatn', sans-serif;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: clamp(0.78rem, 1.3vw, 0.92rem);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      direction: ltr;
+      color: #fff;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+      background: rgba(8, 8, 12, 0.55);
+      padding: 0.45rem 1.15rem;
+      border-radius: 999px;
+      margin-bottom: 1.4rem;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* حاشیه‌ی مخروطی چرخان دور بج — نور مداری مثل لبه‌ی گوی */
+    .hero-eyebrow::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: conic-gradient(from var(--angle), var(--prism-a), var(--prism-b), var(--prism-c), var(--prism-a));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      animation: spinAngle 6s linear infinite;
+      pointer-events: none;
+    }
+
+    .hero-title {
+      font-family: 'Estedad', 'Vazirmatn', sans-serif;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 2rem;
+      perspective: 700px;
+      /* تیتر بزرگ با گرادیان منشوری زنده */
+      /* گرادیان روی خودِ کلمه‌هاست (پایین‌تر) — نه اینجا */
+      /* سایه‌ی ملایم زیر گرادیان تا روی فیلم روشن هم خوانا بماند */
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.6));
+    }
+
+    /* عنوان هیرو کلمه‌به‌کلمه از عمق می‌آید — مشخصات مشاوره‌ی نئون:
+       y:40، rotateX:-25deg، scale:0.92، بلور ۸→۰، تأخیر ۰٫۰۷ث بین کلمات */
+    .hero-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(40px) rotateX(-25deg) scale(0.92);
+      filter: blur(8px);
+      /* گرادیان منشوری زنده روی خودِ کلمه است، نه روی تیتر:
+         کلمه‌ها transform دارند و transform روی فرزند، background-clip:text
+         پدر را در کرومیوم می‌شکند (متن شفاف و نامرئی می‌شود) */
+      background: var(--prism);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: prismFlow 7s ease-in-out infinite;
+    }
+
+    .section.is-visible .hero-title .hero-word {
+      opacity: 1;
+      transform: translateY(0) rotateX(0) scale(1);
+      filter: blur(0);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease;
+    }
+
+    .section.is-visible .hero-title .hero-word:nth-child(1) { transition-delay: 0.07s; }
+    .section.is-visible .hero-title .hero-word:nth-child(2) { transition-delay: 0.14s; }
+    .section.is-visible .hero-title .hero-word:nth-child(3) { transition-delay: 0.21s; }
+
+    /* جمله‌ی پایانی — HTML است نه داخل ویدیو؛ جمع‌وجور و وسط‌چین تا داخل پرده‌ی منحنی موبایل جا شود */
+    #outro {
+      position: relative;
+    }
+
+    .outro-title {
+      font-family: 'Estedad', 'Vazirmatn', sans-serif;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #fff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
+      margin-bottom: 1.2rem;
+      max-width: 70vw;
+      text-align: center;
+      perspective: 700px;
+    }
+
+    /* انگلیسی پهن‌تر از فارسی است؛ کمی کوچک‌تر تا در یک خط داخل پرده جا شود */
+    .lang-en .outro-title {
+      font-size: clamp(0.75rem, 3vw, 1.8rem);
+    }
+
+    /* حالت روشن: جمله‌ی پایانی تیره می‌شود (سفید روی سفید خوانا نبود) */
+    [data-theme="light"] .outro-title {
+      color: #1c1a17;
+      text-shadow: 0 2px 16px rgba(255, 255, 255, 0.8);
+    }
+
+    .outro-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(40px) rotateX(-25deg) scale(0.92);
+      filter: blur(8px);
+    }
+
+    .section.is-visible .outro-title .outro-word {
+      opacity: 1;
+      transform: translateY(0) rotateX(0) scale(1);
+      filter: blur(0);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease;
+    }
+
+    .section.is-visible .outro-title .outro-word:nth-child(1) { transition-delay: 0.07s; }
+    .section.is-visible .outro-title .outro-word:nth-child(2) { transition-delay: 0.14s; }
+    .section.is-visible .outro-title .outro-word:nth-child(3) { transition-delay: 0.21s; }
+    .section.is-visible .outro-title .outro-word:nth-child(4) { transition-delay: 0.28s; }
+    .section.is-visible .outro-title .outro-word:nth-child(5) { transition-delay: 0.35s; }
+    .section.is-visible .outro-title .outro-word:nth-child(6) { transition-delay: 0.42s; }
+    .section.is-visible .outro-title .outro-word:nth-child(7) { transition-delay: 0.49s; }
+
+    /* دکمه‌های تماس پایانی — کاملاً پایینِ حلقه، هرگز روی نوشته نیستند */
+    .outro-cta {
+      position: absolute;
+      bottom: 5.2rem;
+      inset-inline: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      padding-inline: 1rem;
+    }
+
+    /* کارت شیشه‌ای جمع‌وجور برای ۵ بخش سرویس تا مرکز ویدیو باز بماند —
+       نازک‌تر شد ۲۰۲۶-۱۲-۰۵ (حکم حامد: کارت خیلی بزرگ بود و روی هیرو می‌نشست):
+       عرض ۴۶۰→۳۸۰، تیتر کوچک‌تر. و ۲۲:۴۱ همان شب: شیشه مرد — نور رنگی ویدیوی فصل
+       از پشت شیشه رد می‌شد و لکه‌ی روشن پشت تیتر سفید می‌انداخت («کادر رنگی بکش سیاهه»):
+       کارت مشکیِ مات و کاملاً پوشیده (#050507)، بدون بلور — دیگر چیزی از پشتش رد نمی‌شود */
+    .service-card {
+      /* بوم ذره‌ای تیتر (particle-title-canvas) از راست و بالای کارت بیرون می‌زد
+         و مثل یک مستطیل کهکشانیِ جدا روی کارت می‌نشست (یافته‌ی حامد ۰۱:۱۰، ایستگاه
+         تدوین) — کارت حالا سرریز را می‌بُرد تا آتش فقط داخل مرزهای کارت بماند
+         (کل کارت را می‌گیرد، هیچ مستطیل درخشانی بیرون نمی‌زند). */
+      overflow: hidden;
+      max-width: 380px;
+      padding: clamp(0.8rem, 1.5vw, 1.1rem) clamp(1rem, 2.2vw, 1.5rem);
+      border-radius: 20px;
+      background: #050507;
+      border: 1px solid var(--border);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
+      transform: translateY(22px);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, filter 0.7s ease, visibility 0s;
+    }
+
+    /* حالت روشن — کارت هم مات و پوشیده می‌شود (دیگر چیزی از پشتش رد نمی‌شود)،
+       ولی سفیدِ گرم می‌ماند (#fffdf8) چون متن‌های کارت در روشن تیره‌اند و روی مشکی خوانا نبودند */
+    [data-theme="light"] .service-card {
+      background: #fffdf8;
+    }
+
+    .section.is-visible .service-card {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* وقتی نمونه روی پرده است، کارت عنوان کاملاً محو می‌شود (صفر + پنهان) و با بلور نرم بالا می‌رود */
+    .service-section.is-previewing .service-card {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-14px) scale(0.98);
+      filter: blur(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease, visibility 0s linear 0.35s;
+    }
+
+    .service-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #fff;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+      margin-bottom: 0.55rem;
+    }
+
+    /* خط مشخصات فنی هر خدمت — HUD لاتین (Inter 500، 10px، 0.2em، ۵۵٪) */
+    .service-spec {
+      display: block;
+      font-family: 'Inter', 'Vazirmatn', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-align: start;
+      unicode-bidi: isolate;
+      /* فاز ۰ نئون — جداسازی درخشش طلایی فیلم از متن: جوهر پررنگ‌تر + هاله‌ی
+         سایه که هر حرف را از نور پشتش جدا می‌کند (قبلاً ۰٫۵۵ بود و انتهای
+         راستِ خط — VANILLA JS / 4K — زیر نور طلایی محو می‌شد). */
+      color: rgba(245, 245, 247, 0.8);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9);
+      margin-bottom: 0.6rem;
+    }
+    /* خط مدرک هر خدمت — مستقیم روی تاریکی، بدون باکس (۱۵/۱۴px، لاین‌هِت ۱٫۸۵) */
+    .service-proof {
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.85;
+      color: rgba(245, 245, 247, 0.75);
+      margin-top: 0.7rem;
+    }
+    .service-proof b {
+      font-weight: 600;
+      color: rgba(245, 245, 247, 0.95);
+    }
+    /* دکمه‌ی ظریف مدرک — فقط متن + فلش، بدون پس‌زمینه و بوردر */
+    .service-proof-btn {
+      display: inline-block;
+      margin-top: 0.7rem;
+      padding: 0;
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .service-proof-btn:hover { text-decoration: underline; }
+    /* ساختار B — سایه‌ی نرم سرتاسری (جای لکه‌ی بیضی): روی دسکتاپ پنهان است،
+       فقط موبایل آن را نشان می‌دهد (متن آنجا روی ویدیوی تاریک می‌نشیند) */
+    .scene-scrim { display: none; }
+    /* زیرتیتر پایان — آمارها (۱۶/۱۵px، لاین‌هِت ۱٫۸۵) */
+    .outro-sub {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.85;
+      color: rgba(245, 245, 247, 0.75);
+      max-width: 640px;
+      margin-bottom: 1.8rem;
+    }
+    .outro-sub b {
+      font-weight: 600;
+      color: rgba(245, 245, 247, 0.95);
+    }
+    /* زیرنویس پایان روی ویدیوی تیره‌ی پایان می‌نشیند (نه روی پس‌زمینه‌ی کرمِ صفحه)
+       — پس در روشن هم سفید می‌ماند با سایه، وگرنه جوهر تیره روی ویدیوی تیره محو
+       می‌شود (ممیزی ۲۰۲۶-۱۲-۰۶: در روشن تیره بود و روی ویدیو خوانا نبود). */
+    [data-theme="light"] .outro-sub { color: rgba(245, 245, 247, 0.88); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.6); }
+    [data-theme="light"] .outro-sub b { color: rgba(245, 245, 247, 0.98); }
+    /* کلمه‌ی اکسنت تیتر («بساز») — طلایی در متن DOM؛ ذره‌ها را ماژول طلایی می‌کند */
+    .hero-title .title-accent,
+    .outro-title .title-accent { color: #d4af37; }
+    /* طلایی #d4af37 روی کرم روشن کنتراست ~۱٫۹:۱ دارد (شسته) — در روشن برنز تیره
+       خوانا می‌شود؛ سایه‌ی سیاه تیتر هم در روشن حذف می‌شود (نئون #۶). */
+    [data-theme="light"] .title-accent { color: #9a7414; }
+    [data-theme="light"] .hero-title { filter: none; }
+    /* پنجره‌های رویی — دراور خلاصه‌ی پروژه + «چطور کار می‌کنیم؟» */
+    .overlay-modal[hidden] { display: none; }
+    .overlay-modal {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .overlay-modal__backdrop {
+      position: absolute; inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .overlay-modal__panel {
+      position: relative; width: min(520px, calc(100vw - 32px));
+      max-height: 88dvh; overflow-y: auto;
+      background: var(--glass-strong); border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      padding: 1.5rem 1.5rem 1.75rem;
+      box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5);
+    }
+    @media (min-width: 768px) {
+      .overlay-modal { align-items: center; }
+      .overlay-modal__panel { border-radius: 20px; }
+    }
+    .overlay-modal__title { font-size: 20px; font-weight: 800; margin-bottom: 1rem; }
+    .brief-field { display: block; margin-bottom: 1rem; font-size: 16px; font-weight: 700; }
+    .brief-field textarea,
+    .brief-field input {
+      display: block; width: 100%; margin-top: 0.4rem; padding: 0.7rem 0.9rem;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text);
+      font-family: inherit; font-size: 16px; font-weight: 400; line-height: 1.85;
+    }
+    .overlay-modal__submit { width: 100%; margin-top: 0.25rem; }
+    .overlay-modal__note { font-size: 13px; color: var(--muted); text-align: center; margin-top: 0.8rem; }
+    .overlay-modal__close {
+      position: absolute; top: 0.8rem; inset-inline-end: 0.8rem;
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--text); cursor: pointer; font-size: 15px;
+    }
+    .how-steps { list-style: none; counter-reset: step; display: grid; gap: 0.7rem; padding: 0; }
+    .how-steps li { counter-increment: step; font-size: 16px; line-height: 1.85; }
+    .how-steps li::before { content: counter(step) '. '; font-weight: 800; color: #d4af37; }
+    /* ریل HUD دسکتاپ — سمت چپ، ۷ نقطه (شروع + ۵ خدمت + پایان) */
+    .hud-rail {
+      position: fixed; left: 28px; top: 50%; transform: translateY(-50%);
+      z-index: 30; display: flex; flex-direction: column; align-items: center;
+    }
+    .hud-rail::before {
+      content: ''; position: absolute; top: 10px; bottom: 10px; left: 50%;
+      width: 1px; background: rgba(255, 255, 255, 0.18); transform: translateX(-50%);
+    }
+    .hud-rail__btn {
+      position: relative; width: 32px; height: 32px; border: none; background: transparent;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .hud-rail__btn::before {
+      content: ''; width: 8px; height: 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.3); transition: all 0.25s ease;
+    }
+    .hud-rail__btn.is-active::before {
+      width: 12px; height: 12px; background: #fff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+    [data-theme="light"] .hud-rail::before { background: rgba(28, 26, 23, 0.18); }
+    [data-theme="light"] .hud-rail__btn::before { background: rgba(28, 26, 23, 0.35); }
+    [data-theme="light"] .hud-rail__btn.is-active::before { background: #1c1a17; box-shadow: 0 0 10px rgba(28, 26, 23, 0.35); }
+    .hud-rail__label {
+      position: absolute; left: 36px; top: 50%; transform: translateY(-50%);
+      white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--text);
+      background: var(--glass-strong); border: 1px solid var(--border); border-radius: 999px;
+      padding: 0.3rem 0.7rem; opacity: 0; visibility: hidden;
+      transition: opacity 0.2s ease; pointer-events: none;
+    }
+    .hud-rail__btn:hover .hud-rail__label,
+    .hud-rail__btn:focus-visible .hud-rail__label { opacity: 1; visibility: visible; }
+    /* دکمه‌ی کوچک «شروع پروژه» در هدر (دسکتاپ) — پرش به پایان */
+    .header-cta {
+      pointer-events: auto; display: inline-flex; align-items: center;
+      padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--glass); color: var(--text);
+      font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .header-cta:hover { border-color: rgba(255, 255, 255, 0.35); }
+    /* HUD موبایل — کپسول شماره‌ی بخش + شروع گفتگو (بالا، همیشه) */
+    .mobile-hud {
+      position: fixed; top: 64px; inset-inline-end: 12px; z-index: 40;
+      display: none; align-items: center; gap: 0.5rem;
+    }
+    .mobile-hud__num {
+      font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.22em; color: var(--text);
+      background: var(--glass-strong); border: 1px solid var(--border); border-radius: 999px;
+      padding: 0.45rem 0.7rem; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .mobile-hud__cta {
+      font-size: 13px; font-weight: 700; color: var(--on-prism); text-decoration: none;
+      background: var(--prism); background-size: 300% 100%; border-radius: 999px;
+      padding: 0.45rem 0.9rem; box-shadow: 0 6px 18px var(--prism-glow); white-space: nowrap;
+    }
+    /* ناوبری مورفینگ کوپ — گزینه‌ی ب (v8) */
+    .mobile-hud__num { cursor: pointer; }
+    .nav-morph-card {
+      position: fixed; top: calc(104px + env(safe-area-inset-top, 0px)); inset-inline-end: 12px; z-index: 60;
+      overscroll-behavior: contain; /* کلاد S13: اسکرول داخل کارت صفحه را تکان نمی‌دهد */
+      width: min(85vw, 340px); max-height: min(68vh, 520px); overflow-y: auto;
+      background: var(--glass-strong); border: 1px solid var(--border); border-radius: 18px;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); padding: 8px;
+    }
+    .nav-row {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: start;
+      background: transparent; border: none; border-radius: 12px; padding: 8px 10px;
+      cursor: pointer; color: var(--text); font-family: inherit;
+    }
+    .nav-row:hover, .nav-row:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }
+    [data-theme="light"] .nav-row:hover, [data-theme="light"] .nav-row:focus-visible { background: rgba(28, 26, 23, 0.06); }
+    .nav-row__thumb { width: 48px; height: 28px; border-radius: 6px; overflow: hidden; flex: none; background: var(--glass); }
+    .nav-row__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+    .nav-row__num { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; opacity: 0.6; white-space: nowrap; }
+    .nav-row__num:empty { display: none; }
+    .nav-row__title { font-size: 14px; font-weight: 700; flex: 1; }
+    .nav-row__dot { width: 8px; height: 8px; border-radius: 999px; background: transparent; flex: none; }
+    .nav-row.is-current .nav-row__dot { background: #d4af37; box-shadow: 0 0 8px rgba(212, 175, 55, 0.8); }
+    .nav-preview-card {
+      position: fixed; left: 72px; top: 0; z-index: 35; width: 220px; pointer-events: none; /* کلاد S8: کارت روی ریل mouseleave نمی‌اندازد */
+      background: var(--glass-strong); border: 1px solid var(--border); border-radius: 16px;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      padding: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    .nav-preview-card__poster { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; object-fit: cover; object-position: 50% 20%; display: block; background: #000; }
+    .nav-preview-card__kicker { font-family: 'Inter', system-ui, sans-serif; font-size: 10px; letter-spacing: 0.2em; opacity: 0.55; margin: 8px 2px 2px; }
+    .nav-preview-card__title { font-size: 15px; font-weight: 700; margin: 0 2px 2px; }
+    .hud-rail.has-preview .hud-rail__label { opacity: 0 !important; visibility: hidden !important; }
+    /* فوتر ظریف پایان */
+    .site-footer {
+      position: absolute; bottom: 1.1rem; inset-inline: 0;
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+      font-size: 11px; font-weight: 500; color: rgba(245, 245, 247, 0.55);
+    }
+    .site-footer__brand {
+      font-family: 'Inter', 'Vazirmatn', system-ui, sans-serif;
+      letter-spacing: 0.2em;
+    }
+    .site-footer a { color: inherit; text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* حالت روشن (همه‌ی اندازه‌ها): متن‌های کارت تیره می‌شوند، چون کارت در روشن
+       در هر دو اندازه ماتِ سفید است (#fffdf8) و متن سفید رویش محو می‌شود.
+       (قبلاً فقط دسکتاپ بود — فرض بر این بود که کارت موبایل شفاف است و متن روی
+       ویدیوی تیره می‌نشیند؛ با فیکس کارت مشکیِ مات، کارت موبایل هم مات شد و آن
+       فرض باطل شد — ممیزی ۲۰۲۶-۱۲-۰۶: متن کارت در روشنِ موبایل سفید روی سفید بود.) */
+    [data-theme="light"] .service-num {
+      color: #1c1a17;
+      text-shadow: none;
+    }
+    [data-theme="light"] .service-spec {
+      color: rgba(28, 26, 23, 0.8);
+      text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.9);
+    }
+    [data-theme="light"] .service-proof {
+      color: rgba(28, 26, 23, 0.75);
+    }
+    [data-theme="light"] .service-proof b {
+      color: rgba(28, 26, 23, 0.95);
+    }
+    /* دکمه‌ی «دیدن نمونه‌ها» در روشن تیره می‌شود — قانون موبایل (color: #f5f5f7)
+       آن را در هر دو تم سفید می‌کند و روی کارت سفید محو می‌شد (ممیزی ۲۰۲۶-۱۲-۰۶). */
+    [data-theme="light"] .service-proof-btn {
+      color: #1c1a17;
+    }
+
+    /* حالت روشن (همه‌ی اندازه‌ها): فوتر روی پس‌زمینه‌ی روشن تیره می‌شود.
+       ساختار B: زیرتیتر پایان روی صحنه‌ی تاریک می‌نشیند، پس در روشن هم سفید می‌ماند
+       (تیره روی ویدیوی تیره خوانا نبود — باگ بازبینی) */
+
+    [data-theme="light"] .site-footer {
+      color: rgba(28, 26, 23, 0.72);
+    }
+    /* راهنمای اسکرول روی صحنه‌ی تاریک می‌نشیند (ساختار B: فیلم تیره است)، پس در روشن هم سفید می‌ماند
+       — تیره روی فیلم تیره خوانا نبود (باگ بازبینی ۰۵:۲۰: «اسکرول کن» در روشن محو بود) */
+    [data-theme="light"] .scroll-hint {
+      /* «اسکرول کن» هم روی ویدیوی تیره (بالای هیرو) و هم روی پس‌زمینه‌ی روشن
+         (اسکرول‌کرده) می‌نشیند — پس متن تیره می‌شود و یک قرص شیشه‌ای روشن
+         دورش می‌گیرد تا روی هر دو پس‌زمینه خوانا بماند (نئون #۷، اصلاح‌شده:
+         فقط تیره‌کردنِ متن، روی ویدیوی تیره محوش می‌کرد). */
+      color: var(--text);
+      text-shadow: none;
+    }
+    [data-theme="light"] .scroll-hint [data-i18n="scrollHint"] {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 1.15rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    /* (یادداشت قدیمی چت‌جی‌پی‌تی ۵ — «نام و نقش‌ها در روشن تیره شوند» — باطل شد:
+       معرفی روی صحنه‌ی تیره می‌نشیند، پس متن در روشن هم سفید می‌ماند؛ پایین را ببین.) */
+    /* لکه‌ی تیره‌ی .intro-inner در روشن حذف می‌شود (گرادیان تیره‌ی ۰٫۵۵ روی کرم
+       لکه‌ی خاکستری می‌انداخت — نئون #۴). */
+    [data-theme="light"] .intro-inner { background: none; }
+    /* نوار تیره‌ی .scene-scrim در روشن حذف می‌شود — کارت‌ها مات شده‌اند و نوار
+       روی پس‌زمینه‌ی روشن خط تیره می‌انداخت (نئون #۵). */
+    [data-theme="light"] .scene-scrim { display: none; }
+    [data-theme="light"] .intro-name, [data-theme="light"] .intro-role,
+    [data-theme="light"] .intro-trait {
+      /* معرفی روی ویدیوی/صحنه‌ی تیره می‌نشیند (در هر دو تم) — پس در روشن هم
+         سفید می‌مانند با سایه‌ی تیره. (قبلاً تیره بودند — یافته‌ی چت‌جی‌پی‌تی ۵
+         فرض می‌کرد پس‌زمینه روشن است؛ اسکرین‌شات روشن نشان داد پس‌زمینه تیره
+         است و متن تیره رویش محو می‌شد — ممیزی ۲۰۲۶-۱۲-۰۶.) */
+      color: #f5f5f7;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    /* هوک موشن‌تایپوگرافی — [data-motion-title]: نقطه‌ی اتصال درمان ذرات گوی (نمونه‌ی نئون)؛
+       متن همیشه از دیکشنری می‌آید (هر سه زبان، فرم ثابت) و حروف فارسی/عربی هرگز جدا نمی‌شوند */
+    .service-title {
+      font-family: 'Estedad', 'Vazirmatn', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+
+    /* ردیف چیپ‌های نمونه‌کار زیر کارت هر بخش — چیپ «فیلم» فقط وقتی نمونه روی پرده است دیده می‌شود */
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: 0.85rem;
+      width: 100%;
+      max-width: 380px;
+      transform: translateY(18px);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, opacity 0.7s ease 0.08s;
+    }
+
+    .sample-chips.is-hidden {
+      display: none;
+    }
+
+    .section.is-visible .sample-chips {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .sample-chip {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--muted);
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.55rem 1.05rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.2s ease;
+    }
+
+    .sample-chip:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .sample-chip:active {
+      transform: translateY(0);
+    }
+
+    .sample-chip.is-active {
+      background: var(--prism);
+      background-size: 300% 100%;
+      animation: prismFlow 7s ease-in-out infinite;
+      border-color: transparent;
+      color: var(--on-prism);
+      font-weight: 800;
+      box-shadow: 0 6px 20px var(--prism-glow);
+    }
+
+    /* کارت‌های نمونه‌کار — نمونه‌ها با عکس واقعی، واضح و دیدنی در هر بخش */
+    .sample-cards {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+      width: 100%;
+      max-width: 380px;
+      transform: translateY(18px);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, opacity 0.7s ease 0.14s;
+    }
+
+    .section.is-visible .sample-cards {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .sample-card {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0;
+      font-family: inherit;
+      text-align: start;
+      color: var(--text);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .sample-card:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      transform: translateY(-2px);
+    }
+
+    /* کارت لینک (هایپر هلز): <a> است، پس زیرخط و رنگ لینک را خاموش می‌کنیم
+       تا دقیقاً مثل کارت‌های <button> به نظر برسد. */
+
+
+    .sample-card:active {
+      transform: translateY(0);
+    }
+
+    .sample-card.is-active {
+      border-color: var(--prism-b);
+      box-shadow: 0 0 0 1px var(--prism-b), 0 10px 28px rgba(34, 211, 238, 0.28);
+    }
+
+    .sample-card img {
+      display: block;
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    /* آیکون پخش روی عکس — جای خط تکراری «دیدن نمونه‌کار» */
+    .sample-card__play,
+    .sample-card__expand {
+      position: absolute;
+      z-index: 2;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(8, 8, 12, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .sample-card__play {
+      /* گوشه‌ی بالای تصویر — هرگز روی نوشته‌ی کارت نمی‌نشیند (قبلاً پایین کارت بود
+         و روی شروعِ نام نمونه می‌افتاد و «پارفوم» را «وم» نشان می‌داد) */
+      top: 8px;
+      inset-inline-start: 8px;
+    }
+
+    /* بج ویدیو روی کارت هایپر هلز — روی خود کارت تا از روی کارت معلوم باشد
+       ویدیو است (باگ حامد ۲۰۲۶-۱۲-۰۵: کارت سفید + ↗). متن کوتاه «ویدیو · ۹ ثانیه»
+       است چون متن کامل در کارت ۹۰px موبایل به ۲ خط می‌شکست و شلوغ می‌شد؛
+       متن کامل «پیش‌نمایش ویدیویی · ۹ ثانیه» در لایت‌باکس هست. pill تک‌خطی
+       پایین تصویر (تصویر ۸۸px؛ بج ~۲۱px، پس top: 61px آن را ۶px بالای
+       پایین تصویر می‌گذارد)، سمت مخالف آیکون پخش. */
+    .sample-card__vidbadge {
+      position: absolute;
+      z-index: 2;
+      top: 61px;
+      inset-inline-end: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(8, 8, 12, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: #d4af37;
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* کارت فعال: آیکون پخش جای خود را به آیکون بزرگ‌نمایی می‌دهد (لمس دوباره = دیدن کامل) */
+    .sample-card__expand {
+      top: 8px;
+      inset-inline-end: 8px;
+      display: none;
+    }
+
+    .sample-card.is-active .sample-card__expand {
+      display: flex;
+    }
+
+    .sample-card.is-active .sample-card__play {
+      display: none;
+    }
+
+    /* پوستر روشن (اپ وفاداری) با پرده‌ی تیره ملایم تا با تم تیره هماهنگ شود */
+    .sample-card--bright::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: 88px;
+      z-index: 1;
+      background: linear-gradient(to bottom, rgba(5, 5, 7, 0.18), rgba(5, 5, 7, 0.5));
+      pointer-events: none;
+    }
+
+    .sample-card__name {
+      display: block;
+      padding: 0.55rem 0.8rem 0.6rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    /* بخش معرفی — عکس حامد + ویژگی‌ها به‌صورت متن متحرک */
+    .intro-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 340px;
+      padding: 1.2rem;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      /* پرده‌ی تیره‌ی نرم پشت محتوا تا روی گوی روشن فیلم همیشه خوانا بماند */
+      background: radial-gradient(ellipse at center, rgba(5, 5, 7, 0.55) 0%, rgba(5, 5, 7, 0.25) 55%, transparent 75%);
+      border-radius: 24px;
+    }
+
+    .section.is-visible .intro-inner {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .intro-photo-frame {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      line-height: 0;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .intro-photo {
+      width: 168px;
+      height: 252px;
+      object-fit: cover;
+      object-position: center 30%;
+      border-radius: 22px;
+      animation: intro-photo-zoom 14s ease-in-out infinite alternate;
+    }
+
+    /* حاشیه‌ی مخروطی چرخان دور عکس — نور مداری مثل لبه‌ی گوی */
+    .intro-photo-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 2px;
+      background: conic-gradient(from var(--angle), var(--prism-a), var(--prism-b), var(--prism-c), var(--prism-a));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      animation: spinAngle 8s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes intro-photo-zoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    .intro-name {
+      font-family: 'Estedad', 'Vazirmatn', sans-serif;
+      margin: 1rem 0 0.15rem;
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #fff;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+    }
+
+    .intro-role {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .intro-traits {
+      position: relative;
+      min-height: 2rem;
+      margin-top: 0.7rem;
+      width: 100%;
+    }
+
+    .intro-trait {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #f4f4f5;
+      opacity: 0;
+      transform: translateY(14px) scale(0.94);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .intro-trait.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* لایت‌باکس نمونه‌کار — دیدن کامل نمونه با یک لمس */
+    .sample-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .sample-lightbox[hidden] {
+      display: none;
+    }
+
+    /* hidden باید واقعاً پنهان کند — display:flex/block روی دکمه‌ها و
+       ویدیو/عکس لایت‌باکس، hidden را خنثی می‌کند (حامد ۰۳:۳۵) */
+    .sample-lightbox [hidden] {
+      display: none !important;
+    }
+
+    .sample-lightbox__backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 3, 5, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .sample-lightbox__box {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      margin: 0;
+      background: #0b0b10;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+    }
+
+    .sample-lightbox__box video {
+      display: block;
+      width: 100%;
+      max-height: 68vh;
+      background: #000;
+    }
+
+    .sample-lightbox__vidbadge {
+      position: absolute;
+      top: 10px;
+      inset-inline-start: 10px;
+      z-index: 3;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #d4af37;
+      font-size: 0.8rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    #lbImg {
+      display: block;
+      width: 100%;
+      max-height: 68vh;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .sample-lightbox__go {
+      color: #d4af37;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .sample-lightbox__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .sample-lightbox__title {
+      /* جعبه‌ی لایت‌باکس همیشه تیره است (#0b0b10)، پس تیتر همیشه روشن می‌ماند
+         (در روشن، var(--text) تیره بود و روی جعبه‌ی تیره محو می‌شد — نئون #۲). */
+      color: #f5f5f7;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .sample-lightbox__close {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 400;
+      line-height: 1;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sample-lightbox__close:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1.06);
+    }
+
+    /* دکمه‌ی قطع/وصل صدای لایت‌باکس (نمونه‌های باصدا — حامد ۰۳:۳۵) */
+    .sample-lightbox__mute {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 400;
+      line-height: 1;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sample-lightbox__mute:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1.06);
+    }
+
+    /* اسلایدر بلندی صدای لایت‌باکس (چت‌جی‌پی‌تی یافته‌ی ۶) — جمع‌وجور، کنار دکمه‌ی قطع صدا */
+    .sample-lightbox__vol {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 84px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      outline: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sample-lightbox__vol::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      box-shadow: 0 0 8px var(--prism-glow);
+    }
+    .sample-lightbox__vol::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      box-shadow: 0 0 8px var(--prism-glow);
+    }
+
+    /* دکمه‌ی اصلی با گرادیان منشوری زنده */
+    .cta-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 0.95rem 2.15rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--prism);
+      background-size: 300% 100%;
+      animation: prismFlow 7s ease-in-out infinite;
+      color: var(--on-prism);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 30px var(--prism-glow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 38px var(--prism-glow);
+      filter: brightness(1.06);
+    }
+
+    /* دکمه‌ی براق (Shimmer Button از 21st.dev — پورت خالص CSS، طلایی):
+       نوار نور مورب طلایی که از روی دکمه رد می‌شود، بعد مکث می‌کند. */
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 42%, rgba(212, 175, 55, 0.55) 50%, transparent 58%);
+      transform: translateX(-130%);
+      animation: shimmerSweep 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-130%); }
+      55% { transform: translateX(130%); }
+      100% { transform: translateX(130%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cta-btn::before { animation: none; }
+    }
+
+    .cta-btn:active {
+      transform: translateY(0);
+    }
+
+    /* دکمه‌ی دوم (اینستاگرام) — شیشه‌ای، بی‌رنگ */
+    .cta-btn--ghost {
+      background: var(--glass-strong);
+      border-color: var(--border);
+      color: var(--text);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      animation: none;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .cta-btn--ghost:hover {
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+    }
+
+    /* راهنمای اسکرول — واضح و همان اول دیده می‌شود (یافته‌ی حامد ۰۵:۲۰):
+       متن بزرگ «اسکرول کن» + فلشِ شورونِ جهنده؛ قبلی (متن کوچک + خط نازک) دیده نمی‌شد */
+    .scroll-hint {
+      position: absolute;
+      bottom: 1.6rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fff;
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9), 0 0 24px rgba(0, 0, 0, 0.6);
+      /* بچ ۴۱ (الگوی نشانه‌ی اسکرول 21st.dev): راهنما یک دکمه‌ی واقعی است —
+         ضربه به آن یک بخش پایین می‌رود (bypass اسنپ از هندلر a[href^='#'] می‌آید) */
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .scroll-hint__line {
+      width: 15px;
+      height: 15px;
+      border-right: 2.5px solid var(--prism-b);
+      border-bottom: 2.5px solid var(--prism-b);
+      transform: rotate(45deg);
+      filter: drop-shadow(0 0 6px var(--prism-glow));
+      animation: scrollBounce 1.6s ease-in-out infinite;
+    }
+
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.45; }
+      50% { transform: translateY(7px) rotate(45deg); opacity: 1; }
+    }
+
+    /* ویدیوهای مخفی جهت VideoTexture */
+    .video-pool {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    @media (max-width: 767px) {
+      .hero-title { font-size: 36px; line-height: 1.30; }
+      .service-title { font-size: 22px; line-height: 1.35; }
+      .outro-title { font-size: 36px; line-height: 1.30; }
+      .cta-btn { font-size: 14px; }
+      .service-proof { font-size: 14px; }
+      .service-proof-btn { font-size: 14px; }
+      .outro-sub { font-size: 15px; }
+      .hud-rail { display: none; }
+      .header-cta { display: none; }
+      .mobile-hud { display: flex; }
+      .scroll-progress { height: 1.5px; }
+
+      .section {
+        padding: 4.5rem 1.15rem 4.2rem;
+      }
+
+      /* موبایل: کارت مشکیِ مات می‌شود (۲۲:۴۱ — لکه‌ی نور ویدیو پشت تیتر بود)؛
+         متن‌ها سفید می‌مانند و روی مشکی خوانا هستند؛ کارت ۱۵۰ پیکسل بالا می‌آید
+         (روی پرده) و کارت‌های نمونه ۹۰ پیکسل تا فاصله متعادل شود */
+      .service-card {
+        max-width: 100%;
+        width: 100%;
+        background: #050507;
+        border-color: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        position: relative;
+        top: -150px;
+      }
+
+      .service-proof {
+        text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+      }
+
+      /* ساختار B — صحنه‌ی تاریک یکپارچه (فقط موبایل): سایه‌ی نرم سرتاسری روی نیمه‌ی
+         بالایی ویدیو، پشت متن؛ لبه‌های بالا/پایین محو می‌شوند تا خط سختی نماند */
+      .scene-scrim {
+        display: block;
+        position: absolute;
+        top: 27%;
+        bottom: 32%;
+        inset-inline: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.42) 22%, rgba(0, 0, 0, 0.38) 72%, transparent 100%);
+        transition: opacity 0.5s ease;
+      }
+      /* ساختار B — موقع پیش‌نمایش نمونه، سایه محو می‌شود تا ویدیوی نمونه تیره نشود */
+      .service-section.is-previewing .scene-scrim { opacity: 0; }
+      /* ساختار B — هر متنی که روی ویدیوست، حتی در روشن هم سفید می‌ماند */
+      .service-proof-btn { color: #f5f5f7; }
+      /* حذف ۲/۵ تکراری روی موبایل (کپسول HUD آن را نگه می‌دارد) */
+      .service-num { display: none; }
+
+      .sample-cards {
+        position: relative;
+        top: -80px;
+        /* ۴ کارت در یک ردیف روی ۴۱۲px هر کدام ~۸۵px می‌شدند و بج و نام بریده
+           می‌شد (نئون #۹) — در موبایل ۲×۲ می‌شوند. */
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+    }
+
+    /* حرکت کمتر — برای کاربرانی که به حرکت حساس‌اند */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- نوار پیشرفت بالا -->
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress__bar" id="scroll-progress-bar"></div>
+  </div>
+
+  <!-- هدر مینیمال -->
+  <header class="top-bar">
+    <a href="#hero" class="brand-mark" aria-label="H2 STUDIO">
+      <span class="brand-mark__dot"></span>
+      <span>H2 STUDIO</span>
+    </a>
+    <div class="header-controls">
+      <a href="#outro" class="header-cta" data-i18n="headerCta">شروع پروژه</a>
+      <div class="lang-switch" role="group" aria-label="زبان / Language">
+        <button type="button" class="lang-btn is-active" data-lang="fa">FA</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ar">AR</button>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="تغییر تم روشن / تیره" data-i18n-aria="themeLabel">
+        <svg class="theme-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="theme-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ناوبری نقطه‌ای ۵ بخش -->
+  <!-- ریل HUD دسکتاپ — ۷ نقطه (شروع + ۵ خدمت + پایان) -->
+  <nav class="hud-rail" aria-label="ناوبری بخش‌ها" data-i18n-aria="navLabel">
+    <button type="button" class="hud-rail__btn is-active" data-target="#hero" aria-label="آغاز"><span class="hud-rail__label">آغاز</span></button>
+    <button type="button" class="hud-rail__btn" data-target="#screen-1" aria-label="ویدیوسازی با AI"><span class="hud-rail__label">ویدیوسازی با AI</span></button>
+    <button type="button" class="hud-rail__btn" data-target="#screen-2" aria-label="سایت سینمایی"><span class="hud-rail__label">سایت سینمایی</span></button>
+    <button type="button" class="hud-rail__btn" data-target="#screen-3" aria-label="تدوین ویدیو"><span class="hud-rail__label">تدوین ویدیو</span></button>
+    <button type="button" class="hud-rail__btn" data-target="#screen-4" aria-label="اپلیکیشن‌سازی"><span class="hud-rail__label">اپلیکیشن‌سازی</span></button>
+    <button type="button" class="hud-rail__btn" data-target="#screen-5" aria-label="مدل وایت‌لیبل"><span class="hud-rail__label">مدل وایت‌لیبل</span></button>
+    <button type="button" class="hud-rail__btn" data-target="#outro" aria-label="پایان"><span class="hud-rail__label">پایان</span></button>
+  </nav>
+
+  <!-- HUD موبایل — کپسول شماره‌ی بخش + شروع گفتگو (بالا، همیشه) -->
+  <div class="mobile-hud">
+    <span class="mobile-hud__num" id="mobileHudNum" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">۱/۵</span>
+    <a class="mobile-hud__cta wa-link" id="mobileHudCta" href="https://wa.me/989375732165?text=%D8%B3%D9%84%D8%A7%D9%85!%20%D9%85%DB%8C%E2%80%8C%D8%AE%D9%88%D8%A7%D9%85%20%DB%8C%D9%87%20%D9%BE%D8%B1%D9%88%DA%98%D9%87%20%D8%B4%D8%B1%D9%88%D8%B9%20%DA%A9%D9%86%D9%85." target="_blank" rel="noopener" data-i18n="startChat">شروع گفتگو</a>
+  </div>
+
+  <!-- بوم سه‌بعدی ثابت -->
+  <canvas id="nebula-canvas" aria-hidden="true"></canvas>
+  <div class="nebula-grain" id="nebulaGrain" aria-hidden="true"></div>
+  <canvas id="scene-canvas" aria-hidden="true" style="opacity: 0"></canvas>
+  <div class="demo-tag">دمو · سحابی</div>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div class="gallery-frame" aria-hidden="true"></div>
+
+  <!-- مخزن ویدیوهای ۵ فصل فیلم + ۹ نمونه‌کار (همه ارجاعی در همان پوشه) -->
+  <div class="video-pool" id="video-pool" aria-hidden="true">
+    <!-- ۵ فصل اصلی -->
+    <video id="film-0" src="assets/videos/chapter-1-burst.mp4" muted playsinline autoplay preload="auto"></video>
+    <video id="film-1" src="assets/videos/chapter-2-orb.mp4" muted playsinline preload="metadata"></video>
+    <video id="film-2" src="assets/videos/chapter-3-lion.mp4" muted playsinline preload="metadata"></video>
+    <video id="film-3" src="assets/videos/chapter-4-neon.mp4" muted playsinline preload="metadata"></video>
+    <video id="film-4" src="assets/videos/chapter-5-ring.mp4" muted playsinline preload="metadata"></video>
+
+    <!-- ۹ ویدیوی نمونه‌کار (بارگذاری تنبل تا لمس چیپ) -->
+    <video id="sample-qatre" src="assets/videos/sample-qatre.mp4" muted playsinline preload="none"></video>
+    <video id="sample-ramin" src="assets/videos/sample-ramin.mp4" muted playsinline preload="none"></video>
+    <video id="sample-nozhe" src="assets/videos/sample-nozhe.mp4" muted playsinline preload="none"></video>
+    <video id="sample-noir" src="assets/videos/sample-noir.mp4" muted playsinline preload="none"></video>
+    <video id="sample-parfum" src="assets/videos/sample-parfum.mp4" muted playsinline preload="none"></video>
+    <video id="sample-hala" src="assets/videos/sample-hala.mp4" muted playsinline preload="none"></video>
+    <video id="sample-banger" src="assets/videos/sample-banger.mp4" muted playsinline preload="none"></video>
+    <video id="sample-loyalty" src="assets/videos/sample-loyalty.mp4" muted playsinline preload="none"></video>
+    <video id="sample-gym" src="assets/videos/sample-gym.mp4" muted playsinline preload="none"></video>
+    <video id="sample-prism" src="assets/videos/sample-prism.mp4" muted playsinline preload="none"></video>
+    <video id="sample-gta" src="assets/videos/sample-gta.mp4" muted playsinline preload="none"></video>
+  </div>
+
+  <!-- ۸ بخش HTML روی صحنه‌ی سه‌بعدی -->
+  <main id="scroll-container">
+    <!-- ۱) هیرو -->
+    <section id="hero" class="section section--center" style="position: relative;" data-chapter="0">
+    <div class="scene-scrim" aria-hidden="true"></div>
+      <div class="hero-eyebrow">H2 STUDIO</div>
+      <h1 class="hero-title"><span class="hero-word">ایده‌ات</span> <span class="hero-word">را</span> <span class="hero-word title-accent">بساز</span></h1>
+      <a href="#screen-1" class="cta-btn" data-i18n="heroCta">دیدن نمونه‌کارها</a>
+      <a href="#intro" class="scroll-hint" aria-label="رفتن به بخش بعد">
+        <span data-i18n="scrollHint">اسکرول کن</span>
+        <span class="scroll-hint__line"></span>
+      </a>
+    </section>
+
+    <!-- ۱٫۵) معرفی -->
+    <section id="intro" class="section intro-section" data-chapter="1">
+      <div class="spray-blob spray--emerald spray--bl" aria-hidden="true"></div>
+      <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
+      <div class="intro-inner">
+        <div class="intro-photo-frame"><img class="intro-photo" src="assets/images/hamed-portrait.webp" alt="حامد حسینی"></div>
+        <h2 class="intro-name" data-i18n="introName">حامد حسینی</h2>
+        <p class="intro-role" data-i18n="introRole">سازنده‌ی ویدیو با هوش مصنوعی</p>
+        <div class="intro-traits" aria-live="polite">
+          <span class="intro-trait is-active">سایت سه‌بعدی سینمایی</span>
+          <span class="intro-trait">تدوین و موشن‌گرافیک</span>
+          <span class="intro-trait">بنیان‌گذار H2 Studio</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۲) ویدیوسازی با AI -->
+    <section id="screen-1" class="section service-section" data-index="0" data-chapter="2">
+    <div class="scene-scrim" aria-hidden="true"></div>
+      <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
+      <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
+      <article class="service-card">
+        <span class="service-num">۱/۵</span>
+        <span class="service-spec">AI CINEMA · 9:16 &amp; 16:9 · 4K</span>
+        <h2 class="service-title" data-motion-title="service">ویدیوسازی با AI</h2>
+        <p class="service-proof" data-proof="0">از فیلم آبرنگی ۵۶ ثانیه‌ای «<b>قطره</b>» تا تبلیغ ۱۰ ثانیه‌ای «<b>مونتاژ برگر</b>».</p>
+        <button type="button" class="service-proof-btn" data-proof-open="0">دیدن نمونه‌ها ↖</button>
+      </article>
+      <div class="sample-cards" data-section="0" role="group" aria-label="نمونه‌کارهای ویدیوسازی با AI">
+        <button type="button" class="sample-card" data-key="qatre">
+          <img src="assets/images/sample-qatre.jpg" alt="نمونه‌کار قطره" data-sample-img="qatre">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="qatre">قطره</span>
+                  </button>
+        <button type="button" class="sample-card" data-key="banger">
+          <img src="assets/images/sample-banger.jpg" alt="نمونه‌کار موزیک‌ویژوال بنگر" data-sample-img="banger">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="banger">بنگر</span>
+                  </button>
+        <button type="button" class="sample-card" data-key="gta">
+          <img src="assets/images/sample-gta.jpg" alt="نمونه‌کار موشن‌گرافیک GTA" data-sample-img="gta">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="gta">GTA</span>
+                  </button>
+      </div>
+      <div class="sample-chips is-hidden" data-section="0" role="group" aria-label="نمایش فصل فیلم">
+        <button type="button" class="sample-chip is-active" data-key="film" data-i18n="film">فیلم</button>
+      </div>
+    </section>
+
+    <!-- ۳) سایت سینمایی -->
+    <section id="screen-2" class="section service-section" data-index="1" data-chapter="3">
+    <div class="scene-scrim" aria-hidden="true"></div>
+      <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
+      <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
+      <article class="service-card">
+        <span class="service-num">۲/۵</span>
+        <span class="service-spec">WEBGL · 60 FPS · VANILLA JS</span>
+        <h2 class="service-title" data-motion-title="service">سایت سینمایی</h2>
+        <p class="service-proof" data-proof="1">اجراشده برای <b>رستوران برگر</b>، <b>کافه نوژه</b> و <b>باشگاه بدنسازی</b>.</p>
+        <button type="button" class="service-proof-btn" data-proof-open="1">دیدن نمونه‌ها ↖</button>
+      </article>
+      <div class="sample-cards" data-section="1" role="group" aria-label="نمونه‌کارهای سایت سینمایی">
+        <button type="button" class="sample-card" data-key="ramin">
+          <img src="assets/images/sample-ramin.jpg" alt="نمونه‌کار رامین برگر" data-sample-img="ramin">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="ramin">رامین برگر</span>
+                  </button>
+        <button type="button" class="sample-card" data-key="nozhe">
+          <img src="assets/images/sample-nozhe.jpg" alt="نمونه‌کار کافه نوژه" data-sample-img="nozhe">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="nozhe">کافه نوژه</span>
+                  </button>
+        <button type="button" class="sample-card" data-key="gym">
+          <img src="assets/images/sample-gym.jpg" alt="نمونه‌کار سایت باشگاه" data-sample-img="gym">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="gym">سایت باشگاه</span>
+                  </button>
+        <!-- هایپر هلز — پیش‌نمایش اول، بعد رفتن به سایت زنده (حامد ۰۳:۰۲:
+             «اصلاً نمایش نداره، ۱ راست می‌ره تو سایت»). لمس کارت لایت‌باکسِ
+             پوستر + دکمه‌ی «رفتن به سایت زنده» را باز می‌کند، نه پرش خام. -->
+        <button type="button" class="sample-card" data-key="hyperhelz">
+          <img src="assets/images/sample-hyperhelz-v2.jpg" alt="نمونه‌کار هایپر هلز" data-sample-img="hyperhelz">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__vidbadge" aria-hidden="true">▶ ویدیو · ۹ ثانیه</span>
+          <span class="sample-card__name" data-i18n-sample="hyperhelz">هایپر هلز</span>
+        </button>
+      </div>
+      <div class="sample-chips is-hidden" data-section="1" role="group" aria-label="نمایش فصل فیلم">
+        <button type="button" class="sample-chip is-active" data-key="film" data-i18n="film">فیلم</button>
+      </div>
+    </section>
+
+    <!-- ۴) تدوین ویدیو -->
+    <section id="screen-3" class="section service-section" data-index="2" data-chapter="4">
+    <div class="scene-scrim" aria-hidden="true"></div>
+      <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
+      <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
+      <article class="service-card">
+        <span class="service-num">۳/۵</span>
+        <span class="service-spec">COLOR GRADE · SOUND DESIGN · CUT</span>
+        <h2 class="service-title" data-motion-title="service">تدوین ویدیو</h2>
+        <p class="service-proof" data-proof="2">تدوین تبلیغاتی برای <b>H2 PARFUM</b>، <b>H2 PRISM</b> و فروشگاه مد <b>NOIR</b>.</p>
+        <button type="button" class="service-proof-btn" data-proof-open="2">دیدن نمونه‌ها ↖</button>
+      </article>
+      <div class="sample-cards" data-section="2" role="group" aria-label="نمونه‌کارهای تدوین ویدیو">
+        <button type="button" class="sample-card" data-key="noir">
+          <img src="assets/images/sample-noir.jpg" alt="نمونه‌کار نوآر" data-sample-img="noir">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="noir">نوآر</span>
+                  </button>
+        <button type="button" class="sample-card" data-key="parfum">
+          <img src="assets/images/sample-parfum.jpg" alt="نمونه‌کار پارفوم" data-sample-img="parfum">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="parfum">پارفوم</span>
+                  </button>
+        <button type="button" class="sample-card" data-key="prism">
+          <img src="assets/images/sample-prism.jpg" alt="نمونه‌کار پریسم" data-sample-img="prism">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="prism">پریسم</span>
+                  </button>
+      </div>
+      <div class="sample-chips is-hidden" data-section="2" role="group" aria-label="نمایش فصل فیلم">
+        <button type="button" class="sample-chip is-active" data-key="film" data-i18n="film">فیلم</button>
+      </div>
+    </section>
+
+    <!-- ۵) اپلیکیشن‌سازی -->
+    <section id="screen-4" class="section service-section" data-index="3" data-chapter="5">
+    <div class="scene-scrim" aria-hidden="true"></div>
+      <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
+      <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
+      <article class="service-card">
+        <span class="service-num">۴/۵</span>
+        <span class="service-spec">IOS &amp; ANDROID · NATIVE UX</span>
+        <h2 class="service-title" data-motion-title="service">اپلیکیشن‌سازی</h2>
+        <p class="service-proof" data-proof="3">ساخته‌شده برای «<b>هالا — تحلیل فوتبال</b>» و «<b>باشگاه مشتریان دیجیتال</b>».</p>
+        <button type="button" class="service-proof-btn" data-proof-open="3">دیدن نمونه‌ها ↖</button>
+      </article>
+      <div class="sample-cards" data-section="3" role="group" aria-label="نمونه‌کارهای اپلیکیشن‌سازی">
+        <button type="button" class="sample-card sample-card--bright" data-key="loyalty">
+          <img src="assets/images/sample-loyalty.jpg" alt="نمونه‌کار اپ وفاداری" data-sample-img="loyalty">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="loyalty">اپ وفاداری</span>
+                  </button>
+        <button type="button" class="sample-card" data-key="hala">
+          <img src="assets/images/sample-hala.jpg" alt="نمونه‌کار هالا" data-sample-img="hala">
+          <span class="sample-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="sample-card__expand" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          <span class="sample-card__name" data-i18n-sample="hala">هالا</span>
+                  </button>
+      </div>
+      <div class="sample-chips is-hidden" data-section="3" role="group" aria-label="نمایش فصل فیلم">
+        <button type="button" class="sample-chip is-active" data-key="film" data-i18n="film">فیلم</button>
+      </div>
+    </section>
+
+    <!-- ۶) مدل وایت‌لیبل -->
+    <section id="screen-5" class="section service-section" data-index="4" data-chapter="6">
+    <div class="scene-scrim" aria-hidden="true"></div>
+      <div class="spray-blob spray--emerald spray--tl" aria-hidden="true"></div>
+      <div class="spray-blob spray--violet spray--tr" aria-hidden="true"></div>
+      <article class="service-card">
+        <span class="service-num">۵/۵</span>
+        <span class="service-spec">STRICT NDA · SOURCE DELIVERY</span>
+        <h2 class="service-title" data-motion-title="service">مدل وایت‌لیبل</h2>
+      </article>
+      <div class="sample-chips is-hidden" data-section="4" role="group" aria-label="نمایش فصل فیلم">
+        <button type="button" class="sample-chip is-active" data-key="film" data-i18n="film">فیلم</button>
+      </div>
+    </section>
+
+    <!-- ۷) پایانی — جمله HTML است (نه داخل ویدیو) تا به هر زبان درست خوانده شود؛ حلقه‌ی فیلم فصل ۵ پشت آن است -->
+    <section id="outro" class="section section--center" style="position: relative;" data-chapter="7">
+    <div class="scene-scrim" aria-hidden="true"></div>
+      <div class="spray-blob spray--gold spray--wash-bottom" aria-hidden="true"></div>
+      <div class="spray-blob spray--cyan spray--tr" aria-hidden="true"></div>
+      <h2 class="outro-title" id="outroTitle" aria-label="ایده‌ات را بساز"><span class="outro-word">ایده‌ات</span> <span class="outro-word">را</span> <span class="outro-word title-accent">بساز</span></h2>
+      <p class="outro-sub" id="outroSub"><b class="ticker" data-target="8">۸</b> پروژه‌ی تحویل‌شده و زنده · <b class="ticker" data-target="9">۹</b> ابزار هوش مصنوعی در استک تولید · پاسخ‌گویی مستقیم توسط <b class="ticker" data-target="1">۱</b> نفر، بدون واسطه</p>
+      <div class="outro-cta">
+        <a href="https://wa.me/989375732165?text=%D8%B3%D9%84%D8%A7%D9%85!%20%D9%85%DB%8C%E2%80%8C%D8%AE%D9%88%D8%A7%D9%85%20%DB%8C%D9%87%20%D9%BE%D8%B1%D9%88%DA%98%D9%87%20%D8%B4%D8%B1%D9%88%D8%B9%20%DA%A9%D9%86%D9%85." class="cta-btn wa-link" id="start-project-btn" target="_blank" rel="noopener" data-i18n="startChat">شروع گفتگو</a>
+        <button type="button" class="cta-btn cta-btn--ghost" id="briefOpenBtn" data-i18n="briefBtn">ثبت خلاصه پروژه</button>
+      </div>
+      <footer class="site-footer"><span class="site-footer__brand">H2 STUDIO</span><span aria-hidden="true">|</span><a href="#hero" data-i18n="footerBack">بازگشت به بالا ↑</a></footer>
+    </section>
+  </main>
+
+  <!-- لایت‌باکس نمونه‌کار -->
+  <div class="sample-lightbox" id="sampleLightbox" role="dialog" aria-modal="true" hidden>
+    <div class="sample-lightbox__backdrop" data-close></div>
+    <figure class="sample-lightbox__box">
+      <video id="lbVideo" controls disablepictureinpicture playsinline preload="none"></video>
+      <span class="sample-lightbox__vidbadge" id="lbVidBadge" hidden>▶ پیش‌نمایش ویدیویی · ۹ ثانیه</span>
+      <img id="lbImg" hidden alt="">
+      <figcaption class="sample-lightbox__bar">
+        <span class="sample-lightbox__title" id="lbTitle"></span>
+        <a id="lbGoSite" class="sample-lightbox__go" href="https://hamedhoseyni110-create.github.io/interactive-brochure-samples/hyper-helz-site/" target="_blank" rel="noopener" hidden></a>
+        <button type="button" class="sample-lightbox__mute" id="lbMute" aria-label="بی‌صدا">🔊</button>
+        <input type="range" class="sample-lightbox__vol" id="lbVol" min="0" max="1" step="0.05" value="1" aria-label="بلندی صدا">
+        <button type="button" class="sample-lightbox__close" id="lbClose" aria-label="بستن" data-i18n-aria="close">✕</button>
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- دراور خلاصه‌ی پروژه -->
+  <div class="overlay-modal" id="briefDrawer" role="dialog" aria-modal="true" hidden>
+    <div class="overlay-modal__backdrop" data-close-brief></div>
+    <div class="overlay-modal__panel">
+      <h3 class="overlay-modal__title" id="briefTitle">خلاصه پروژه</h3>
+      <label class="brief-field"><span id="briefF1Label">چه نوع پروژه‌ای داری؟</span><textarea id="briefF1" rows="2" placeholder="ویدیوی AI، سایت سینمایی، تدوین، اپلیکیشن یا وایت‌لیبل"></textarea></label>
+      <label class="brief-field"><span id="briefF2Label">بودجه‌ت در چه بازه‌ایه؟ (کاملاً توافقی)</span><input id="briefF2" type="text" placeholder="اختیاری"></label>
+      <label class="brief-field"><span id="briefF3Label">بگو چطور بهت پیام بدم</span><input id="briefF3" type="text" placeholder="شماره واتساپ یا تلگرام"></label>
+      <button type="button" class="cta-btn overlay-modal__submit" id="briefSubmit">ارسال خلاصه پروژه</button>
+      <p class="overlay-modal__note" id="briefNote">پاسخ مستقیم از ۱ نفر، بدون واسطه.</p>
+      <button type="button" class="overlay-modal__close" data-close-brief aria-label="بستن">✕</button>
+    </div>
+  </div>
+
+  <!-- پنجره‌ی «چطور کار می‌کنیم؟» — فرایند ۵ مرحله‌ای -->
+  <div class="overlay-modal" id="howModal" role="dialog" aria-modal="true" hidden>
+    <div class="overlay-modal__backdrop" data-close-how></div>
+    <div class="overlay-modal__panel">
+      <h3 class="overlay-modal__title" id="howTitle">چطور کار می‌کنیم؟</h3>
+      <ol class="how-steps" id="howSteps">
+        <li>بریف</li><li>ایده</li><li>پیش‌نمایش</li><li>اصلاح</li><li>تحویل</li>
+      </ol>
+      <button type="button" class="overlay-modal__close" data-close-how aria-label="بستن">✕</button>
+    </div>
+  </div>
+
+  <!-- دمو نبولا: three.js r128 سراسری فقط برای سحابی (نمونه، بدون تغییر) -->
+  <script src="three.min.js"></script>
+  <script src="nebula-bg.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    import { CHAPTERS_LEDGER } from 'scene-ledger';
+    import { createScrollConductor } from 'scroll-conductor';
+    import { createMorphNav } from 'nav-morph';
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ---------------------------------------------------------
+    // ۰. سه زبان + تم روشن/تیره — یک دیکشنری مرکزی
+    // ---------------------------------------------------------
+    const I18N = {
+      fa: {
+        dir: 'rtl',
+        heroCta: 'دیدن نمونه‌کارها',
+        scrollHint: 'اسکرول کن',
+        heroWords: ['ایده‌ات', 'را', 'بساز'],
+        outroWords: ['ایده‌ات', 'را', 'بساز'],
+        whatsapp: 'واتس‌اپ',
+        waMessage: 'سلام! می‌خوام یه پروژه شروع کنم.',
+        headerCta: 'شروع پروژه',
+        startChat: 'شروع گفتگو',
+        briefBtn: 'ثبت خلاصه پروژه',
+        footerBack: 'بازگشت به بالا ↑',
+        outroSub: '<b class="ticker" data-target="8">۸</b> پروژه‌ی تحویل‌شده و زنده · <b class="ticker" data-target="9">۹</b> ابزار هوش مصنوعی در استک تولید · پاسخ‌گویی مستقیم توسط <b class="ticker" data-target="1">۱</b> نفر، بدون واسطه',
+        brief: {
+          title: 'خلاصه پروژه',
+          f1: 'چه نوع پروژه‌ای داری؟', f1Ph: 'ویدیوی AI، سایت سینمایی، تدوین، اپلیکیشن یا وایت‌لیبل',
+          f2: 'بودجه‌ت در چه بازه‌ایه؟ (کاملاً توافقی)', f2Ph: 'اختیاری',
+          f3: 'بگو چطور بهت پیام بدم', f3Ph: 'شماره واتساپ یا تلگرام',
+          submit: 'ارسال خلاصه پروژه', note: 'پاسخ مستقیم از ۱ نفر، بدون واسطه.'
+        },
+        howTitle: 'چطور کار می‌کنیم؟',
+        howSteps: ['بریف', 'ایده', 'پیش‌نمایش', 'اصلاح', 'تحویل'],
+        introName: 'حامد حسینی',
+        introRole: 'سازنده‌ی ویدیو با هوش مصنوعی',
+        introTraits: ['سایت سه‌بعدی سینمایی', 'تدوین و موشن‌گرافیک', 'بنیان‌گذار H2 Studio'],
+        film: 'فیلم',
+        close: 'بستن',
+        navLabel: 'ناوبری بخش‌ها',
+        themeLabel: 'تغییر تم روشن / تیره',
+        altTemplate: (n) => `نمونه‌کار ${n}`,
+        services: [
+          { num: '۱/۵', title: 'ویدیوسازی با AI', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'از فیلم آبرنگی ۵۶ ثانیه‌ای «<b>قطره</b>» تا تبلیغ ۱۰ ثانیه‌ای «<b>مونتاژ برگر</b>».', proofBtn: 'دیدن نمونه‌ها ↖' },
+          { num: '۲/۵', title: 'سایت سینمایی', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'اجراشده برای <b>رستوران برگر</b>، <b>کافه نوژه</b> و <b>باشگاه بدنسازی</b>.', proofBtn: 'دیدن نمونه‌ها ↖' },
+          { num: '۳/۵', title: 'تدوین ویدیو', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'تدوین تبلیغاتی برای <b>H2 PARFUM</b>، <b>H2 PRISM</b> و فروشگاه مد <b>NOIR</b>.', proofBtn: 'دیدن نمونه‌ها ↖' },
+          { num: '۴/۵', title: 'اپلیکیشن‌سازی', spec: 'IOS & ANDROID · NATIVE UX', proof: 'ساخته‌شده برای «<b>هالا — تحلیل فوتبال</b>» و «<b>باشگاه مشتریان دیجیتال</b>».', proofBtn: 'دیدن نمونه‌ها ↖' },
+          { num: '۵/۵', title: 'مدل وایت‌لیبل', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'به دلیل NDA، هیچ نمونه‌ای نمایش داده نمی‌شود. فقط پروژه‌های وایت‌لیبل.', proofBtn: 'چطور کار می‌کنیم؟' }
+        ],
+        sections: ['آغاز', 'معرفی', 'ویدیوسازی با AI', 'سایت سینمایی', 'تدوین ویدیو', 'اپلیکیشن‌سازی', 'مدل وایت‌لیبل', 'پایان'],
+        samples: { qatre: 'قطره', ramin: 'رامین برگر', nozhe: 'کافه نوژه', noir: 'نوآر', parfum: 'پارفوم', hala: 'هالا', banger: 'بنگر', loyalty: 'اپ وفاداری', gym: 'سایت باشگاه', hyperhelz: 'هایپر هلز', prism: 'پریسم', gta: 'GTA' },
+        goSite: 'رفتن به سایت زنده ↗',
+        mute: 'بی‌صدا',
+        unmute: 'با صدا',
+      },
+      en: {
+        dir: 'ltr',
+        heroCta: 'See the work',
+        scrollHint: 'Scroll',
+        heroWords: ['Build', 'your', 'idea'],
+        outroWords: ['Build', 'your', 'idea'],
+        whatsapp: 'WhatsApp',
+        waMessage: "Hi! I'd like to start a project.",
+        headerCta: 'Start a project',
+        startChat: 'Start a chat',
+        briefBtn: 'Submit a project brief',
+        footerBack: 'Back to top ↑',
+        outroSub: '<b class="ticker" data-target="8">8</b> delivered live projects · <b class="ticker" data-target="9">9</b> AI tools in the production stack · direct replies from <b class="ticker" data-target="1">1</b> person, no middleman',
+        brief: {
+          title: 'Project brief',
+          f1: 'What kind of project do you have?', f1Ph: 'AI video, cinematic site, editing, app or white-label',
+          f2: 'What budget range are you in? (fully negotiable)', f2Ph: 'Optional',
+          f3: 'Tell me how to reach you', f3Ph: 'WhatsApp or Telegram number',
+          submit: 'Send the project brief', note: 'Direct reply from 1 person, no middleman.'
+        },
+        howTitle: 'How we work',
+        howSteps: ['Brief', 'Idea', 'Preview', 'Revision', 'Delivery'],
+        introName: 'Hamed Hosseini',
+        introRole: 'AI video creator',
+        introTraits: ['Cinematic 3D websites', 'Editing & motion graphics', 'Founder of H2 Studio'],
+        film: 'Film',
+        close: 'Close',
+        navLabel: 'Section navigation',
+        themeLabel: 'Toggle light / dark theme',
+        altTemplate: (n) => `${n} sample`,
+        services: [
+          { num: '1/5', title: 'AI video production', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'From the 56-second watercolor film “<b>Qatre</b>” to the 10-second “<b>Burger Montage</b>” ad.', proofBtn: 'See the samples ↗' },
+          { num: '2/5', title: 'Cinematic websites', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'Built for <b>Burger Restaurant</b>, <b>Nojeh Café</b> and the <b>Bodybuilding Gym</b>.', proofBtn: 'See the samples ↗' },
+          { num: '3/5', title: 'Video editing', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'Ad editing for <b>H2 PARFUM</b>, <b>H2 PRISM</b> and the <b>NOIR</b> fashion store.', proofBtn: 'See the samples ↗' },
+          { num: '4/5', title: 'App development', spec: 'IOS & ANDROID · NATIVE UX', proof: 'Built for “<b>Hala — Football Analysis</b>” and the “<b>Digital Loyalty Club</b>”.', proofBtn: 'See the samples ↗' },
+          { num: '5/5', title: 'White-label models', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'Under NDA, no samples can be shown. White-label projects only.', proofBtn: 'How we work' }
+        ],
+        sections: ['Start', 'About', 'AI video production', 'Cinematic websites', 'Video editing', 'App development', 'White-label models', 'End'],
+        samples: { qatre: 'Qatre', ramin: 'Ramin Burger', nozhe: 'Nojeh Café', noir: 'Noir', parfum: 'Parfum', hala: 'Hala', banger: 'Banger', loyalty: 'Loyalty App', gym: 'Gym Site', hyperhelz: 'Hyper Helz', prism: 'Prism', gta: 'GTA' },
+        goSite: 'Go to live site ↗',
+        mute: 'Mute',
+        unmute: 'Unmute',
+      },
+      ar: {
+        dir: 'rtl',
+        heroCta: 'شاهد الأعمال',
+        scrollHint: 'مرّر',
+        heroWords: ['اصنع', 'فكرتك'],
+        outroWords: ['اصنع', 'فكرتك'],
+        whatsapp: 'واتساب',
+        waMessage: 'مرحباً! أريد أن أبدأ مشروعاً.',
+        headerCta: 'ابدأ مشروعك',
+        startChat: 'ابدأ المحادثة',
+        briefBtn: 'أرسل ملخص المشروع',
+        footerBack: 'العودة للأعلى ↑',
+        outroSub: '<b class="ticker" data-target="8">٨</b> مشاريع مُسلَّمة وحيّة · <b class="ticker" data-target="9">٩</b> أدوات ذكاء اصطناعي في خط الإنتاج · ردّ مباشر من شخصٍ <b class="ticker" data-target="1">١</b> واحد، بلا وسيط',
+        brief: {
+          title: 'ملخص المشروع',
+          f1: 'ما نوع مشروعك؟', f1Ph: 'فيديو بالذكاء الاصطناعي، موقع سينمائي، مونتاج، تطبيق أو علامة بيضاء',
+          f2: 'ما نطاق ميزانيتك؟ (قابل للتفاوض بالكامل)', f2Ph: 'اختياري',
+          f3: 'أخبرني كيف أتواصل معك', f3Ph: 'رقم واتساب أو تيليغرام',
+          submit: 'أرسل ملخص المشروع', note: 'ردّ مباشر من شخصٍ واحد، بلا وسيط.'
+        },
+        howTitle: 'كيف نعمل؟',
+        howSteps: ['البريف', 'الفكرة', 'المعاينة', 'التعديل', 'التسليم'],
+        introName: 'حامد حسيني',
+        introRole: 'صانع فيديو بالذكاء الاصطناعي',
+        introTraits: ['مواقع ثلاثية الأبعاد سينمائية', 'مونتاج وموشن غرافيك', 'مؤسس H2 Studio'],
+        film: 'الفيلم',
+        close: 'إغلاق',
+        navLabel: 'التنقل بين الأقسام',
+        themeLabel: 'تبديل المظهر الفاتح / الداكن',
+        altTemplate: (n) => `عينة ${n}`,
+        services: [
+          { num: '١/٥', title: 'إنتاج الفيديو بالذكاء الاصطناعي', spec: 'AI CINEMA · 9:16 & 16:9 · 4K', proof: 'من فيلم «<b>قطرة</b>» المائي الذي مدته ٥٦ ثانية إلى إعلان «<b>مونتاج البرغر</b>» الذي مدته ١٠ ثوانٍ.', proofBtn: 'شاهد العينات ↖' },
+          { num: '٢/٥', title: 'مواقع سينمائية', spec: 'WEBGL · 60 FPS · VANILLA JS', proof: 'نُفّذ لـ<b>مطعم البرغر</b> و<b>مقهى نوژه</b> و<b>نادي كمال الأجسام</b>.', proofBtn: 'شاهد العينات ↖' },
+          { num: '٣/٥', title: 'مونتاج الفيديو', spec: 'COLOR GRADE · SOUND DESIGN · CUT', proof: 'مونتاج إعلانات لـ<b>H2 PARFUM</b> و<b>H2 PRISM</b> ومتجر <b>NOIR</b> للأزياء.', proofBtn: 'شاهد العينات ↖' },
+          { num: '٤/٥', title: 'تطوير التطبيقات', spec: 'IOS & ANDROID · NATIVE UX', proof: 'صُمم لـ«<b>هالا — تحليل كرة القدم</b>» و«<b>نادي العملاء الرقمي</b>».', proofBtn: 'شاهد العينات ↖' },
+          { num: '٥/٥', title: 'نماذج العلامة البيضاء', spec: 'STRICT NDA · SOURCE DELIVERY', proof: 'بسبب اتفاقية عدم الإفصاح، لا يمكن عرض أي عينات. مشاريع العلامة البيضاء فقط.', proofBtn: 'كيف نعمل؟' }
+        ],
+        sections: ['البداية', 'تعريف', 'إنتاج الفيديو بالذكاء الاصطناعي', 'مواقع سينمائية', 'مونتاج الفيديو', 'تطوير التطبيقات', 'نماذج العلامة البيضاء', 'النهاية'],
+        samples: { qatre: 'قطره', ramin: 'رامين برغر', nozhe: 'مقهى نوژه', noir: 'نوار', parfum: 'بارفوم', hala: 'هالا', banger: 'بانغر', loyalty: 'تطبيق الولاء', gym: 'موقع النادي', hyperhelz: 'هايبر هلز', prism: 'بريسم', gta: 'GTA' },
+        goSite: 'الذهاب إلى الموقع الحي ↗',
+        mute: 'كتم',
+        unmute: 'إلغاء الكتم',
+      }
+    };
+
+    let currentLang = 'fa';
+    let currentTheme = 'dark';
+
+    function applyLanguage(lang) {
+      if (!I18N[lang]) lang = 'fa';
+      currentLang = lang;
+      const d = I18N[lang];
+      const root = document.documentElement;
+      root.lang = lang;
+      root.dir = d.dir;
+      root.classList.toggle('lang-en', lang === 'en');
+      document.title = lang === 'fa' ? 'H2 STUDIO — ایده‌ات را بساز' : (lang === 'en' ? 'H2 STUDIO — Build your idea' : 'H2 STUDIO — اصنع فكرتك');
+
+      // رشته‌های ثابت با data-i18n
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (d[key] !== undefined && typeof d[key] === 'string') el.textContent = d[key];
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        const key = el.dataset.i18nAria;
+        if (d[key] !== undefined) el.setAttribute('aria-label', d[key]);
+      });
+
+      // تیتر هیرو: کلمه‌به‌کلمه از دیکشنری
+      const heroTitleEl = document.querySelector('.hero-title');
+      if (heroTitleEl) {
+        heroTitleEl.innerHTML = d.heroWords.map((w, i) => `<span class="hero-word${i === d.heroWords.length - 1 ? ' title-accent' : ''}">${w}</span>`).join(' ');
+      }
+      // جمله‌ی پایانی: کلمه‌به‌کلمه از دیکشنری
+      const outroTitleEl = document.getElementById('outroTitle');
+      if (outroTitleEl) {
+        outroTitleEl.innerHTML = d.outroWords.map((w, i) => `<span class="outro-word${i === d.outroWords.length - 1 ? ' title-accent' : ''}">${w}</span>`).join(' ');
+        outroTitleEl.setAttribute('aria-label', d.outroWords.join(' '));
+      }
+      const outroSubEl = document.getElementById('outroSub');
+      if (outroSubEl) outroSubEl.innerHTML = d.outroSub;
+      // شمارنده‌ی متحرک (Number Ticker از 21st.dev — پیاده‌سازی خالص):
+      // آمار پایان‌بندی (۸/۹/۱) وقتی اوترو دیده شد از صفر می‌شمارد، با رقم
+      // زبان فعال. فقط یک بار در هر بارگذاری (تعویض زبان عددها را مستقیم
+      // با رقم همان زبان می‌گذارد، چون innerHTML تازه ساخته می‌شود).
+      if (outroSubEl && !window.__tickerDone) {
+        const digits = { fa: '۰۱۲۳۴۵۶۷۸۹', en: '0123456789', ar: '٠١٢٣٤٥٦٧٨٩' };
+        const fmt = (n) => String(n).split('').map((c) => (digits[currentLang] || digits.fa)[Number(c)]).join('');
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en2) => {
+            if (!en2.isIntersecting || window.__tickerDone) return;
+            window.__tickerDone = true;
+            io.disconnect();
+            outroSubEl.querySelectorAll('.ticker').forEach((el) => {
+              const target = Number(el.dataset.target || '0');
+              const t0 = performance.now(), dur = 1200;
+              const step = (t) => {
+                const k = Math.min(1, (t - t0) / dur);
+                const e = 1 - Math.pow(1 - k, 3);
+                el.textContent = fmt(Math.round(target * e));
+                if (k < 1) requestAnimationFrame(step);
+              };
+              requestAnimationFrame(step);
+              // اطمینان: اگر rAF گیر کرد (گوشی کند)، بعد از مدتِ انیمیشن
+              // عدد نهایی حتماً گذاشته می‌شود و روی عددِ وسط نمی‌ماند.
+              setTimeout(() => { el.textContent = fmt(target); }, dur + 150);
+            });
+          });
+        }, { threshold: 0.4 });
+        io.observe(outroSubEl);
+      }
+      // دراور خلاصه‌ی پروژه + پنجره‌ی فرایند + فوتر
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setText('briefTitle', d.brief.title);
+      setText('briefF1Label', d.brief.f1);
+      setText('briefF2Label', d.brief.f2);
+      setText('briefF3Label', d.brief.f3);
+      setText('briefSubmit', d.brief.submit);
+      setText('briefNote', d.brief.note);
+      setText('howTitle', d.howTitle);
+      const howStepsEl = document.getElementById('howSteps');
+      if (howStepsEl) howStepsEl.innerHTML = d.howSteps.map((st) => `<li>${st}</li>`).join('');
+      const bf1 = document.getElementById('briefF1'); if (bf1) bf1.placeholder = d.brief.f1Ph;
+      const bf2 = document.getElementById('briefF2'); if (bf2) bf2.placeholder = d.brief.f2Ph;
+      const bf3 = document.getElementById('briefF3'); if (bf3) bf3.placeholder = d.brief.f3Ph;
+      // معرفی: نام + نقش + ویژگی‌ها + alt عکس
+      const introPhotoEl = document.querySelector('.intro-photo');
+      if (introPhotoEl) introPhotoEl.alt = d.introName;
+      document.querySelectorAll('.intro-trait').forEach((el, i) => {
+        if (d.introTraits[i] !== undefined) el.textContent = d.introTraits[i];
+      });
+      // ۵ بخش سرویس: شماره + تیتر + توضیح
+      document.querySelectorAll('.service-section').forEach((sec) => {
+        const idx = Number(sec.dataset.index);
+        const svc = d.services[idx];
+        if (!svc) return;
+        const numEl = sec.querySelector('.service-num');
+        const titleEl = sec.querySelector('.service-title');
+        const specEl = sec.querySelector('.service-spec');
+        const proofEl = sec.querySelector('.service-proof');
+        const proofBtnEl = sec.querySelector('.service-proof-btn');
+        if (numEl) numEl.textContent = svc.num;
+        if (titleEl) titleEl.textContent = svc.title;
+        if (specEl) specEl.textContent = svc.spec;
+        if (proofEl) proofEl.innerHTML = svc.proof;
+        if (proofBtnEl) proofBtnEl.textContent = svc.proofBtn;
+        sec.querySelectorAll('.sample-card').forEach((card) => {
+          const key = card.dataset.key;
+          const nameEl = card.querySelector('.sample-card__name');
+          const imgEl = card.querySelector('[data-sample-img]');
+          if (nameEl && d.samples[key]) nameEl.textContent = d.samples[key];
+          if (imgEl && d.samples[key]) imgEl.alt = d.altTemplate(d.samples[key]);
+        });
+        const chipLabel = sec.querySelector('.sample-chips');
+        if (chipLabel) chipLabel.setAttribute('aria-label', svc.title);
+      });
+      // ریل HUD: برچسب‌ها از نام بخش‌ها (هیرو/پایان نام خودشان را دارند)
+      document.querySelectorAll('.hud-rail__btn').forEach((btn, i) => {
+        const name = i === 0 ? d.sections[0] : (i === 6 ? d.sections[7] : d.services[i - 1].title);
+        if (!name) return;
+        btn.setAttribute('aria-label', name);
+        const labelEl = btn.querySelector('.hud-rail__label');
+        if (labelEl) labelEl.textContent = name;
+      });
+      updateHud();
+      // دکمه‌ی واتس‌اپ: پیام آماده به زبان فعال
+      document.querySelectorAll('.wa-link').forEach((a) => { a.href = 'https://wa.me/989375732165?text=' + encodeURIComponent(d.waMessage); });
+      // دکمه‌های زبان
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.lang === lang);
+      });
+      try { localStorage.setItem('h2-lang', lang); } catch (e) {}
+    }
+
+    // تم روشن/تیره — رنگ‌های صحنه‌ی سه‌بعدی هم با تم هماهنگ می‌شوند
+    function applyTheme(theme) {
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = currentTheme;
+      const light = currentTheme === 'light';
+      const bgHex = light ? 0xF4F1EA : 0x050507;
+      scene.background.setHex(bgHex);
+      if (scene.fog) scene.fog.color.setHex(bgHex);
+      particleMat.color.setHex(light ? 0x0e7490 : 0x22d3ee);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', light ? '#F4F1EA' : '#050507');
+      try { localStorage.setItem('h2-theme', currentTheme); } catch (e) {}
+    }
+
+    // اتصال کنترل‌های هدر
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
+
+    // زبان/تم ذخیره‌شده (اگر بود) — پیش‌فرض فارسی + تیره
+    try {
+      const savedLang = localStorage.getItem('h2-lang');
+      if (savedLang && I18N[savedLang]) currentLang = savedLang;
+      const savedTheme = localStorage.getItem('h2-theme');
+      if (savedTheme) currentTheme = savedTheme;
+    } catch (e) {}
+
+    // ---------------------------------------------------------
+    // ۱. تشخیص موبایل و تنظیمات رندرر
+    // ---------------------------------------------------------
+    const isMobile = window.innerWidth < 768;
+    // هاور واقعی (ماوس) یا لمسی؟ روی گوشی لمس اول = پیش‌نمایش روی پرده، لمس دوم = دیدن کامل
+    const hasHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // حرکت کمتر برای کاربرانی که به حرکت حساس‌اند
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canvas = document.getElementById('scene-canvas');
+    // --- دمو نبولا: وضعیت محوِ متقاطع سحابی ↔ صحنه‌ی فیلم ---
+    const nebulaGrainEl = document.getElementById('nebulaGrain');
+    let nebulaShown = 1;         // ۱ = فقط سحابی (هیرو)، ۰ = فقط فیلم
+    let nebulaShownApplied = -1; // آخرین مقدارِ اعمال‌شده روی DOM
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: !isMobile,
+      powerPreference: 'high-performance',
+      alpha: false
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050507);
+    scene.fog = new THREE.FogExp2(0x050507, 0.017);
+
+    const camera = new THREE.PerspectiveCamera(
+      isMobile ? 52 : 42,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      160
+    );
+
+    // کلاد (نیت): نور محیطی + ۵ PointLight حذف شدند — همه‌ی متریال‌ها MeshBasicMaterial
+    // یا Points/Shader هستند و نور روی هیچ‌کدام اثری نداشت (فقط هزینه‌ی حالتِ هر فریم).
+
+    // ---------------------------------------------------------
+    // ۲. تعریف ۵ صفحه‌ی منحنی ویدیویی (CylinderGeometry باز، thetaLength = 1.9)
+    // ---------------------------------------------------------
+    const RADIUS = 5.2;
+    const THETA_LENGTH = 1.9; // رادیان
+    const THETA_START = Math.PI - THETA_LENGTH / 2; // مرکز قوس دقیقاً در جهت -Z محلی
+    const ARC_WIDTH = RADIUS * THETA_LENGTH; // ≈ 9.88
+    const SCREEN_HEIGHT = ARC_WIDTH / (16 / 9); // ≈ 5.56 (متناسب با نسبت 16:9 ویدیو)
+    const RADIAL_SEGMENTS = isMobile ? 28 : 56;
+
+    const SCREEN_CONFIGS = [
+      { pos: new THREE.Vector3(0, 0, 0),        rotY: 0.0,   accent: 0x22d3ee }, // screen-1-burst
+      { pos: new THREE.Vector3(13, 0.6, -21),   rotY: -0.24, accent: 0xe879f9 }, // screen-2-orb
+      { pos: new THREE.Vector3(-13, -0.3, -42), rotY: 0.24,  accent: 0x10b981 }, // screen-3-lion
+      { pos: new THREE.Vector3(13, 0.5, -63),   rotY: -0.24, accent: 0xa78bfa }, // screen-4-neon
+      { pos: new THREE.Vector3(0, 0, -84),      rotY: 0.0,   accent: 0xd4af37 }  // screen-5-ring
+    ];
+
+    const screenGeometry = new THREE.CylinderGeometry(
+      RADIUS,
+      RADIUS,
+      SCREEN_HEIGHT,
+      RADIAL_SEGMENTS,
+      1,
+      true,
+      THETA_START,
+      THETA_LENGTH
+    );
+
+    const rimGeometry = new THREE.CylinderGeometry(
+      RADIUS + 0.03,
+      RADIUS + 0.03,
+      0.045,
+      RADIAL_SEGMENTS,
+      1,
+      true,
+      THETA_START,
+      THETA_LENGTH
+    );
+
+    function createVideoTexture(videoEl) {
+      const tex = new THREE.VideoTexture(videoEl);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      // تصحیح جهت افقی روی سطح مقعر داخلی استوانه
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.repeat.x = -1;
+      tex.offset.x = 1;
+      return tex;
+    }
+
+    // بافت محوِ لبه‌ی پرده (v8 — حکم حامد ۲۱:۱۶): کادر سیاه مستطیلی پرده با لبه‌ی تیز
+    // دیده می‌شد؛ لبه‌ها باید نرم محو شوند و با پس‌زمینه/مه یکی شوند.
+    // گرادیان متقارن است، پس جهت UV / آینه‌ای بودن بافت ویدیو تأثیری ندارد.
+    function makeEdgeFadeTexture(uFade, vFade) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const x = c.getContext('2d');
+      const img = x.createImageData(256, 256);
+      const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+      for (let j = 0; j < 256; j++) {
+        const v = j / 255;
+        const fv = vFade >= 1 ? 1 : Math.min(smooth(v / vFade), smooth((1 - v) / vFade));
+        for (let i = 0; i < 256; i++) {
+          const u = i / 255;
+          const fu = Math.min(smooth(u / uFade), smooth((1 - u) / uFade));
+          const a = Math.round(255 * Math.min(fu, fv));
+          const k = (j * 256 + i) * 4;
+          // کلاد B1: alphaMap در three.js کانال سبز را می‌خواند، نه آلفا را — گرادیان
+          // باید در RGB باشد؛ نسخه‌ی پیشین (RGB=255 و گرادیان فقط در آلفا) هیچ محوی
+          // نمی‌ساخت و کادر سیاه سر جایش بود.
+          img.data[k] = a; img.data[k + 1] = a; img.data[k + 2] = a; img.data[k + 3] = 255;
+        }
+      }
+      x.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.NoColorSpace; // بافت داده است، نه رنگ — نباید گاما بخورد
+      return tex;
+    }
+    const screenEdgeFadeTex = makeEdgeFadeTexture(0.15, 0.08); // پرده: هر ۴ لبه، کناره‌ها قوی‌تر
+    const rimEdgeFadeTex = makeEdgeFadeTexture(0.15, 1.0); // ریم: فقط دو سر خط محو می‌شود
+
+    const filmVideos = [];
+    const filmTextures = [];
+    const screenMaterials = [];
+    const nebulaMaterials = [];
+    const nebulaMeshes = []; // کلاد S11: برای visible = opacity > 0.01
+
+    // ---------------------------------------------------------
+    // ۲٫۵ سحابی آرام — ادامه‌ی فیلم پس از یک بار پخش (حالت بی‌کار)
+    // هر فصل یک بار پخش می‌شود، بعد در ~۰٫۸ ثانیه محو می‌شود توی این سحابی ذرات
+    // (پالت خود فیلم روی سیاه، خیلی کند)؛ با اسکرول یا لمس نمونه، فیلم در ~۰٫۳ ثانیه برمی‌گردد
+    // ---------------------------------------------------------
+    const NEBULA_COLORS = ['#34d399', '#22d3ee', '#a78bfa', '#f472b6', '#d4af37'];
+    const nebulaCanvas = document.createElement('canvas');
+    nebulaCanvas.width = 512;
+    nebulaCanvas.height = 288;
+    const nebulaCtx = nebulaCanvas.getContext('2d');
+    const nebulaTex = new THREE.CanvasTexture(nebulaCanvas);
+    nebulaTex.colorSpace = THREE.SRGBColorSpace;
+    const nebulaDots = [];
+    for (let i = 0; i < 70; i++) {
+      nebulaDots.push({
+        x: Math.random() * 512,
+        y: Math.random() * 288,
+        r: 6 + Math.random() * 34,
+        c: NEBULA_COLORS[i % NEBULA_COLORS.length],
+        a: 0.05 + Math.random() * 0.17,
+        vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 0.5) * 7
+      });
+    }
+    function drawNebula(elapsed) {
+      const ctx = nebulaCtx;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, 512, 288);
+      // هاله‌ی مرکزیِ نفس‌کش — رنگش آرام بین رنگ‌های فیلم می‌چرخد
+      const glowColor = NEBULA_COLORS[Math.floor(elapsed / 6) % NEBULA_COLORS.length];
+      const gx = 256 + Math.sin(elapsed * 0.11) * 40;
+      const gy = 144 + Math.cos(elapsed * 0.09) * 24;
+      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, 190);
+      glow.addColorStop(0, glowColor + '2e');
+      glow.addColorStop(1, glowColor + '00');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 512, 288);
+      for (const d of nebulaDots) {
+        const alphaHex = Math.round(d.a * 255).toString(16).padStart(2, '0');
+        const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r);
+        g.addColorStop(0, d.c + alphaHex);
+        g.addColorStop(1, d.c + '00');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      nebulaTex.needsUpdate = true;
+    }
+    drawNebula(0);
+    const camStations = [];
+    const lookStations = [];
+    const screenCenters = []; // مرکز هر پرده در فضای جهان (برای حلقه‌های Gyre)
+
+    // کش تنبل برای بافت ۱۲ نمونه‌کار (فقط هنگام لمس چیپ ساخته می‌شود)
+    const sampleVideos = {
+      qatre:  document.getElementById('sample-qatre'),
+      ramin:  document.getElementById('sample-ramin'),
+      nozhe:  document.getElementById('sample-nozhe'),
+      noir:   document.getElementById('sample-noir'),
+      parfum: document.getElementById('sample-parfum'),
+      hala:   document.getElementById('sample-hala'),
+      banger: document.getElementById('sample-banger'),
+      loyalty: document.getElementById('sample-loyalty'),
+      gym: document.getElementById('sample-gym'),
+      prism: document.getElementById('sample-prism'),
+      gta: document.getElementById('sample-gta')
+    };
+    const sampleTextures = {};
+
+    // ویدیوی پایانی حذف شد: بخش پایانی همان فیلم فصل ۵ (حلقه‌ی طلایی، بدون متن) را نشان می‌دهد
+    // و جمله با HTML به هر زبان انیمیت می‌شود — پس نیازی به ویدیوی جدا نیست
+    function getSampleTexture(key) {
+      if (!sampleTextures[key] && sampleVideos[key]) {
+        sampleTextures[key] = createVideoTexture(sampleVideos[key]);
+      }
+      return sampleTextures[key];
+    }
+
+    // تمام عناصر ویدیو برای pause مطمئن ویدیوهای غیرفعال
+    const allVideos = [];
+
+    // عقب‌کشیدن دوربین (v6.1) — پرده باید کامل دیده شود: موبایل ~۸۰٪ عرض، دسکتاپ ~۷۲٪
+    // (عددها از هندسه‌ی واقعی حساب شده‌اند: لبه‌ی پرده در ۴٫۲۳ واحد، fov موبایل ۵۲ / دسکتاپ ۴۲)
+    function getCameraOffsetZ() {
+      const aspect = window.innerWidth / window.innerHeight;
+      if (aspect < 0.75) return 21.0; // موبایل عمودی
+      if (aspect < 1.15) return 9.0;  // تبلت
+      return 6.0;                     // دسکتاپ
+    }
+
+    const baseCamOffsetZ = getCameraOffsetZ();
+
+    SCREEN_CONFIGS.forEach((cfg, idx) => {
+      const videoEl = document.getElementById(`film-${idx}`);
+      filmVideos.push(videoEl);
+      allVideos.push(videoEl);
+
+      const tex = createVideoTexture(videoEl);
+      filmTextures.push(tex);
+
+      const group = new THREE.Group();
+      // v8 (اصلاح نئون): مارپیچ x = ±13 روی موبایل خیلی تند است — x و چرخش را نصف می‌کنیم
+      // تا پرده‌ها هنگام ورود از کادر بیرون نزنند؛ ایستگاه‌های دوربین از ماتریس گروه می‌آیند، پس عمود می‌مانند
+      const mobileXScale = isMobile ? 0.5 : 1;
+      group.position.set(cfg.pos.x * mobileXScale, cfg.pos.y, cfg.pos.z);
+      group.rotation.y = cfg.rotY * mobileXScale;
+
+      const screenMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        alphaMap: screenEdgeFadeTex,
+        alphaTest: 0.03, // کلاد S1: تکه‌های نزدیک‌به‌صفرِ لبه‌ی محو نه رنگ می‌نویسند نه عمق
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 1,
+        toneMapped: false
+      });
+      screenMaterials.push(screenMat);
+
+      const screenMesh = new THREE.Mesh(screenGeometry, screenMat);
+      screenMesh.renderOrder = 1; // کلاد S1: پرده‌ها پیش از حلقه‌ها/ذره‌ها رسم می‌شوند
+      group.add(screenMesh);
+
+      // لایه‌ی سحابی آرام روی همین صفحه (شفافیت ۰ تا ۱) — ادامه‌ی فیلم پس از پایان
+      const nebulaMat = new THREE.MeshBasicMaterial({
+        map: nebulaTex,
+        alphaMap: screenEdgeFadeTex,
+        alphaTest: 0.03, // کلاد S1: مثل پرده
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0,
+        toneMapped: false,
+        depthWrite: false
+      });
+      nebulaMaterials.push(nebulaMat);
+      const nebulaMesh = new THREE.Mesh(screenGeometry, nebulaMat);
+      nebulaMesh.position.z = 0.05;
+      nebulaMesh.renderOrder = 2; // کلاد S1: سحابی بعد از پرده، پیش از حلقه‌ها
+      nebulaMeshes.push(nebulaMesh);
+      group.add(nebulaMesh);
+
+      const rimMat = new THREE.MeshBasicMaterial({
+        color: cfg.accent,
+        alphaMap: rimEdgeFadeTex,
+        alphaTest: 0.03, // کلاد S1: سرهای محوشده‌ی خط ریم عمق نمی‌نویسند
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.42
+      });
+      const topRim = new THREE.Mesh(rimGeometry, rimMat);
+      topRim.position.y = SCREEN_HEIGHT / 2 + 0.03;
+      topRim.renderOrder = 2;
+      group.add(topRim);
+
+      const bottomRim = new THREE.Mesh(rimGeometry, rimMat);
+      bottomRim.position.y = -SCREEN_HEIGHT / 2 - 0.03;
+      bottomRim.renderOrder = 2;
+      group.add(bottomRim);
+
+      scene.add(group);
+      group.updateMatrixWorld(true);
+      screenCenters.push(group.position.clone());
+
+      // نقطه‌ی ایستگاه دوربین (دقیقاً عمود بر مرکز صفحه) و نقطه‌ی نگاه (مرکز سطح منحنی)
+      const localCamPos = new THREE.Vector3(0, 0, baseCamOffsetZ);
+      const localLookPos = new THREE.Vector3(0, 0, -RADIUS);
+
+      camStations.push(localCamPos.applyMatrix4(group.matrixWorld));
+      lookStations.push(localLookPos.applyMatrix4(group.matrixWorld));
+    });
+
+    // ---------------------------------------------------------
+    // ۳٫۵ هشت ایستگاه دفتر صحنه (v8) — هیرو/معرفی/۵ فصل/پایان‌بندی
+    // ایستگاه‌های ۱ تا ۵ همان ایستگاه‌های پرده‌اند؛ هیرو و معرفی از ایستگاه پرده‌ی ۱
+    // با عقب‌کشیدگی (pullBack دفتر) و پایان‌بندی از ایستگاه پرده‌ی ۵ ساخته می‌شوند.
+    // دوربین هیچ‌وقت از مرکز پرده نمی‌گذرد — همیشه جلوی آن می‌ایستد (اصلاح نئون).
+    // ---------------------------------------------------------
+    const _pull = (v3, dz) => v3.clone().add(new THREE.Vector3(0, 0, dz));
+    const camStations8 = [
+      _pull(camStations[0], CHAPTERS_LEDGER[0].pullBack),
+      _pull(camStations[0], CHAPTERS_LEDGER[1].pullBack),
+      ...camStations,
+      _pull(camStations[4], CHAPTERS_LEDGER[7].pullBack),
+    ];
+    const lookStations8 = [
+      lookStations[0].clone(),
+      lookStations[0].clone(),
+      ...lookStations,
+      lookStations[4].clone(),
+    ];
+
+    Object.values(sampleVideos).forEach((v) => {
+      if (v) allVideos.push(v);
+    });
+
+    // ---------------------------------------------------------
+    // ۳. مسیر خمیده‌ی CatmullRomCurve3 با ۸ ایستگاه دفتر صحنه
+    // getPoint یکنواخت است: گره‌ها در u = i/7 هستند و هادی، پیشرفت اسکرول را
+    // دقیقاً از روی cameraTهای دفتر به u نگاشت می‌کند (progressToCurveU).
+    // ---------------------------------------------------------
+    const camCurve = new THREE.CatmullRomCurve3(camStations8, false, 'catmullrom', 0.45);
+    const lookCurve = new THREE.CatmullRomCurve3(lookStations8, false, 'catmullrom', 0.45);
+
+    camera.position.copy(camCurve.getPoint(0));
+    camera.lookAt(lookCurve.getPoint(0));
+
+    // ---------------------------------------------------------
+    // ۴. ذرات معلق سبک برای حس عمق و حرکت در فضا
+    // ---------------------------------------------------------
+    const particleCount = isMobile ? 140 : 340;
+    const particlePositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      particlePositions[i * 3]     = (Math.random() - 0.5) * 48;
+      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+      particlePositions[i * 3 + 2] = 10 - Math.random() * 112;
+    }
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    const particleMat = new THREE.PointsMaterial({
+      color: 0x22d3ee,
+      size: isMobile ? 0.08 : 0.065,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false
+    });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    particles.renderOrder = 3; // کلاد S1: ذره‌های فضا بعد از پرده‌ها
+    scene.add(particles);
+
+    // ---------------------------------------------------------
+    // ۴٫۵ حلقه‌های Gyre — رویه‌ای (TorusGeometry + InstancedMesh)، پالت H2
+    // ۹ حلقه: ۵ تا روی پرده‌ها + ۴ تا وسط راه؛ یک مهره‌ی نورانی روی هر حلقه
+    // که با پیشرفت اسکرول دور حلقه می‌چرخد (حرکت با اسکرول، نه اتوپلی).
+    // ---------------------------------------------------------
+    const RING_RADIUS = 7.0;
+    const ringCenters = [];
+    for (let i = 0; i < 5; i++) {
+      ringCenters.push({ c: screenCenters[i], accent: SCREEN_CONFIGS[i].accent });
+      if (i < 4) {
+        const mid = screenCenters[i].clone().lerp(screenCenters[i + 1], 0.5);
+        ringCenters.push({ c: mid, accent: SCREEN_CONFIGS[i + 1].accent });
+      }
+    }
+    const ringGeo = new THREE.TorusGeometry(RING_RADIUS, 0.05, 8, 72);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false });
+    const rings = new THREE.InstancedMesh(ringGeo, ringMat, ringCenters.length);
+    rings.renderOrder = 3; // کلاد S1: حلقه‌ها بعد از پرده‌ها (عمق پرده جلوِ آن‌ها را نمی‌پوشاند)
+    const _m4 = new THREE.Matrix4();
+    const _col = new THREE.Color();
+    ringCenters.forEach((r, i) => {
+      _m4.makeTranslation(r.c.x, r.c.y, r.c.z);
+      rings.setMatrixAt(i, _m4);
+      rings.setColorAt(i, _col.setHex(r.accent));
+    });
+    rings.instanceMatrix.needsUpdate = true;
+    if (rings.instanceColor) rings.instanceColor.needsUpdate = true;
+    scene.add(rings);
+    const beadGeo = new THREE.SphereGeometry(0.12, 12, 12);
+    const beadMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false });
+    const beads = new THREE.InstancedMesh(beadGeo, beadMat, ringCenters.length);
+    beads.renderOrder = 3; // کلاد S1: مثل حلقه‌ها
+    ringCenters.forEach((r, i) => beads.setColorAt(i, _col.setHex(r.accent)));
+    if (beads.instanceColor) beads.instanceColor.needsUpdate = true;
+    scene.add(beads);
+    const _beadM4 = new THREE.Matrix4();
+
+    // ---------------------------------------------------------
+    // ۵. مدیریت پخش/توقف هوشمند ویدیوها + انتخاب مستقل هر بخش (فیلم / نمونه‌کار)
+    // ---------------------------------------------------------
+    let activeIndex = 0;
+    // بخشِ در دیدِ کاربر (۰=هیرو، ۱=معرفی، ۲ تا ۶=۵ سرویس، ۷=پایانی) — نامِ نوار نقطه‌ای از این می‌آید
+    let currentSection = 0;
+    // بخش پایانی فعال است؟ (وقتی فعال است، صفحه‌ی ۵ ویدیوی موشن‌گرافیک پایانی را نشان می‌دهد)
+    let outroActive = false;
+    // زوم نرم دوربین (۱ = معمولی، ۰٫۹ = نزدیک‌تر موقع پیش‌نمایش نمونه)؛
+    // روی موبایل پایه ۰٫۷۸ است تا پرده بزرگ‌تر و نزدیک‌تر باشد و تیتر روی آن بنشیند
+    const BASE_ZOOM = isMobile ? 0.88 : 1; // ساختار B: فیلم پهن‌تر/بلندتر تا هم‌عرض کارت‌ها شود
+    let zoomTarget = BASE_ZOOM;
+    let zoomCurrent = BASE_ZOOM;
+    // ذخیره‌ی انتخاب هر بخش به‌صورت مستقل ('film' یا کلید نمونه‌کار)
+    const sectionSelections = ['film', 'film', 'film', 'film', 'film'];
+
+    const railButtons = Array.from(document.querySelectorAll('.hud-rail__btn'));
+    const mobileHudNumEl = document.getElementById('mobileHudNum');
+    // HUD: نقطه‌ی فعال ریل + کپسول موبایل — از بخشِ در دید
+    const RAIL_SECTIONS = [0, 2, 3, 4, 5, 6, 7]; // هیرو، ۵ خدمت، پایان
+    function updateHud() {
+      railButtons.forEach((btn, i) => {
+        btn.classList.toggle('is-active', RAIL_SECTIONS[i] === currentSection);
+      });
+      if (!mobileHudNumEl) return;
+      const names = I18N[currentLang].sections;
+      if (currentSection >= 2 && currentSection <= 6) {
+        const svc = I18N[currentLang].services[currentSection - 2];
+        mobileHudNumEl.textContent = svc ? svc.num : '';
+      } else if (names && names[currentSection]) {
+        mobileHudNumEl.textContent = names[currentSection];
+      }
+    }
+    const progressBarEl = document.getElementById('scroll-progress-bar');
+
+    function safePlay(videoEl) {
+      if (!videoEl) return;
+      if (videoEl.paused) {
+        const p = videoEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    }
+
+    function getSelectedVideoForSection(sectionIdx) {
+      if (sectionIdx === 4 && outroActive) return filmVideos[4];
+      const key = sectionSelections[sectionIdx];
+      if (key === 'film') return filmVideos[sectionIdx];
+      return sampleVideos[key] || filmVideos[sectionIdx];
+    }
+
+    function getSelectedTextureForSection(sectionIdx) {
+      if (sectionIdx === 4 && outroActive) return filmTextures[4];
+      const key = sectionSelections[sectionIdx];
+      if (key === 'film') return filmTextures[sectionIdx];
+      return getSampleTexture(key) || filmTextures[sectionIdx];
+    }
+
+    function videoForKey(sectionIdx, key) {
+      if (key === 'film') return filmVideos[sectionIdx];
+      return sampleVideos[key] || filmVideos[sectionIdx];
+    }
+
+    function textureForKey(sectionIdx, key) {
+      if (key === 'film') return filmTextures[sectionIdx];
+      return getSampleTexture(key) || filmTextures[sectionIdx];
+    }
+
+    function playOnly(video) {
+      allVideos.forEach((vid) => {
+        if (vid === video) {
+          safePlay(vid);
+        } else if (!vid.paused) {
+          vid.pause();
+        }
+      });
+    }
+
+    function syncPlaybackToActiveSection() {
+      playOnly(getSelectedVideoForSection(activeIndex));
+    }
+
+    // سحابی آرام: نمایش/پنهان با محو نرم (نمایش ۰٫۸ ثانیه، بازگشت ۰٫۳ ثانیه)
+    function showNebula(sectionIdx) {
+      const mat = nebulaMaterials[sectionIdx];
+      if (!mat) return;
+      if (prefersReducedMotion) { mat.opacity = 1; return; }
+      gsap.to(mat, { opacity: 1, duration: 0.8, ease: 'power1.inOut', overwrite: true });
+    }
+    function hideNebula(sectionIdx) {
+      const mat = nebulaMaterials[sectionIdx];
+      if (!mat) return;
+      if (prefersReducedMotion) { mat.opacity = 0; return; }
+      gsap.to(mat, { opacity: 0, duration: 0.3, ease: 'power1.out', overwrite: true });
+    }
+
+    // قاب‌های زنده‌ی فیلم‌ها (رکورد حامد: پرده‌های خالی با حاشیه‌ی نئون) — فیلم‌ها
+    // سر/تهِ سیاه دارند: burst از سیاه شروع می‌شود، شیر ۱٫۵ ثانیه تاریک است،
+    // ring در ته سیاه می‌شود (روشنایی ۹). نگه‌داشتن روی قاب سیاه پرده را خالی
+    // نشان می‌داد. پس هر فیلم روی زنده‌ترین قابش می‌ایستد، نه روی تهِ سیاه.
+    const FILM_VIVID = {
+      'film-0': { start: 0.3, hold: 0.5 },   // burst: اوج در ۰٫۵
+      'film-1': { start: 0.8, hold: 1.95 },  // orb: روشن‌ترین در انتها
+      'film-2': { start: 1.3, hold: 1.6 },   // lion: شیر از ۱٫۳ پیدا می‌شود
+      'film-3': { start: 0, hold: 0.1 },     // neon: روشن‌ترین در شروع
+      'film-4': { start: 0, hold: 0.05 },    // ring: حلقه‌ی طلایی در شروع، ته سیاه
+    };
+    // پایان هر فصل → قاب زنده‌ی فیلم روی پرده می‌ماند (نه محو به سحابی، نه لوپ)
+    filmVideos.forEach((videoEl, idx) => {
+      // چت‌جی‌پی‌تی (یافته‌ی ۸): اگر فیلم بارگذاری نشد، پرده سیاه با حاشیه‌ی
+      // نئون نماند — سحابی را نشان بده تا قاب خالی نماند.
+      videoEl.addEventListener('error', () => { showNebula(idx); });
+      // چت‌جی‌پی‌تی (یافته‌ی ۳ — مسابقه‌ی metadata): ورود به بخش پیش از آماده‌شدن
+      // metadata، seek به شروعِ زنده را جا می‌انداخت و اولین پخش از ثانیه‌ی ۰
+      // (قاب سیاه) شروع می‌شد. به‌محض آماده‌شدن metadata، یک بار به شروعِ زنده می‌رویم.
+      const vividStart = (FILM_VIVID[videoEl.id] || {}).start || 0;
+      if (videoEl.readyState >= 1) {
+        videoEl.currentTime = vividStart;
+      } else {
+        videoEl.addEventListener('loadedmetadata', () => { videoEl.currentTime = vividStart; }, { once: true });
+      }
+      videoEl.addEventListener('ended', () => {
+        if (sectionSelections[idx] !== 'film') return;
+        const vivid = FILM_VIVID[videoEl.id];
+        const holdAt = vivid ? vivid.hold : Math.max(0, (videoEl.duration || 0) - 0.05);
+        videoEl.currentTime = holdAt;
+        videoEl.pause();
+        // TV نباید عکسِ ثابتِ مرده بماند (حامد ۰۳:۰۲) — اگر کاربر هنوز در
+        // همین فصل است و هنوز «فیلم» انتخاب است، بعد از ۶ ثانیه مکث فیلم
+        // دوباره از شروعِ زنده پخش می‌شود؛ با رفتن به بخش دیگر لغو می‌شود.
+        clearTimeout(videoEl.__dwellTimer);
+        videoEl.__dwellTimer = setTimeout(() => {
+          if (sectionSelections[idx] !== 'film') return;
+          if (activeIndex !== idx) return;
+          if (videoEl.readyState < 1) return;
+          videoEl.currentTime = (vivid ? vivid.start : 0);
+          safePlay(videoEl);
+        }, 6000);
+      });
+    });
+
+    // پایان پیش‌نمایش نمونه → برگشت خودکار به فصل فیلم همان بخش تا لیبل برگردد؛
+    // نمونه‌ها لوپ ندارند: پیش‌نمایش یک بار پخش می‌شود و تمام می‌شود، نه تا ابد
+    const sampleSectionByKey = {};
+    document.querySelectorAll('.sample-cards[data-section]').forEach((groupEl) => {
+      const sectionIdx = Number(groupEl.dataset.section);
+      groupEl.querySelectorAll('.sample-card[data-key]').forEach((cardEl) => {
+        sampleSectionByKey[cardEl.dataset.key] = sectionIdx;
+      });
+    });
+    Object.entries(sampleVideos).forEach(([key, videoEl]) => {
+      if (!videoEl) return;
+      videoEl.addEventListener('ended', () => {
+        const sectionIdx = sampleSectionByKey[key];
+        if (sectionIdx === undefined) return;
+        if (sectionSelections[sectionIdx] === key) applySectionSelection(sectionIdx, 'film');
+      });
+    });
+
+    // آخرین درخواستِ محتوای هر صفحه — تا بافتِ کهنه (مثلاً از هاور قبلی) جای تازه را نگیرد
+    const screenContentToken = [0, 0, 0, 0, 0];
+
+    // تعویض محتوای صفحه‌ی منحنی بدون تغییر انتخاب ثابت بخش
+    // (پیش‌نمایش با هاور و برگشت به انتخاب ثابت، هر دو از همین‌جا می‌گذرند)
+    function setScreenContent(sectionIdx, key) {
+      const targetVideo = videoForKey(sectionIdx, key);
+      const targetTexture = textureForKey(sectionIdx, key);
+      const mat = screenMaterials[sectionIdx];
+      const myToken = ++screenContentToken[sectionIdx];
+
+      const commitTexture = () => {
+        if (screenContentToken[sectionIdx] !== myToken) return;
+        if (mat.map !== targetTexture) {
+          mat.map = targetTexture;
+          mat.needsUpdate = true;
+        }
+      };
+
+      if (targetVideo.readyState >= 2) {
+        commitTexture();
+      } else {
+        targetVideo.addEventListener('loadeddata', commitTexture, { once: true });
+        if (targetVideo.preload === 'none') {
+          targetVideo.preload = 'auto';
+          targetVideo.load();
+        }
+      }
+
+      // فقط ویدیوی فعال پخش شود؛ فصل فیلم همیشه از قاب زنده‌اش شروع می‌شود
+      // (نه از سرِ سیاه — رکورد حامد: S3 دو ثانیه تاریک و ثابت بود)
+      if (sectionIdx === activeIndex) {
+        if (key === 'film' && targetVideo.readyState >= 1) {
+          targetVideo.currentTime = (FILM_VIVID[targetVideo.id] || {}).start || 0;
+        }
+        playOnly(targetVideo);
+      }
+      // هر محتوای تازه (نمونه یا فیلم از اول) سحابی را کنار می‌زند
+      hideNebula(sectionIdx);
+
+      // زوم نرم دوربین موقع پیش‌نمایش نمونه (حالت تماشای سینمایی)؛ برگشت با «فیلم»
+      zoomTarget = (key !== 'film') ? BASE_ZOOM * 0.9 : BASE_ZOOM;
+
+      // وقتی نمونه روی پرده است، کارت عنوان محو می‌شود تا ویدیو صحنه را بگیرد
+      const secEl = document.querySelector(`.service-section[data-index="${sectionIdx}"]`);
+      if (secEl) secEl.classList.toggle('is-previewing', key !== 'film');
+    }
+
+    function applySectionSelection(sectionIdx, key) {
+      sectionSelections[sectionIdx] = key;
+
+      // به‌روزرسانی وضعیت چیپ فعال در همان بخش + چیپ «فیلم» فقط وقتی نمونه روی پرده است دیده می‌شود
+      const chipGroup = document.querySelector(`.sample-chips[data-section="${sectionIdx}"]`);
+      if (chipGroup) {
+        chipGroup.querySelectorAll('.sample-chip').forEach((chip) => {
+          chip.classList.toggle('is-active', chip.dataset.key === key);
+        });
+        chipGroup.classList.toggle('is-hidden', key === 'film');
+      }
+
+      // به‌روزرسانی وضعیت کارت فعال در همان بخش (آیکون پخش/بزرگ‌نمایی با CSS عوض می‌شود؛ ارتفاع کارت ثابت می‌ماند)
+      const cardGroup = document.querySelector(`.sample-cards[data-section="${sectionIdx}"]`);
+      if (cardGroup) {
+        cardGroup.querySelectorAll('.sample-card').forEach((card) => {
+          card.classList.toggle('is-active', card.dataset.key === key);
+        });
+      }
+
+      setScreenContent(sectionIdx, key);
+    }
+
+    function setActiveScreen(index) {
+      const clamped = Math.max(0, Math.min(filmVideos.length - 1, index));
+      activeIndex = clamped;
+
+      // برگشت به یک بخش همیشه فصل فیلم آن بخش را نشان می‌دهد (نه نمونه‌ی قبلیِ آن بخش)
+      if (sectionSelections[clamped] !== 'film') {
+        applySectionSelection(clamped, 'film');
+      }
+
+      // زوم دوربین: بخش پایانی دوربین عقب‌تر می‌رود تا کل ۱۶:۹ حلقه جا شود؛
+      // بخش‌هایی که نمونه‌ی ثابتی دارند کمی نزدیک‌تر
+      if (clamped === 4 && outroActive) zoomTarget = 1.14;
+      else if (sectionSelections[clamped] !== 'film') zoomTarget = BASE_ZOOM * 0.9;
+      else zoomTarget = BASE_ZOOM;
+
+      // اطمینان از همگامی بافت و پخش انتخاب ذخیره‌شده‌ی این بخش
+      const selectedKey = sectionSelections[clamped];
+      const targetVideo = getSelectedVideoForSection(clamped);
+      const targetTexture = getSelectedTextureForSection(clamped);
+      const mat = screenMaterials[clamped];
+
+      if (targetVideo.readyState >= 2 && mat.map !== targetTexture) {
+        mat.map = targetTexture;
+        mat.needsUpdate = true;
+      } else if (targetVideo.readyState < 2) {
+        targetVideo.addEventListener('loadeddata', () => {
+          if (sectionSelections[clamped] === selectedKey && mat.map !== targetTexture) {
+            mat.map = targetTexture;
+            mat.needsUpdate = true;
+          }
+        }, { once: true });
+      }
+
+      // چت‌جی‌پی‌تی (یافته‌ی ۷ — شدت زیاد): ورود عادی به بخش، applySectionSelection
+      // را صدا نمی‌زند (انتخاب از اول 'film' است)، پس setScreenContent که شروعِ
+      // زنده را می‌گذارد اجرا نمی‌شد و شیر از ۰ (سرِ تاریک) پخش می‌شد. اینجا
+      // مستقیم به شروعِ زنده می‌رویم، بعد پخش.
+      if (selectedKey === 'film' && targetVideo.readyState >= 1) {
+        clearTimeout(targetVideo.__dwellTimer);
+        targetVideo.currentTime = (FILM_VIVID[targetVideo.id] || {}).start || 0;
+      }
+      syncPlaybackToActiveSection();
+      hideNebula(clamped);
+
+    }
+
+    // رویداد کلیک چیپ‌های نمونه‌کار و «فیلم»
+    document.querySelectorAll('.sample-chips').forEach((groupEl) => {
+      const sectionIdx = Number(groupEl.dataset.section);
+      groupEl.querySelectorAll('.sample-chip').forEach((chipBtn) => {
+        chipBtn.addEventListener('click', () => {
+          const clickedKey = chipBtn.dataset.key;
+          const currentKey = sectionSelections[sectionIdx];
+          // لمس «فیلم» یا لمس دوباره‌ی همان چیپ فعال -> برگشت به فصل فیلم همان بخش
+          const nextKey = (clickedKey === 'film' || clickedKey === currentKey) ? 'film' : clickedKey;
+          applySectionSelection(sectionIdx, nextKey);
+        });
+      });
+    });
+
+    // لایت‌باکس نمونه‌کار — دیدن کامل نمونه با یک لمس
+    const lightboxEl = document.getElementById('sampleLightbox');
+    const lbVideoEl = document.getElementById('lbVideo');
+    const lbTitleEl = document.getElementById('lbTitle');
+    // نام نمونه‌ها از دیکشنری زبان فعال می‌آید (I18N[currentLang].samples)
+    // نسخه‌ی کامل بعضی نمونه‌ها (بنگر عمودی است؛ روی پرده برش ۱۶:۹ می‌خورد، در لایت‌باکس کامل)
+    const sampleFullSrc = { banger: 'assets/videos/sample-banger-full.mp4', gta: 'assets/videos/sample-gta-full.mp4',
+      nozhe: 'assets/videos/sample-nozhe-full.mp4', parfum: 'assets/videos/sample-parfum-full.mp4',
+      prism: 'assets/videos/sample-prism-full.mp4', qatre: 'assets/videos/sample-qatre-full.mp4' };
+
+    // دکمه‌ی قطع/وصل صدای لایت‌باکس (نمونه‌های باصدا — حامد ۰۳:۳۵)
+    const lbMuteEl = document.getElementById('lbMute');
+    const lbVolEl = document.getElementById('lbVol');
+    const lbVidBadgeEl = document.getElementById('lbVidBadge');
+    function updateLbMuteBtn() {
+      if (!lbMuteEl || !lbVideoEl) return;
+      const muted = lbVideoEl.muted || lbVideoEl.volume === 0;
+      lbMuteEl.textContent = muted ? '🔇' : '🔊';
+      lbMuteEl.setAttribute('aria-label', muted
+        ? (I18N[currentLang].unmute || 'با صدا')
+        : (I18N[currentLang].mute || 'بی‌صدا'));
+      // اسلایدر همیشه بلندیِ واقعی را نشان می‌دهد
+      if (lbVolEl) lbVolEl.value = String(lbVideoEl.muted ? 0 : lbVideoEl.volume);
+    }
+    if (lbMuteEl) lbMuteEl.addEventListener('click', () => {
+      lbVideoEl.muted = !lbVideoEl.muted;
+      updateLbMuteBtn();
+    });
+    // چت‌جی‌پی‌تی یافته‌ی ۶: قطع صدا از کنترل بومی ویدیو، دکمه را به‌روز نمی‌کرد —
+    // رویداد volumechange همه‌جا (بومی + دکمه + اسلایدر) را همگام می‌کند.
+    if (lbVideoEl) lbVideoEl.addEventListener('volumechange', updateLbMuteBtn);
+    if (lbVolEl) lbVolEl.addEventListener('input', () => {
+      const v = parseFloat(lbVolEl.value);
+      lbVideoEl.volume = v;
+      lbVideoEl.muted = v === 0;
+      updateLbMuteBtn();
+    });
+
+    // پیش‌نمایش هایپر هلز — ویدیوی ۹ ثانیه‌ای اسکرول زنده‌ی سایت + دکمه‌ی رفتن به سایت
+    // (نئون ۰۵:۱۴: به‌جای پوستر ثابت) — بی‌صدا و حلقه‌ای، چون دموی اسکرول است.
+    function openHyperHelzPreview() {
+      const lbImgEl = document.getElementById('lbImg');
+      const lbGoEl = document.getElementById('lbGoSite');
+      if (!lightboxEl || !lbVideoEl || !lbImgEl) return;
+      lbVideoEl.pause();
+      if (lbImgEl) lbImgEl.hidden = true;
+      if (lbMuteEl) lbMuteEl.hidden = true;
+      lbVideoEl.hidden = false;
+      lbVideoEl.loop = true;
+      lbVideoEl.muted = true;
+      // باگ ۱ (حامد ۲۰۲۶-۱۲-۰۴): پوستر فوری تا ویدیو لود شود صفحه سیاه نماند،
+      // و پخش مقاوم — load() صریح + پخش فقط وقتی canplay شد، تا روی گوشی فریز نشود.
+      lbVideoEl.poster = 'assets/images/sample-hyperhelz-v2.jpg';
+      if (lbVidBadgeEl) lbVidBadgeEl.hidden = false;
+      const src = 'assets/videos/sample-hyperhelz-scroll.mp4';
+      if (lbVideoEl.getAttribute('src') !== src) {
+        lbVideoEl.src = src;
+        lbVideoEl.load();
+      }
+      lbVideoEl.currentTime = 0;
+      lbTitleEl.textContent = (I18N[currentLang].samples.hyperhelz || 'Hyper Helz');
+      if (lbGoEl) {
+        lbGoEl.textContent = (I18N[currentLang].goSite || 'رفتن به سایت زنده ↗');
+        lbGoEl.hidden = false;
+      }
+      lightboxEl.hidden = false;
+      document.body.style.overflow = 'hidden';
+      const tryPlay = () => { const p = lbVideoEl.play(); if (p) p.catch(() => {}); };
+      if (lbVideoEl.readyState >= 2) tryPlay();
+      else lbVideoEl.addEventListener('canplay', tryPlay, { once: true });
+    }
+
+    function openSampleLightbox(key) {
+      const poolVideo = document.getElementById(`sample-${key}`);
+      if (!poolVideo || !lightboxEl || !lbVideoEl) return;
+      const lbImgEl = document.getElementById('lbImg');
+      const lbGoEl = document.getElementById('lbGoSite');
+      if (lbImgEl) lbImgEl.hidden = true;
+      if (lbGoEl) lbGoEl.hidden = true;
+      lbVideoEl.poster = '';
+      if (lbVidBadgeEl) lbVidBadgeEl.hidden = true;
+      lbVideoEl.hidden = false;
+      lbTitleEl.textContent = (I18N[currentLang].samples[key] || key);
+      const src = sampleFullSrc[key] || poolVideo.currentSrc || poolVideo.src;
+      if (lbVideoEl.getAttribute('src') !== src) {
+        lbVideoEl.src = src;
+      }
+      lbVideoEl.currentTime = 0;
+      lbVideoEl.loop = false;
+      // باز شدن با لمس کاربر است، پس پخش با صدا مجاز است — صدا را روشن کن
+      lbVideoEl.muted = false;
+      if (lbMuteEl) lbMuteEl.hidden = false;
+      updateLbMuteBtn();
+      lightboxEl.hidden = false;
+      document.body.style.overflow = 'hidden';
+      const p = lbVideoEl.play();
+      if (p) p.catch(() => {});
+    }
+
+    function closeSampleLightbox() {
+      if (!lightboxEl || !lbVideoEl) return;
+      lbVideoEl.pause();
+      lbVideoEl.loop = false;
+      const lbImgEl = document.getElementById('lbImg');
+      const lbGoEl = document.getElementById('lbGoSite');
+      if (lbImgEl) lbImgEl.hidden = true;
+      if (lbGoEl) lbGoEl.hidden = true;
+      if (lbVidBadgeEl) lbVidBadgeEl.hidden = true;
+      lbVideoEl.poster = '';
+      lbVideoEl.hidden = false;
+      lightboxEl.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('lbClose').addEventListener('click', closeSampleLightbox);
+    lightboxEl.querySelector('[data-close]').addEventListener('click', closeSampleLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightboxEl.hidden) closeSampleLightbox();
+    });
+
+    // کارت‌های نمونه‌کار — پرده‌ی سینمایی: هاور (دسکتاپ) یا لمس اول (لمسی) نمونه را روی
+    // صفحه‌ی منحنی پیش‌نمایش می‌دهد؛ کلیک (دسکتاپ) یا لمس دوم همان کارت (لمسی) لایت‌باکس را باز می‌کند
+    document.querySelectorAll('.sample-cards').forEach((groupEl) => {
+      const sectionIdx = Number(groupEl.dataset.section);
+      groupEl.querySelectorAll('.sample-card').forEach((cardBtn) => {
+        const cardKey = cardBtn.dataset.key;
+        // هایپر هلز ویدیوی نمونه ندارد — پیش‌نمایشش لایت‌باکسِ پوستر +
+        // دکمه‌ی «رفتن به سایت زنده» است، نه پرش خام (حامد ۰۳:۰۲).
+        if (cardKey === 'hyperhelz') {
+          cardBtn.addEventListener('click', () => openHyperHelzPreview());
+          return;
+        }
+        if (hasHover) {
+          cardBtn.addEventListener('mouseenter', () => setScreenContent(sectionIdx, cardKey));
+          cardBtn.addEventListener('mouseleave', () => setScreenContent(sectionIdx, sectionSelections[sectionIdx]));
+        }
+        cardBtn.addEventListener('click', () => {
+          if (hasHover) {
+            applySectionSelection(sectionIdx, cardKey);
+            openSampleLightbox(cardKey);
+          } else if (sectionSelections[sectionIdx] === cardKey) {
+            openSampleLightbox(cardKey);
+          } else {
+            applySectionSelection(sectionIdx, cardKey);
+          }
+        });
+      });
+    });
+
+    // دکمه‌ی «دیدن نمونه‌ها» — لایت‌باکسِ اولین نمونه‌ی همان بخش
+    document.querySelectorAll('[data-proof-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = btn.closest('.service-section');
+        const first = sec && sec.querySelector('.sample-card');
+        if (first) openSampleLightbox(first.dataset.key);
+      });
+    });
+
+    // دراور «خلاصه پروژه» + پنجره‌ی «چطور کار می‌کنیم؟»
+    const briefDrawer = document.getElementById('briefDrawer');
+    const howModal = document.getElementById('howModal');
+    function openOverlay(el) { if (el) { el.hidden = false; document.body.style.overflow = 'hidden'; } }
+    function closeOverlay(el) { if (el) { el.hidden = true; document.body.style.overflow = ''; } }
+    document.getElementById('briefOpenBtn').addEventListener('click', () => openOverlay(briefDrawer));
+    document.querySelectorAll('[data-close-brief]').forEach((el) => el.addEventListener('click', () => closeOverlay(briefDrawer)));
+    document.querySelectorAll('[data-how-open]').forEach((btn) => btn.addEventListener('click', () => openOverlay(howModal)));
+    document.querySelectorAll('[data-close-how]').forEach((el) => el.addEventListener('click', () => closeOverlay(howModal)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (briefDrawer && !briefDrawer.hidden) closeOverlay(briefDrawer);
+      if (howModal && !howModal.hidden) closeOverlay(howModal);
+    });
+    document.getElementById('briefSubmit').addEventListener('click', () => {
+      const f1 = (document.getElementById('briefF1').value || '').trim();
+      const f2 = (document.getElementById('briefF2').value || '').trim();
+      const f3 = (document.getElementById('briefF3').value || '').trim();
+      const d = I18N[currentLang];
+      const lines = [d.brief.f1 + ' ' + (f1 || '—')];
+      if (f2) lines.push(d.brief.f2 + ' ' + f2);
+      lines.push(d.brief.f3 + ' ' + (f3 || '—'));
+      window.open('https://wa.me/989375732165?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      closeOverlay(briefDrawer);
+    });
+
+    // آزادسازی autoplay در صورت محدودیت مرورگر موبایل با اولین لمس/کلیک
+    const unlockMedia = () => {
+      syncPlaybackToActiveSection();
+      window.removeEventListener('pointerdown', unlockMedia);
+      window.removeEventListener('touchstart', unlockMedia);
+    };
+    window.addEventListener('pointerdown', unlockMedia, { passive: true });
+    window.addEventListener('touchstart', unlockMedia, { passive: true });
+
+    // توقف ویدیو وقتی تب مرورگر در پس‌زمینه است
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        allVideos.forEach((v) => v.pause());
+      } else {
+        syncPlaybackToActiveSection();
+      }
+    });
+
+    // اعمال زبان و تم ذخیره‌شده (یا پیش‌فرض فارسی + تیره) پیش از شروع
+    applyLanguage(currentLang);
+    applyTheme(currentTheme);
+
+    // شروع فوری ویدیوی اول
+    setActiveScreen(0);
+
+    // ---------------------------------------------------------
+    // ۶. GSAP ScrollTrigger — کنترل پیشرفت اسکرول و پخش ویدیوهای فعال
+    // ---------------------------------------------------------
+    // هادی اسکرول v8 — یک ScrollTrigger روی کانتینر 800vh با scrub لحظه‌ای؛
+    // نرمی فقط در حلقه‌ی رندر با lerpِ وابسته به deltaTime (نه دمپینگ دوبل).
+    // نوار پیشرفت هم همین‌جا به‌روز می‌شود (تریگر جداگانه‌اش حذف شد).
+    // بخش هیرو: بازگشت به هیرو فیلم اول را دوباره فعال می‌کند (فقط ویدیو — دوربین با هادی است)
+    ScrollTrigger.create({
+      trigger: '#hero',
+      start: 'top top',
+      end: 'bottom top',
+      onEnter: () => setActiveScreen(0),
+      onEnterBack: () => setActiveScreen(0),
+    });
+    // نگاشت ایستگاه → فیلم (کلاد S2): فیلم با دوربین همگام می‌شود، نه با تریگر بخش —
+    // تریگر در بالای بخش شلیک می‌شد، یعنی ~۰٫۶ ویوپورت بعد از قفل‌شدن دوربین روی پرده
+    function activateStationFilm(st) {
+      outroActive = (st === 7);
+      const screen = st <= 2 ? 0 : (st === 7 ? 4 : st - 2);
+      setActiveScreen(screen);
+    }
+
+    // پرچم پرواز + تایمر پرواز — اینجا، پیش از ساخت هادی، تعریف می‌شوند:
+    // onStationِ هادی (پایین) `flying` را می‌خواند و ScrollTrigger می‌تواند
+    // همان لحظه‌ی ساخت هادی شلیک کند؛ اگر `let flying` پایین‌تر (بعد از
+    // هادی) بود، آن شلیک به TDZ می‌خورد: «Cannot access flying before
+    // initialization» (در سندباکسِ کند، با ریلود + اسکرول سریع دیده شد).
+    let flightTimer = null;
+    let flying = false; // پرچم پرواز (کلاد S5): وسط پرواز تریگرها فیلم عوض نمی‌کنند
+    const conductor = createScrollConductor({
+      container: document.getElementById('scroll-container'),
+      sections: Array.from(document.querySelectorAll('main#scroll-container > section')),
+      progressBarEl,
+      // کلاد S2/S3: هادی تنها نویسنده‌ی currentSection و فیلم است — تریگرهای ۴۰ پیکسلی
+      // هم فیلم را دیر عوض می‌کردند و هم با هادی دو نویسنده بودند (هیسترزیس جهت‌دار).
+      onStation: (st) => {
+        if (st !== currentSection) { currentSection = st; updateHud(); }
+        // وسط پرواز فیلم عوض نمی‌شود (کلاد S5) — فیلم مقصد یک بار پس از فرود فعال می‌شود
+        if (!flying) activateStationFilm(st);
+      },
+    });
+    activateStationFilm(0); // مقداردهی اولیه‌ی فیلم (ایستگاه ۰)
+    // برای QC و دیباگ: وضعیت هادی + دفتر + منحنی‌ها + دوربین + صحنه در دسترس‌اند
+    window.__v8 = { conductor, ledger: CHAPTERS_LEDGER, camCurve, lookCurve, camera, scene, rings, beads };
+
+    // بخش هیرو: ظاهر شدن عنوان (کلمه‌به‌کلمه از عمق)
+    ScrollTrigger.create({
+      trigger: '#hero',
+      start: 'top 80%',
+      onEnter: () => { document.getElementById('hero').classList.add('is-visible'); },
+      onEnterBack: () => { document.getElementById('hero').classList.add('is-visible'); }
+    });
+
+    // فعال‌سازی و پخش/توقف دقیق ویدیوی هر بخش دقیقاً وقتی مرکز بخش به مرکز صفحه می‌رسد
+    const serviceSections = document.querySelectorAll('.service-section');
+    serviceSections.forEach((sec) => {
+      const idx = Number(sec.dataset.index);
+      ScrollTrigger.create({
+        trigger: sec,
+        start: 'center center',
+        end: '+=40',
+        // کلاد S2/S3: تریگر فقط .is-visible را می‌گذارد — فیلم و HUD از هادی می‌آیند
+        onEnter: () => { sec.classList.add('is-visible'); },
+        onEnterBack: () => { sec.classList.add('is-visible'); }
+      });
+    });
+
+    // بخش معرفی: فقط ظاهر شدن (فعال‌سازی ویدیو ندارد — فیلم فصل اول پشتش می‌ماند)
+    ScrollTrigger.create({
+      trigger: '#intro',
+      start: 'center center',
+      end: '+=40',
+      onEnter: () => { document.getElementById('intro').classList.add('is-visible'); },
+      onEnterBack: () => { document.getElementById('intro').classList.add('is-visible'); }
+    });
+
+    // چرخه‌ی ویژگی‌ها در بخش معرفی (با حرکت کمتر، ثابت می‌ماند)
+    const traitEls = document.querySelectorAll('.intro-trait');
+    if (traitEls.length > 1 && !prefersReducedMotion) {
+      let traitIdx = 0;
+      setInterval(() => {
+        traitEls[traitIdx].classList.remove('is-active');
+        traitIdx = (traitIdx + 1) % traitEls.length;
+        traitEls[traitIdx].classList.add('is-active');
+      }, 2600);
+    }
+
+    // بخش پایانی: فیلم فصل ۵ از هادی می‌آید (ایستگاه ۷ → پرده‌ی ۴ + outroActive) — کلاد S2
+    const outroEl = document.getElementById('outro');
+
+    // جمله‌ی پایانی: به‌محض اینکه بخش پایانی وارد دید شد، کلمه‌ها ظاهر می‌شوند.
+    // تریگر جدا لازم است چون تریگر «center center» بخش پایانی صفر-طول است
+    // (شروع و پایانش هر دو انتهای صفحه‌اند) و وقتی اسکرول دقیقاً روی انتهای صفحه
+    // می‌ایستد، onEnter آن ممکن است اصلاً شلیک نشود — جمله برای همیشه نامرئی می‌ماند.
+    // نکته‌ی دوم: پایان تریگر («bottom 60%») عمداً آن‌طرفِ انتهای صفحه است، چون
+    // اگر پایان دقیقاً انتهای صفحه باشد، ScrollTrigger در حالت سکونِ انتها
+    // تریگر را «ترک‌شده» می‌شمارد و is-visible برداشته می‌شود.
+    ScrollTrigger.create({
+      trigger: '#outro',
+      start: 'top 70%',
+      end: 'bottom 60%',
+      onEnter: () => { if (outroEl) outroEl.classList.add('is-visible'); },
+      onEnterBack: () => { if (outroEl) outroEl.classList.add('is-visible'); },
+      onLeaveBack: () => { if (outroEl) outroEl.classList.remove('is-visible'); }
+    });
+
+    // پرواز ناوبری (v8 — گزینه‌ی ب): مقصد از دفتر صحنه می‌آید، نه از لنگر؛
+    // اسکرولِ نرمِ برنامه‌ریزی‌شده (حدود ۱٫۳ ثانیه برای پرواز بلند) + قفلِ یک‌مرحله‌ای
+    // برای همان ۲۰۰۰ میلی‌ثانیه باز می‌شود؛ دوربین از دل تونل رد می‌شود، نه تلپورت.
+    // بخش‌های صفحه (همان آرایه‌ای که به هادی داده شد) — مقصد پرواز از اینجاست
+    const sectionEls = Array.from(document.querySelectorAll('main#scroll-container > section'));
+    // پرواز با تایمر (نه rAF): اگر حلقه‌ی رندر WebGL کند شود، پرواز نباید بایستد؛
+    // و قفل یک‌مرحله‌ای در هر قدم دوباره باز می‌شود تا اسنپ نتواند وسط پرواز
+    // اسکرول را فقط یک بخش جلو بکشد (باگ v8-nav: پرواز به S5 به معرفی برمی‌گشت).
+    // (flightTimer و flying بالاتر، پیش از ساخت هادی، تعریف شده‌اند — TDZ.)
+    function cancelFlight(silent) {
+      const wasFlying = !!flightTimer || flying;
+      if (flightTimer) { clearInterval(flightTimer); flightTimer = null; }
+      flying = false;
+      // کاربر خودش گرفت — قفل را همان لحظه آزاد کن تا اسکرول خودش دوباره بچسبد
+      snapBypass = false;
+      if (bypassTimer) { clearTimeout(bypassTimer); bypassTimer = null; }
+      // کلاد B2: اسنپ را از همان نقطه‌ای که ایستادیم مسلح می‌کنیم؛ وگرنه settledYِ
+      // کهنه (مبدأ پرواز) اسنپ را به عقب می‌کشد. silent فقط برای شروع پرواز تازه است.
+      if (wasFlying && !silent) {
+        settledY = gestureStartY = window.scrollY;
+        activateStationFilm(conductor.state.station);
+        if (snapTimer) clearTimeout(snapTimer);
+        snapTimer = setTimeout(snapToSection, 180);
+      }
+    }
+    function flyToChapter(chapter) {
+      const maxY = ScrollTrigger.maxScroll(window);
+      // مقصد = بالای همان بخش + ۲۰ پیکسل — وسط پنجره‌ی ۴۰ پیکسلیِ تریگر بخش؛
+      // وگرنه پرواز دقیقاً روی مرز تریگر می‌نشیند و گردکردنِ زیرپیکسلی onEnter را
+      // از دست می‌دهد و HUD/فیلم روی بخش قبلی می‌ماند (باگ v8-nav2: کپسول ۴/۵ ماند).
+      const targetY = sectionEls[chapter].getBoundingClientRect().top + window.scrollY + 20;
+      const startY = window.scrollY;
+      const dist = targetY - startY;
+      if (Math.abs(dist) < 4) return;
+      cancelFlight(true); // کلاد S9: اول پرواز قبلی را بی‌صدا لغو کن، بعد قفل را باز کن —
+      bypassSnapForJump(); // وگرنه cancelFlight قفلی را که تازه باز شده خنثی می‌کند
+      flying = true;
+      conductor.boost(); // شتاب کوتاه ذره‌ها هنگام پرواز
+      const dp = Math.abs(dist) / Math.max(1, maxY);
+      const dur = Math.min(1.6, Math.max(0.8, 0.6 + 0.9 * dp));
+      const t0 = performance.now();
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      flightTimer = setInterval(() => {
+        bypassSnapForJump(); // قفل تا پایان پرواز باز می‌ماند
+        const t = Math.min(1, (performance.now() - t0) / (dur * 1000));
+        // کلاد B3: scroll-behavior:smooth روی html هر scrollTo را به اسکرولِ نرمِ
+        // تازه‌ای تبدیل می‌کرد و پرواز عقب می‌ماند (در سافاری iOS بدتر) — instant
+        window.scrollTo({ top: startY + dist * easeInOutCubic(t), behavior: 'instant' });
+        if (t >= 1) {
+          clearInterval(flightTimer); flightTimer = null;
+          flying = false;
+          activateStationFilm(conductor.state.station); // فیلم مقصد، یک بار، پس از فرود (کلاد S5)
+        }
+      }, 16);
+    }
+    // نکته: cancelFlight را مستقیم پاس نمی‌دهیم — رویداد به‌عنوان silent (truthy)
+    // می‌رسید و بلوکِ مسلح‌کردن اسنپ را رد می‌کرد (باگِ خودم در فیکس B2)
+    // مکانیزم اسنپِ تازه (حامد ۲۳:۳۴ — «نرم بکشم باید تمیز باشه»): اسنپ دیگر با
+    // تایمرِ رویداد اسکرول مسلح نمی‌شود؛ فقط با رها کردنِ انگشت (لمس) یا چرخ
+    // (موش). وگرنه تایمر نمی‌تواند «مکث وسط درگ» را از «توقف» تشخیص بدهد.
+    let lastInputWasWheel = false;
+    window.addEventListener('wheel', () => { lastInputWasWheel = true; cancelFlight(); takeOverScroll(); }, { passive: true });
+    window.addEventListener('touchstart', () => { lastInputWasWheel = false; cancelFlight(); holdStart(); }, { passive: true });
+    // کلاد S6: کیبورد (و کشیدن اسکرول‌بار) هم پرواز را لغو می‌کنند — پیش‌تر فقط چرخ/لمس بود
+    window.addEventListener('keydown', (e) => {
+      if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
+      if ([' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) cancelFlight();
+    });
+    window.addEventListener('pointerdown', (e) => {
+      if (e.clientX > window.innerWidth - 20) cancelFlight(); // لبه‌ی راست = اسکرول‌بار دسکتاپ
+    });
+
+    // کلیک روی نقاط ریل HUD — پرواز به ایستگاه همان نقطه (از دفتر صحنه)
+    railButtons.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        morphNav.hidePreview();
+        flyToChapter(RAIL_SECTIONS[i]);
+      });
+    });
+
+    // ناوبری مورفینگ کوپ (گزینه‌ی ب) — کپسول موبایل + پیش‌نمایش هاور دسکتاپ
+    const morphNav = createMorphNav({
+      filmVideos,
+      portraitImg: document.querySelector('.intro-photo'),
+      railEl: document.querySelector('.hud-rail'),
+      railButtons,
+      railSections: RAIL_SECTIONS,
+      capsuleEl: document.getElementById('mobileHudNum'),
+      flyTo: flyToChapter,
+      sectionName: (ch) => I18N[currentLang].sections[ch],
+      serviceNum: (ch) => (I18N[currentLang].services[ch - 2] || {}).num || '',
+      serviceSpec: (ch) => (I18N[currentLang].services[ch - 2] || {}).spec || '',
+      getStation: () => currentSection, // کلاد S3: یک منبع حقیقت — همان چیزی که HUD نشان می‌دهد
+    });
+
+    // پرش‌های مستقیم (نقاط ناوبری و دکمه‌های لنگر) قفل را دور می‌زنند تا به هر بخشی برسند
+    let snapBypass = false;
+    let bypassTimer = null;
+    function bypassSnapForJump() {
+      snapBypass = true;
+      if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+      if (snapTween) { snapTween.kill(); snapping = false; }
+      if (bypassTimer) clearTimeout(bypassTimer);
+      bypassTimer = setTimeout(() => {
+        snapBypass = false;
+        settledY = window.scrollY;
+        // کلاد S6: اگر کاربر وسط دمِ قفل اسکرول کرده بود، اسنپ را مسلح کن تا صفحه
+        // وسط بخش نماند (رویدادهای اسکرول در دمِ قفل بلعیده شده بودند)
+        const h = sectionHeight();
+        if (Math.abs(window.scrollY - (Math.round(window.scrollY / h) * h + 12)) > 30) {
+          gestureStartY = settledY;
+          if (snapTimer) clearTimeout(snapTimer);
+          snapTimer = setTimeout(snapToSection, 180);
+        }
+      }, 2000); // v7: 2000ms به‌جای 900 — اسکرول نرمِ پرش‌های بلند (تا پایانی) روی دستگاه کند نباید نیمه‌راه بریده شود و قفل یک‌مرحله‌ای آن را پس بکشد
+    }
+    document.querySelectorAll('a[href^="#"]').forEach((a) => {
+      a.addEventListener('click', bypassSnapForJump);
+    });
+
+    // قفل اسکرول روی هر بخش — هر حرکت اسکرول حداکثر یک بخش جلو می‌رود و همان‌جا
+    // می‌ایستد (چند پیکسل جلوتر از نقطه‌ی فعال‌سازی بخش تا ویدیو و کارت حتماً روشن شوند).
+    // با جاوااسکریپت انجام می‌شود چون قفلِ CSS در عمل روی همه‌ی مرورگرها یکسان رفتار نمی‌کند.
+    const SECTION_COUNT = 8; // هیرو + معرفی + ۵ بخش سرویس + پایانی
+    let settledY = window.scrollY; // کلاد S12: بازگردانی اسکرول در ریلود از ۰ شروع نمی‌شود
+    let gestureStartY = 0;
+    let snapTimer = null;
+    let snapTween = null;
+    let snapping = false;
+    // اسکرول حامد (۲۲:۱۲): «نرم اسکرول می‌کنی انگار گیر داره» — تا انگشت/نشانگر
+    // پایین است اسنپ شلیک نمی‌شود؛ رها که شد مسلح می‌شود.
+    let userHolding = false;
+    // چت‌جی‌پی‌تی یافته‌ی ۱: کشش تند (فلیک) حتی اگر مسافتش کم باشد، قصدِ رفتن به
+    // بخش بعد است — سرعت اسکرول را دنبال می‌کنیم تا فلیک را از کشش آرام جدا کنیم.
+    let flickDir = 0;
+    let prevScrollY = window.scrollY;
+    let prevScrollT = performance.now();
+    function trackScrollVelocity() {
+      if (snapping || snapBypass) return;
+      const now = performance.now();
+      const dy = window.scrollY - prevScrollY;
+      const dt = now - prevScrollT;
+      prevScrollY = window.scrollY;
+      prevScrollT = now;
+      if (dt > 0 && dt < 200 && Math.abs(dy / dt) > 1.2) flickDir = Math.sign(dy);
+    }
+    function takeOverScroll() {
+      // کاربر خودش صفحه را گرفت — اسنپِ در حال اجرا را بکش تا با انگشت/چرخ نجنگد.
+      // (مبدأ حرکت ۰۳:۰۲ حامد): settledY اینجا نوشته نمی‌شود — settledY یعنی
+      // «جایی که صفحه آخرین بار آرام گرفت» و فقط با کامل‌شدن اسنپ/پرواز/پرش
+      // به‌روز می‌شود. نوشتنِ آن روی هر رویدادِ wheel (که یک حرکت چند رویداد
+      // پشت سر هم می‌فرستد) gestureStartY را به موقعیتِ وسط اسکرول می‌رساند،
+      // moved=۰ می‌شود و اسنپ حرکت را به همان بخش پس می‌کشد (بلعیده‌شدن چرخ).
+      if (snapTween) { snapTween.kill(); snapTween = null; }
+      snapping = false;
+    }
+    function holdStart() {
+      userHolding = true;
+      flickDir = 0;
+      if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+      takeOverScroll();
+    }
+    // یک مکانیزم برای همه: اسنپ فقط وقتی شلیک می‌شود که اسکرول واقعاً ایستاده
+    // باشد. چت‌جی‌پی‌تی یافته‌ی ۲: سکوت ۱۲۰ms مکثِ وسط مومنتوم را با پایانِ
+    // اسکرول اشتباه می‌گرفت — حالا ۲۵۰ms صبر می‌کنیم؛ و هرجا مرورگر رویداد
+    // scrollend را دارد، آن را ترجیح می‌دهیم (پایانِ واقعیِ اسکرول + مومنتوم).
+    let settlePollActive = false;
+    function armSnapAfterRelease() {
+      if (settlePollActive) return; // یک نظرسنجی کافی است؛ رویدادهای تازه همان را تغذیه می‌کنند
+      settlePollActive = true;
+      const check = () => {
+        if (userHolding || snapping || snapBypass) { settlePollActive = false; return; }
+        const y1 = window.scrollY;
+        setTimeout(() => {
+          if (userHolding || snapping || snapBypass) { settlePollActive = false; return; }
+          if (Math.abs(window.scrollY - y1) < 2) {
+            settlePollActive = false;
+            if (snapTimer === null) gestureStartY = settledY;
+            snapToSection();
+          } else {
+            check(); // هنوز دارد می‌لغزد — دوباره صبر کن
+          }
+        }, 250);
+      };
+      check();
+    }
+    // پایانِ واقعیِ اسکرول (مرورگر بعد از مومنتوم شلیک می‌کند) — اسنپ را همان‌جا مسلح کن.
+    window.addEventListener('scrollend', () => {
+      if (userHolding || snapping || snapBypass) return;
+      if (snapTimer === null) gestureStartY = settledY;
+      snapToSection();
+    }, { passive: true });
+    function holdEnd() {
+      userHolding = false;
+      if (snapping || snapBypass) return;
+      armSnapAfterRelease();
+    }
+    window.addEventListener('touchend', holdEnd, { passive: true });
+    window.addEventListener('touchcancel', holdEnd, { passive: true });
+    window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') holdStart(); }, { passive: true });
+    window.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') holdEnd(); }, { passive: true });
+
+    function sectionHeight() {
+      const s1 = document.getElementById('screen-1');
+      return s1 ? s1.offsetHeight : window.innerHeight;
+    }
+
+    // چت‌جی‌پی‌تی (یافته‌ی ۶ — ایراد اول): مقصد اسنپ از موقعیت واقعیِ هر
+    // بخش می‌آید، نه ضرب شماره در ارتفاع یک بخش نمونه (CSS فقط min-height
+    // می‌دهد؛ اگر محتوای بخشی بلندتر شد، محاسبه‌ی نمونه‌ای خطا می‌داد).
+    function sectionTops() {
+      return sectionEls.map((el) => el.getBoundingClientRect().top + window.scrollY);
+    }
+    function nearestSectionIdx(y, tops) {
+      let best = 0, bestD = Infinity;
+      tops.forEach((t, i) => {
+        const d = Math.abs(y - (t + 12));
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      return best;
+    }
+    function snapToSection() {
+      // نگهبانِ لحظه‌ی شلیک: حتی اگر تایمر کهنه‌ای وسط درگ آتش گرفت، تا انگشت
+      // پایین است اسنپ نمی‌زنیم. این مکانیزم را در برابر مسابقه‌ی رویدادها امن می‌کند.
+      if (userHolding) { snapTimer = null; return; }
+      snapTimer = null;
+      const maxY = ScrollTrigger.maxScroll(window);
+      const tops = sectionTops();
+      const moved = window.scrollY - gestureStartY;
+      const startIdx = nearestSectionIdx(gestureStartY, tops);
+      const nearestIdx = nearestSectionIdx(window.scrollY, tops);
+      // چت‌جی‌پی‌تی (یافته‌ی ۶ — ایراد دوم، شدت زیاد): اسنپِ «نزدیک‌ترین بخش»
+      // کاربر را پس می‌کشید اگر پیش از میانه رها می‌کرد (S5→اوترو باید از ۵۹۵۳
+      // می‌گذشت). حالا کشیدنِ با قصد (۱۵۰px در یک جهت) به بخش بعد در همان
+      // جهت می‌رود، حتی اگر از میانه نگذشته باشد.
+      // چت‌جی‌پی‌تی یافته‌ی ۱ (همان شکایت حامد: کشش نرم پس زده می‌شد):
+      // آستانه‌ی ۱۵۰px برای کشش آرام زیاد بود — ۸۰px + چک جهت/سرعت.
+      const DIR_COMMIT = 80;
+      let idx;
+      if (nearestIdx !== startIdx) idx = nearestIdx; // وارد قلمروی بخش تازه شد (یا چند بخش)
+      else if (flickDir !== 0) idx = flickDir > 0 ? Math.min(SECTION_COUNT - 1, startIdx + 1) : Math.max(0, startIdx - 1); // فلیک تند = قصدِ رفتن
+      else if (moved >= DIR_COMMIT) idx = Math.min(SECTION_COUNT - 1, startIdx + 1);
+      else if (moved <= -DIR_COMMIT) idx = Math.max(0, startIdx - 1);
+      else idx = startIdx; // تکان کوچک و آرام = برگشت به همان بخش
+      idx = Math.max(0, Math.min(SECTION_COUNT - 1, idx));
+      const target = Math.min(maxY, tops[idx] + 12);
+      if (Math.abs(window.scrollY - target) < 2) {
+        settledY = target;
+        return;
+      }
+      snapping = true;
+      if (snapTween) snapTween.kill();
+      const proxy = { y: window.scrollY };
+      snapTween = gsap.to(proxy, {
+        y: target,
+        duration: 0.45,
+        ease: 'power2.inOut',
+        onUpdate: () => window.scrollTo({ top: proxy.y, behavior: 'instant' }),
+        onComplete: () => {
+          snapping = false;
+          settledY = target;
+        },
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      trackScrollVelocity();
+      if (snapping || snapBypass) return;
+      // اسکرول حامد (مکانیزم تازه): تا انگشت روی صفحه است هیچ‌چی مسلح نمی‌شود،
+      // و برای لمس اصلاً تایمرِ اسکرول نداریم — اسنپِ لمس فقط از touchend و با
+      // صبر برای توقف کامل می‌آید. اینجا فقط چرخِ موش (دسکتاپ) دیبانس می‌شود.
+      if (userHolding) {
+        if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+        return;
+      }
+      if (!lastInputWasWheel) return; // لمس: اسنپ از touchend می‌آید، نه از اینجا
+      // چرخ هم مثل لمس: فقط وقتی اسکرول ایستاد بنشین، نه با تایمرِ خام.
+      if (!settlePollActive) { gestureStartY = settledY; flickDir = 0; } // شروع حرکت تازه
+      armSnapAfterRelease();
+    }, { passive: true });
+
+    // پارالاکس بسیار لطیف با ماوس در دسکتاپ
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    if (!isMobile) {
+      window.addEventListener('pointermove', (e) => {
+        pointer.tx = (e.clientX / window.innerWidth - 0.5) * 0.55;
+        pointer.ty = (e.clientY / window.innerHeight - 0.5) * -0.32;
+      }, { passive: true });
+    }
+
+    // ---------------------------------------------------------
+    // ۷. حلقه‌ی رندر (Lerp نرم روی پیشرفت اسکرول)
+    // ---------------------------------------------------------
+    const camPos = new THREE.Vector3();
+    const lookTarget = new THREE.Vector3();
+    const clock = new THREE.Clock();
+    let nebulaDtAcc = 0; // کلاد S11: انباشت زمان واقعی برای دریفت سحابی
+    let elapsedTime = 0;
+    let particleSpin = 0;
+    const fogTargetColor = new THREE.Color();
+    const stationFogColor = new THREE.Color();
+
+    // چرخه‌ی رنگ زنده‌ی ذرات و نور محیطی بین سه رنگ فیلم (زمردی → فیروزه‌ای → بنفش)
+    // در حالت روشن نسخه‌های تیره‌تر همان رنگ‌ها تا روی پس‌زمینه‌ی روشن خوانا بمانند
+    const prismCycleDark = [new THREE.Color(0x34d399), new THREE.Color(0x22d3ee), new THREE.Color(0xa78bfa)];
+    const prismCycleLight = [new THREE.Color(0x059669), new THREE.Color(0x0891b2), new THREE.Color(0x7c3aed)];
+    const prismCycleTmp = new THREE.Color();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      // باگ ۲ (حامد ۲۰۲۶-۱۲-۰۴): وقتی لایت‌باکس باز است، رندر تونل را متوقف کن —
+      // وگرنه GPU هم‌زمان تونل + دیکد ویدیو را می‌کشد و با آمدن پنل صدای سیستم، تصویر ویدیو تیکه‌تیکه می‌شود.
+      // (dt سقف ۰٫۰۵ دارد، پس بعد از بستن لایت‌باکس جهش ندارد.)
+      if (lightboxEl && !lightboxEl.hidden) return;
+      // deltaTime با سقف ۰٫۰۵ — بعد از برگشت از تبِ دیگر جهش نمی‌کند
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsedTime += dt;
+      const elapsed = elapsedTime;
+
+      // هادی اسکرول v8 — scrub لحظه‌ای است؛ نرمی فقط اینجاست و با deltaTime
+      // (روی گوشی ۱۲۰ هرتز هم مثل ۶۰ هرتز حس می‌شود — اصلاح نئون)
+      const cs = conductor.state;
+      cs.smoothU += (cs.targetU - cs.smoothU) * (1 - Math.exp(-6 * dt));
+      conductor.tick(dt); // شتاب ذره با عقب‌ماندگیِ زنده‌ی دوربین + محو شتاب پرواز
+      const kSoft = 1 - Math.exp(-4 * dt);
+      zoomCurrent += (zoomTarget - zoomCurrent) * kSoft;
+      pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-3.5 * dt));
+      pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-3.5 * dt));
+
+      const u = Math.max(0, Math.min(1, cs.smoothU));
+      camCurve.getPoint(u, camPos);
+      lookCurve.getPoint(u, lookTarget);
+
+      // قفل نگاه روی مرکز پرده‌ی ایستگاه فعال (اصلاح نئون — نه نقطه‌ی بعدی منحنی)
+      lookTarget.lerp(lookStations8[cs.station], cs.lookWeight * 0.9);
+
+      // روی موبایل پرده بالاتر و بزرگ‌تر می‌شود تا تیتر روی تصویر بنشیند (نه جدا از آن)
+      if (isMobile) lookTarget.y -= 1.3;
+
+      camPos.x += pointer.x;
+      camPos.y += pointer.y + (prefersReducedMotion ? 0 : Math.sin(elapsed * 0.6) * 0.06);
+
+      // زوم نرم موقع پیش‌نمایش نمونه (۱۰٪ نزدیک‌تر به پرده)؛ در بخش پایانی عقب‌تر تا کل حلقه جا شود
+      camPos.lerp(lookTarget, 1 - zoomCurrent);
+
+      // پرده‌های غیرفعال کم‌نور می‌شوند تا تکه‌ی پرده‌ی کناری در لبه‌ی صفحه مثل باگ رندر نخواند
+      for (let i = 0; i < screenMaterials.length; i++) {
+        const target = (i === activeIndex) ? 1 : 0.35;
+        screenMaterials[i].opacity += (target - screenMaterials[i].opacity) * (1 - Math.exp(-5 * dt));
+      }
+      // کلاد S11: سحابیِ نامرئی رسم نمی‌شود — پنج مشِ تمام‌صفحه با opacity 0 بیهوده رستر می‌شدند
+      for (let i = 0; i < nebulaMeshes.length; i++) nebulaMeshes[i].visible = nebulaMaterials[i].opacity > 0.01;
+
+      // مه و پس‌زمینه از دفتر صحنه — با رنگ پایه‌ی تم ترکیب می‌شود
+      // (روشن: ۲۵٪ به سمت مه‌ی فصل؛ تیره: ۷۰٪ — صحنه‌ی سه‌بعدی همیشه تیره می‌ماند)
+      stationFogColor.setHex(cs.fogHex);
+      fogTargetColor.setHex(currentTheme === 'light' ? 0xF4F1EA : 0x050507)
+        .lerp(stationFogColor, currentTheme === 'light' ? 0.25 : 0.7);
+      const kFog = 1 - Math.exp(-2 * dt);
+      scene.fog.color.lerp(fogTargetColor, kFog);
+      scene.background.lerp(fogTargetColor, kFog);
+
+      // مهره‌های حلقه‌های Gyre با پیشرفت نرم دور حلقه می‌چرخند
+      const beadAngle = cs.smoothU * Math.PI * 2;
+      for (let i = 0; i < ringCenters.length; i++) {
+        const a = beadAngle + (i * Math.PI * 2) / ringCenters.length;
+        _beadM4.makeTranslation(
+          ringCenters[i].c.x + Math.cos(a) * RING_RADIUS,
+          ringCenters[i].c.y + Math.sin(a) * RING_RADIUS,
+          ringCenters[i].c.z
+        );
+        beads.setMatrixAt(i, _beadM4);
+      }
+      beads.instanceMatrix.needsUpdate = true;
+
+      camera.position.copy(camPos);
+      camera.lookAt(lookTarget);
+
+      // سحابی آرام: به‌روزرسانی ~۱۵ فریم‌برثانیه با زمان واقعی (کلاد S11) — قدم ثابت
+      // ۰٫۰۶۶ در ۱۲۰ هرتز دو برابر ۶۰ هرتز می‌دوید؛ حالا سرعت مستقل از نرخ فریم است
+      nebulaDtAcc += dt;
+      if (nebulaDtAcc >= 1 / 15 && !prefersReducedMotion && nebulaMaterials.some((m) => m.opacity > 0.01)) {
+        const drift = nebulaDtAcc * 0.99; // سرعتِ پیشین در ۶۰ هرتز
+        nebulaDtAcc = 0;
+        for (const d of nebulaDots) {
+          d.x += d.vx * drift;
+          d.y += d.vy * drift;
+          if (d.x < -d.r) { d.x = -d.r; d.vx = Math.abs(d.vx); }
+          if (d.x > 512 + d.r) { d.x = 512 + d.r; d.vx = -Math.abs(d.vx); }
+          if (d.y < -d.r) { d.y = -d.r; d.vy = Math.abs(d.vy); }
+          if (d.y > 288 + d.r) { d.y = 288 + d.r; d.vy = -Math.abs(d.vy); }
+        }
+        drawNebula(elapsed);
+      }
+
+      if (!prefersReducedMotion) {
+        // حرکت آرام ذرات فضا — سرعت از دفتر صحنه (کند روی ایستگاه، تند بین ایستگاه‌ها)
+        particleSpin += dt * 0.012 * cs.particleSpeed;
+        particles.rotation.z = particleSpin;
+        // رنگ زنده: ذرات و نور محیطی هر ۲۴ ثانیه بین سه رنگ فیلم می‌چرخند
+        const palette = currentTheme === 'light' ? prismCycleLight : prismCycleDark;
+        const cycleT = ((elapsed % 24) / 24) * 3;
+        const cycleI = Math.floor(cycleT) % 3;
+        const cycleF = cycleT - Math.floor(cycleT);
+        prismCycleTmp.copy(palette[cycleI]).lerp(palette[(cycleI + 1) % 3], cycleF);
+        particleMat.color.copy(prismCycleTmp);
+      }
+
+      // --- دمو نبولا: محوِ متقاطع سحابی ↔ صحنه‌ی فیلم (فقط تم تیره) ---
+      // پیشرفت ۰ تا ۰٫۲۰ (هیرو → معرفی): سحابی ۱ → ۰؛ بعد از آن فیلم کامل.
+      // در تم روشن سحابی همیشه ۰ است (گالری کرمِ v8 دست‌نخورده می‌ماند).
+      // اگر سحابی بالا نیامد (WebGL نیست)، هدف همیشه ۰ است تا صفحه سیاه نماند.
+      {
+        const p = cs.progress;
+        let nebulaTarget = 0;
+        if (currentTheme !== 'light' && !(window.H2Nebula && window.H2Nebula.failed)) {
+          if (p <= 0.02) nebulaTarget = 1;
+          else if (p < 0.20) {
+            const t = (p - 0.02) / 0.18;
+            nebulaTarget = 1 - (t * t * (3 - 2 * t));
+          }
+        }
+        nebulaShown += (nebulaTarget - nebulaShown) * (1 - Math.exp(-4 * dt));
+        if (nebulaShown < 0.001) nebulaShown = 0;
+        if (nebulaShown > 0.999) nebulaShown = 1;
+        if (Math.abs(nebulaShown - nebulaShownApplied) > 0.0005) {
+          nebulaShownApplied = nebulaShown;
+          canvas.style.opacity = String(1 - nebulaShown);
+          if (nebulaGrainEl) nebulaGrainEl.style.opacity = String(0.07 * nebulaShown);
+          if (window.H2Nebula) window.H2Nebula.setVisible(nebulaShown > 0.005);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // ---------------------------------------------------------
+    // ۸. واکنش‌گرایی هنگام تغییر اندازه‌ی پنجره
+    // ---------------------------------------------------------
+    // کلاد S10: نوار آدرس موبایل با هر باز/بسته‌شدن resize می‌زند و بافر رندر را مدام
+    // از نو می‌سازد (لگ/فلش سیاه وسط اسکرول) — فقط تغییر واقعی اندازه را اعمال کن
+    let lastW = window.innerWidth, lastH = window.innerHeight, resizeTimer = null;
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w === lastW && Math.abs(h - lastH) < 150) return; // فقط ارتفاع عوض شده و کم = نوار آدرس
+      lastW = w; lastH = h;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        camera.aspect = w / h;
+        camera.fov = w < 768 ? 52 : 42;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h);
+      }, 150);
+    });
+  </script>
+<script type="module" src="./particle-title.js"></script>
+
+</body>
+</html>
