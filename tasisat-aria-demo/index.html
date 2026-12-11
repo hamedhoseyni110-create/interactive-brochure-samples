@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>تأسیسات آریا (دمو) — نمایشگاه سه‌بعدی تجهیزات ساختمانی</title>
+  <meta name="description" content="نمایشگاه سه‌بعدی و اسکرول‌محور تأسیسات آریا (نسخه دمو): قدم‌زدن از ورودی تا روشویی، توالت، دوش و آشپزخانه، همراه با کانفیگوراتور و پیداکننده شیر.">
+  <meta name="theme-color" content="#efe8dc">
+
+  <link rel="preload" href="assets/media/frames/vorood/sm/000.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="assets/fonts/vazirmatn.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">رفتن به محتوای اصلی</a>
+
+  <!-- Walkthrough frame layer used only on file:// (sits cleanly behind the transparent 3D doorway) -->
+  <div id="file-stage" hidden aria-hidden="true">
+    <img id="file-walk-img" src="assets/media/frames/vorood/sm/000.webp" width="450" height="800" alt="">
+  </div>
+
+  <!-- The 3D gallery world: one fixed WebGL canvas behind the whole journey -->
+  <canvas id="world" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#entry" class="brand" data-scroll="#entry">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>تأسیسات آریا</span>
+        <span class="demo-badge">نسخه دمو</span>
+      </a>
+      <nav class="header-actions" aria-label="دسترسی سریع">
+        <a href="#tools" class="header-link hide-xs" data-scroll="#tools">کانفیگوراتور</a>
+        <a href="#contact" class="header-link is-primary" data-scroll="#contact">هماهنگی بازدید</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Kopp-style station navigation -->
+  <nav class="kopp-nav" aria-label="ایستگاه‌های نمایشگاه">
+    <span class="kopp-track" aria-hidden="true"><span class="kopp-fill"></span></span>
+    <ol class="kopp-list">
+      <li><button type="button" class="kopp-dot" data-target="entry" aria-current="location"><span class="kopp-num">۰۱</span><span class="kopp-name">ورودی</span></button></li>
+      <li><button type="button" class="kopp-dot" data-target="washbasin"><span class="kopp-num">۰۲</span><span class="kopp-name">روشویی و شیر</span></button></li>
+      <li><button type="button" class="kopp-dot" data-target="toilet"><span class="kopp-num">۰۳</span><span class="kopp-name">توالت</span></button></li>
+      <li><button type="button" class="kopp-dot" data-target="shower"><span class="kopp-num">۰۴</span><span class="kopp-name">دوش</span></button></li>
+      <li><button type="button" class="kopp-dot" data-target="kitchen"><span class="kopp-num">۰۵</span><span class="kopp-name">آشپزخانه</span></button></li>
+      <li><button type="button" class="kopp-dot" data-target="tools"><span class="kopp-num">۰۶</span><span class="kopp-name">کانفیگوراتور</span></button></li>
+      <li><button type="button" class="kopp-dot" data-target="contact"><span class="kopp-num">۰۷</span><span class="kopp-name">تماس</span></button></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <!-- 01 ENTRY -->
+    <section id="entry" class="hero" data-section="hero" aria-labelledby="hero-title">
+      <img class="hero-poster" src="assets/media/frames/vorood/sm/000.webp" width="450" height="800" alt="" aria-hidden="true" fetchpriority="high">
+      <div class="wrap hero-wrap">
+        <div class="hero-content">
+          <div class="station-kicker"><span class="station-num">۰۱</span><span>ورودی نمایشگاه سه‌بعدی</span></div>
+          <h1 id="hero-title">تأسیسات آریا؛ قدم‌زدن در گالری شیرآلات و تجهیزات</h1>
+          <p class="hero-lead">اسکرول کنید تا از در برنزی وارد شوید؛ در هر ایستگاه محصول را در فضای سه‌بعدی بچرخانید و روکشش را زنده عوض کنید.</p>
+          <div class="hero-cta-row">
+            <a href="#walk-1" class="btn btn-primary" data-scroll="#walk-1">شروع قدم‌زدن</a>
+            <a href="#tools" class="btn btn-ghost" data-scroll="#tools">رفتن به کانفیگوراتور</a>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue-bar"></span></div>
+    </section>
+
+    <!-- WALK 1 -->
+    <section id="walk-1" class="walk" data-section="walk" data-clip="vorood" aria-label="مسیر ورودی تا روشویی">
+      <div class="walk-pin">
+        <img class="walk-fallback" src="assets/media/frames/vorood/sm/081.webp" width="450" height="800" alt="" aria-hidden="true" loading="lazy">
+        <div class="walk-hud">
+          <div class="walk-route"><span>ورودی ← روشویی و شیر</span><span class="walk-step">مسیر ۱ از ۴</span></div>
+          <div class="walk-bar" aria-hidden="true"><span class="walk-bar-fill"></span></div>
+          <p class="walk-caption">از درهای شیشه‌ای برنزی می‌گذرید و به اولین سکوی سنگی می‌رسید.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 WASHBASIN (3D ring) -->
+    <section id="washbasin" class="station" data-section="station" data-back-clip="vorood" aria-labelledby="washbasin-title">
+      <div class="station-pin">
+        <div class="stage-anchor" data-anchor="ring" tabindex="0" role="group" aria-roledescription="حلقه چرخان" aria-label="حلقه سه‌بعدی روکش‌های شیر روشویی؛ با کلیدهای جهت بچرخانید">
+          <img class="anchor-fallback" src="assets/media/img/washbasin-main-sm.webp" width="720" height="960" alt="روشویی کاسه‌ای با شیر" loading="lazy">
+          <div class="ring-controls">
+            <button type="button" class="icon-btn" data-ring-prev aria-label="روکش قبلی">→</button>
+            <span class="ring-hint">افقی بکشید</span>
+            <button type="button" class="icon-btn" data-ring-next aria-label="روکش بعدی">←</button>
+          </div>
+        </div>
+        <div class="station-panel beam-card">
+          <div class="station-kicker"><span class="station-num">۰۲</span><span>روشویی و شیر</span></div>
+          <h2 id="washbasin-title" class="station-title">کاسه سرامیکی روی پایه سنگی با شیر مینیمال</h2>
+          <p class="station-desc">بدنه باریک شیر در سه روکش؛ حلقه را بچرخانید تا هر روکش را زیر نور گرم ببینید.</p>
+          <div class="swatch-block">
+            <div class="swatch-caption"><span>روکش فعال:</span> <strong class="swatch-active-name">نیکل برس‌خورده</strong></div>
+            <div class="swatch-group" role="group" aria-label="روکش شیر روشویی">
+              <button type="button" class="swatch-btn" data-finish="main" data-label="نیکل برس‌خورده" aria-pressed="true"><span class="swatch-dot" style="--c:#9a968e" aria-hidden="true"></span>نیکل</button>
+              <button type="button" class="swatch-btn" data-finish="gold" data-label="طلایی برس‌خورده" aria-pressed="false"><span class="swatch-dot" style="--c:#c5a258" aria-hidden="true"></span>طلایی</button>
+              <button type="button" class="swatch-btn" data-finish="black" data-label="مشکی مات" aria-pressed="false"><span class="swatch-dot" style="--c:#232220" aria-hidden="true"></span>مشکی</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" data-pick-station data-pick-label="روشویی و شیر" data-pick-dest="#tools" data-cfg-sync>این روکش را در کانفیگوراتور بچین</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALK 2 -->
+    <section id="walk-2" class="walk" data-section="walk" data-clip="rooshui-toilet" aria-label="مسیر روشویی تا توالت">
+      <div class="walk-pin">
+        <img class="walk-fallback" src="assets/media/frames/rooshui-toilet/sm/075.webp" width="450" height="800" alt="" aria-hidden="true" loading="lazy">
+        <div class="walk-hud">
+          <div class="walk-route"><span>روشویی ← توالت</span><span class="walk-step">مسیر ۲ از ۴</span></div>
+          <div class="walk-bar" aria-hidden="true"><span class="walk-bar-fill"></span></div>
+          <p class="walk-caption">از کنار دیواره سنگی به‌سمت فضای سرویس می‌چرخید.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 TOILET (3D turntable card) -->
+    <section id="toilet" class="station" data-section="station" data-back-clip="rooshui-toilet" aria-labelledby="toilet-title">
+      <div class="station-pin">
+        <div class="stage-anchor" data-anchor="flip" aria-hidden="true">
+          <img class="anchor-fallback" src="assets/media/img/toilet-main-sm.webp" width="720" height="960" alt="" loading="lazy">
+        </div>
+        <div class="station-panel beam-card">
+          <div class="station-kicker"><span class="station-num">۰۳</span><span>توالت فرنگی</span></div>
+          <h2 id="toilet-title" class="station-title">توالت یک‌تکه با لعاب ضدجرم و بدنه بی‌درز</h2>
+          <p class="station-desc">بدنه یکپارچه نظافت را ساده می‌کند؛ رنگ را عوض کنید تا محصول در فضا بچرخد.</p>
+          <div class="swatch-block">
+            <div class="swatch-caption"><span>رنگ فعال:</span> <strong class="swatch-active-name">سفید سرامیک</strong></div>
+            <div class="swatch-group" role="group" aria-label="رنگ توالت فرنگی">
+              <button type="button" class="swatch-btn" data-finish="main" data-label="سفید سرامیک" aria-pressed="true"><span class="swatch-dot" style="--c:#f3f1ec" aria-hidden="true"></span>سفید</button>
+              <button type="button" class="swatch-btn" data-finish="gold" data-label="طلایی ساتن" aria-pressed="false"><span class="swatch-dot" style="--c:#b89652" aria-hidden="true"></span>طلایی</button>
+              <button type="button" class="swatch-btn" data-finish="black" data-label="مشکی مات" aria-pressed="false"><span class="swatch-dot" style="--c:#201f1e" aria-hidden="true"></span>مشکی</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" data-pick-station data-pick-label="توالت فرنگی یک‌تکه" data-pick-dest="#contact">ثبت این مدل در لیست مشاوره</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALK 3 -->
+    <section id="walk-3" class="walk" data-section="walk" data-clip="toilet-doosh" aria-label="مسیر توالت تا دوش">
+      <div class="walk-pin">
+        <img class="walk-fallback" src="assets/media/frames/toilet-doosh/sm/079.webp" width="450" height="800" alt="" aria-hidden="true" loading="lazy">
+        <div class="walk-hud">
+          <div class="walk-route"><span>توالت ← دوش توکار</span><span class="walk-step">مسیر ۳ از ۴</span></div>
+          <div class="walk-bar" aria-hidden="true"><span class="walk-bar-fill"></span></div>
+          <p class="walk-caption">به طاقچه دوش با سردوش بارانی و پنل هم‌سطح دیوار نزدیک می‌شوید.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 SHOWER (3D ring) -->
+    <section id="shower" class="station" data-section="station" data-back-clip="toilet-doosh" aria-labelledby="shower-title">
+      <div class="station-pin">
+        <div class="stage-anchor" data-anchor="ring" tabindex="0" role="group" aria-roledescription="حلقه چرخان" aria-label="حلقه سه‌بعدی روکش‌های دوش توکار؛ با کلیدهای جهت بچرخانید">
+          <img class="anchor-fallback" src="assets/media/img/shower-main-sm.webp" width="720" height="960" alt="ست دوش توکار" loading="lazy">
+          <div class="ring-controls">
+            <button type="button" class="icon-btn" data-ring-prev aria-label="روکش قبلی">→</button>
+            <span class="ring-hint">افقی بکشید</span>
+            <button type="button" class="icon-btn" data-ring-next aria-label="روکش بعدی">←</button>
+          </div>
+        </div>
+        <div class="station-panel beam-card">
+          <div class="station-kicker"><span class="station-num">۰۴</span><span>دوش توکار</span></div>
+          <h2 id="shower-title" class="station-title">ست دوش توکار با سردوش بارانی و پنل کنترل</h2>
+          <p class="station-desc">سردوش سقفی و گوشی دستی با کمترین برآمدگی روی دیوار، در سه پوشش ضد رطوبت.</p>
+          <div class="swatch-block">
+            <div class="swatch-caption"><span>روکش فعال:</span> <strong class="swatch-active-name">نیکل شامپاینی</strong></div>
+            <div class="swatch-group" role="group" aria-label="روکش دوش توکار">
+              <button type="button" class="swatch-btn" data-finish="main" data-label="نیکل شامپاینی" aria-pressed="true"><span class="swatch-dot" style="--c:#b2a690" aria-hidden="true"></span>نیکل</button>
+              <button type="button" class="swatch-btn" data-finish="gold" data-label="طلایی برس‌خورده" aria-pressed="false"><span class="swatch-dot" style="--c:#c8a456" aria-hidden="true"></span>طلایی</button>
+              <button type="button" class="swatch-btn" data-finish="black" data-label="مشکی مات" aria-pressed="false"><span class="swatch-dot" style="--c:#232220" aria-hidden="true"></span>مشکی</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" data-pick-station data-pick-label="ست دوش توکار بارانی" data-pick-dest="#contact">افزودن به درخواست مشاوره</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALK 4 -->
+    <section id="walk-4" class="walk" data-section="walk" data-clip="doosh-sink" aria-label="مسیر دوش تا آشپزخانه">
+      <div class="walk-pin">
+        <img class="walk-fallback" src="assets/media/frames/doosh-sink/sm/075.webp" width="450" height="800" alt="" aria-hidden="true" loading="lazy">
+        <div class="walk-hud">
+          <div class="walk-route"><span>دوش ← آشپزخانه</span><span class="walk-step">مسیر ۴ از ۴</span></div>
+          <div class="walk-bar" aria-hidden="true"><span class="walk-bar-fill"></span></div>
+          <p class="walk-caption">از قوس سرویس بیرون می‌آیید و به جزیره آشپزخانه می‌رسید.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 KITCHEN (3D flip card + 3-state switcher) -->
+    <section id="kitchen" class="station is-kitchen" data-section="station" data-back-clip="doosh-sink" aria-labelledby="kitchen-title">
+      <div class="station-pin">
+        <div class="stage-anchor" data-anchor="kitchen" aria-hidden="true">
+          <img class="anchor-fallback" src="assets/media/img/sink-gold-sm.webp" width="720" height="720" alt="" loading="lazy">
+        </div>
+        <div class="station-panel beam-card">
+          <div class="station-kicker"><span class="station-num">۰۵</span><span>آشپزخانه</span></div>
+          <h2 id="kitchen-title" class="station-title">سینک، گاز و هود در یک زبان طراحی</h2>
+          <div id="kitchen-tablist" class="tablist" role="tablist" aria-label="بخش‌های آشپزخانه">
+            <button type="button" role="tab" id="tab-sink" class="tab-btn" data-panel="panel-sink" data-product="0" aria-selected="true" tabindex="0">سینک</button>
+            <button type="button" role="tab" id="tab-hob" class="tab-btn" data-panel="panel-hob" data-product="1" aria-selected="false" tabindex="-1">گاز</button>
+            <button type="button" role="tab" id="tab-hood" class="tab-btn" data-panel="panel-hood" data-product="2" aria-selected="false" tabindex="-1">هود</button>
+          </div>
+          <div class="tab-panels">
+            <div id="panel-sink" class="tab-panel" role="tabpanel" aria-labelledby="tab-sink" data-kitchen-panel="0">
+              <p class="station-desc">سینک چندکاره با سبد ریلی و تخته برش چوبی؛ لگن عمیق ضدخش.</p>
+              <div class="swatch-block">
+                <div class="swatch-caption"><span>روکش فعال:</span> <strong class="swatch-active-name">طلایی برس‌خورده</strong></div>
+                <div class="swatch-group" role="group" aria-label="روکش سینک">
+                  <button type="button" class="swatch-btn" data-finish="gold" data-label="طلایی برس‌خورده" aria-pressed="true"><span class="swatch-dot" style="--c:#c5a258" aria-hidden="true"></span>طلایی</button>
+                  <button type="button" class="swatch-btn" data-finish="silver" data-label="دودی استیل" aria-pressed="false"><span class="swatch-dot" style="--c:#4e5052" aria-hidden="true"></span>دودی</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" data-pick-station data-pick-label="سینک چندکاره آشپزخانه" data-pick-dest="#contact">درخواست مشاوره برای سینک</button>
+            </div>
+            <div id="panel-hob" class="tab-panel" role="tabpanel" aria-labelledby="tab-hob" data-kitchen-panel="1" hidden="until-found">
+              <p class="station-desc">گاز صفحه‌ای پنج‌شعله با شبکه چدن و ولوم‌های فلزی جلو.</p>
+              <div class="swatch-block">
+                <div class="swatch-caption"><span>روکش فعال:</span> <strong class="swatch-active-name">طلایی شامپاینی</strong></div>
+                <div class="swatch-group" role="group" aria-label="روکش گاز">
+                  <button type="button" class="swatch-btn" data-finish="gold" data-label="طلایی شامپاینی" aria-pressed="true"><span class="swatch-dot" style="--c:#cbb082" aria-hidden="true"></span>طلایی</button>
+                  <button type="button" class="swatch-btn" data-finish="black" data-label="مشکی دودی" aria-pressed="false"><span class="swatch-dot" style="--c:#30302e" aria-hidden="true"></span>مشکی</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" data-pick-station data-pick-label="گاز صفحه‌ای پنج‌شعله" data-pick-dest="#contact">درخواست مشاوره برای گاز</button>
+            </div>
+            <div id="panel-hood" class="tab-panel" role="tabpanel" aria-labelledby="tab-hood" data-kitchen-panel="2" hidden="until-found">
+              <p class="station-desc">هود شومینه‌ای کم‌صدا با نور خطی گرم و فیلتر شست‌وشوپذیر.</p>
+              <div class="swatch-block">
+                <div class="swatch-caption"><span>روکش فعال:</span> <strong class="swatch-active-name">طلایی برس‌خورده</strong></div>
+                <div class="swatch-group" role="group" aria-label="روکش هود">
+                  <button type="button" class="swatch-btn" data-finish="gold" data-label="طلایی برس‌خورده" aria-pressed="true"><span class="swatch-dot" style="--c:#c5a258" aria-hidden="true"></span>طلایی</button>
+                  <button type="button" class="swatch-btn" data-finish="silver" data-label="دودی استیل" aria-pressed="false"><span class="swatch-dot" style="--c:#4e5052" aria-hidden="true"></span>دودی</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" data-pick-station data-pick-label="هود شومینه‌ای آشپزخانه" data-pick-dest="#contact">درخواست مشاوره برای هود</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 TOOLS -->
+    <section id="tools" class="page-section" aria-labelledby="tools-title">
+      <div class="wrap">
+        <div class="tools-intro">
+          <div class="station-kicker"><span class="station-num">۰۶</span><span>کانفیگوراتور و پیداکننده</span></div>
+          <h2 id="tools-title" class="station-title">ترکیب شیر و روشویی را بچینید یا از پیداکننده کمک بگیرید</h2>
+          <p>بدون قیمت ساختگی؛ فقط مدل، فرم و روکش را انتخاب کنید و خلاصه آماده مشاوره بگیرید.</p>
+        </div>
+
+        <div class="tools-grid">
+          <div id="configurator" class="tool-panel">
+            <h3>کانفیگوراتور شیر و روشویی</h3>
+            <p class="tool-sub">هر انتخاب کارت خلاصه را زنده به‌روز می‌کند.</p>
+            <div class="cfg-layout">
+              <div>
+                <fieldset class="cfg-group">
+                  <legend>۱. مدل شیر</legend>
+                  <div class="choice-grid">
+                    <button type="button" class="choice-btn" data-cfg-group="faucet" data-cfg-value="شیر پایه بلند مینیمال" aria-pressed="true">پایه بلند مینیمال</button>
+                    <button type="button" class="choice-btn" data-cfg-group="faucet" data-cfg-value="شیر توکار دیواری" aria-pressed="false">توکار دیواری</button>
+                    <button type="button" class="choice-btn" data-cfg-group="faucet" data-cfg-value="شیر اهرمی کوتاه" aria-pressed="false">اهرمی کوتاه</button>
+                  </div>
+                </fieldset>
+                <fieldset class="cfg-group">
+                  <legend>۲. فرم روشویی</legend>
+                  <div class="choice-grid">
+                    <button type="button" class="choice-btn" data-cfg-group="basin" data-cfg-value="روشویی کاسه‌ای بیضی" aria-pressed="true">کاسه‌ای بیضی</button>
+                    <button type="button" class="choice-btn" data-cfg-group="basin" data-cfg-value="روشویی روکار مستطیلی" aria-pressed="false">روکار مستطیلی</button>
+                    <button type="button" class="choice-btn" data-cfg-group="basin" data-cfg-value="روشویی سنگی یکپارچه" aria-pressed="false">سنگی یکپارچه</button>
+                  </div>
+                </fieldset>
+                <fieldset class="cfg-group">
+                  <legend>۳. رنگ و روکش</legend>
+                  <div class="choice-grid">
+                    <button type="button" class="choice-btn" data-cfg-group="finish" data-cfg-value="main" aria-pressed="true"><span class="swatch-dot" style="--c:#9a968e" aria-hidden="true"></span>نیکل برس‌خورده</button>
+                    <button type="button" class="choice-btn" data-cfg-group="finish" data-cfg-value="gold" aria-pressed="false"><span class="swatch-dot" style="--c:#c5a258" aria-hidden="true"></span>طلایی برس‌خورده</button>
+                    <button type="button" class="choice-btn" data-cfg-group="finish" data-cfg-value="black" aria-pressed="false"><span class="swatch-dot" style="--c:#232220" aria-hidden="true"></span>مشکی مات</button>
+                  </div>
+                </fieldset>
+              </div>
+
+              <div class="summary-card beam-card" aria-live="polite">
+                <div class="summary-preview tilt-card" data-tilt>
+                  <img id="cfg-preview-img" src="assets/media/img/washbasin-main-sm.webp" srcset="assets/media/img/washbasin-main-sm.webp 720w, assets/media/img/washbasin-main-lg.webp 1280w" sizes="(min-width: 900px) 320px, 86vw" width="720" height="960" alt="پیش‌نمایش ترکیب انتخاب‌شده" loading="lazy" decoding="async">
+                </div>
+                <dl class="summary-list">
+                  <div class="summary-row"><dt>مدل شیر</dt><dd id="sum-faucet">شیر پایه بلند مینیمال</dd></div>
+                  <div class="summary-row"><dt>فرم روشویی</dt><dd id="sum-basin">روشویی کاسه‌ای بیضی</dd></div>
+                  <div class="summary-row"><dt>رنگ و روکش</dt><dd id="sum-finish">نیکل برس‌خورده</dd></div>
+                  <div class="summary-row"><dt>نکته نصب</dt><dd id="sum-compat">نصب روکار کنار کاسه بدون تخریب دیوار</dd></div>
+                </dl>
+                <p id="sum-note" class="summary-note">پوشش PVD مات؛ مقاوم در برابر لک آب و هماهنگ با سنگ کرم.</p>
+                <div class="summary-actions">
+                  <button type="button" id="cfg-send-btn" class="btn btn-bronze">ارسال برای مشاوره</button>
+                  <button type="button" id="cfg-copy-btn" class="btn btn-outline">کپی خلاصه</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="finder" class="tool-panel">
+            <h3>پیداکننده شیر مناسب</h3>
+            <p class="tool-sub">سه پاسخ کوتاه؛ یک پیشنهاد مشخص.</p>
+            <fieldset class="cfg-group">
+              <legend>فضای نصب</legend>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" data-finder-q="space" data-finder-val="guest" aria-pressed="true">سرویس مهمان</button>
+                <button type="button" class="choice-btn" data-finder-q="space" data-finder-val="master" aria-pressed="false">حمام مستر</button>
+                <button type="button" class="choice-btn" data-finder-q="space" data-finder-val="kitchen" aria-pressed="false">آشپزخانه</button>
+              </div>
+            </fieldset>
+            <fieldset class="cfg-group">
+              <legend>تم رنگی فضا</legend>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" data-finder-q="style" data-finder-val="warm" aria-pressed="true">کرم و مینیمال</button>
+                <button type="button" class="choice-btn" data-finder-q="style" data-finder-val="gold" aria-pressed="false">گرم و طلایی</button>
+                <button type="button" class="choice-btn" data-finder-q="style" data-finder-val="dark" aria-pressed="false">تیره و کنتراست</button>
+              </div>
+            </fieldset>
+            <fieldset class="cfg-group">
+              <legend>اولویت اصلی</legend>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" data-finder-q="priority" data-finder-val="clean" aria-pressed="true">نظافت آسان</button>
+                <button type="button" class="choice-btn" data-finder-q="priority" data-finder-val="water" aria-pressed="false">صرفه‌جویی آب</button>
+                <button type="button" class="choice-btn" data-finder-q="priority" data-finder-val="focal" aria-pressed="false">جلوه معماری</button>
+              </div>
+            </fieldset>
+            <div class="finder-result beam-card" aria-live="polite">
+              <div class="finder-thumb"><img id="finder-img" src="assets/media/img/washbasin-main-sm.webp" width="720" height="960" alt="پیشنهاد پیداکننده شیر" loading="lazy" decoding="async"></div>
+              <div class="finder-body">
+                <span class="finder-tag">پیشنهاد نمایشگاه</span>
+                <strong id="finder-title" class="finder-name">شیر اهرمی کوتاه — نیکل برس‌خورده</strong>
+                <p id="finder-reason" class="finder-reason">تناسب ارتفاع با کاسه روشویی و نظافت سریع روزمره.</p>
+                <button type="button" id="finder-apply-btn" class="btn btn-outline finder-apply">اعمال روی کانفیگوراتور</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 CONTACT -->
+    <section id="contact" class="page-section is-sand" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div class="contact-grid">
+          <div class="contact-visual">
+            <div class="station-kicker"><span class="station-num">۰۷</span><span>میز مشاوره و نمونه متریال</span></div>
+            <h2 id="contact-title" class="station-title">بررسی حضوری رنگ، بافت و نقشه لوله‌کشی</h2>
+            <p class="station-desc">در نسخه اصلی، نمونه سنگ و روکش شیرآلات را کنار هم می‌بینید و زمان بازدید پروژه را هماهنگ می‌کنید.</p>
+            <div class="contact-photo tilt-card" data-tilt>
+              <img src="assets/media/img/tamaas-sm.webp" srcset="assets/media/img/tamaas-sm.webp 720w, assets/media/img/tamaas-lg.webp 1280w" sizes="(min-width: 900px) 44vw, 94vw" width="720" height="960" alt="میز مشاوره با نمونه‌های سنگ و رنگ در نمایشگاه" loading="lazy" decoding="async">
+            </div>
+            <div class="contact-meta">
+              <div class="meta-tile"><div class="meta-tile-label">موقعیت (نمایشی)</div><div class="meta-tile-val">تهران، محدوده فرشته</div></div>
+              <div class="meta-tile"><div class="meta-tile-label">ساعات بازدید (نمایشی)</div><div class="meta-tile-val">شنبه تا پنجشنبه، ۱۰ تا ۱۹</div></div>
+            </div>
+          </div>
+
+          <div class="contact-form-card">
+            <h3>هماهنگی مشاوره پروژه</h3>
+            <p class="tool-sub">ترکیب کانفیگوراتور خودکار در کادر توضیحات قرار می‌گیرد.</p>
+            <form id="visit-form" class="form-grid" novalidate>
+              <div class="field">
+                <label for="contact-name">نام و نام خانوادگی</label>
+                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="مثلاً: آرش رضایی" required>
+                <span id="err-name" class="field-error" role="alert"></span>
+              </div>
+              <div class="field">
+                <label for="contact-project">نوع پروژه یا راه ارتباطی</label>
+                <input id="contact-project" name="project" type="text" placeholder="مثلاً: بازسازی واحد — هماهنگی در واتساپ" required>
+                <span id="err-project" class="field-error" role="alert"></span>
+              </div>
+              <div class="field">
+                <label for="contact-notes">محصولات انتخابی و توضیحات</label>
+                <textarea id="contact-notes" name="notes" rows="4" placeholder="مدل‌ها یا روکش‌های مدنظر..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">ثبت درخواست بازدید (دمو)</button>
+              <div id="form-status" class="form-status" role="status" hidden></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>تأسیسات آریا (دمو) — نمایشگاه سه‌بعدی تجهیزات ساختمانی</span>
+      <span>نسخه نمایشی؛ بدون قیمت</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
+  <script src="assets/js/app.bundle.js" defer></script>
+</body>
+</html>
