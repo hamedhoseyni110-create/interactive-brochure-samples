@@ -21,6 +21,7 @@
     /* ---------- فیلم ---------- */
     #film-wrap { position: fixed; z-index: 0; background: #f6f4ef; contain: layout style paint; }
     #stage { display: block; width: 100%; height: 100%; object-fit: cover; background: #f6f4ef; }
+    #stage-canvas { display: block; width: 100%; height: 100%; background: #f6f4ef; }
     #film-fade {
       position: absolute; left: 0; right: 0; bottom: 0; height: 90px;
       background: linear-gradient(to bottom, rgba(246,244,239,0), #f6f4ef);
@@ -1322,11 +1323,108 @@
 
     /* ---------- فیلم ویدیویی (نسخه‌ی زنده — اسکراب با currentTime) ---------- */
     const video = document.getElementById('stage');
+    /* موبایل: سکانس فریم روی canvas به‌جای اسکراب ویدیو (رفع لگ پرش currentTime — ۲۰۲۶-۱۲-۱۲)
+       دسکتاپ همان فیلم قبلی می‌ماند. فریم اول فوری، بقیه پیش‌بارگذاری تدریجی. */
+    let USE_FRAMES = IS_MOBILE;
+    const FRAME_COUNT = 140;
+    const frameImgs = new Array(FRAME_COUNT);
+    const frameLoaded = new Array(FRAME_COUNT).fill(false);
+    let framesLoadedCount = 0;
+    let desiredFrameIdx = 0;
+    let drawnFrameIdx = -1;
+    let stageCanvas = null, stageCtx = null;
+    function frameSrc(i) { return './frames-mobile/f-' + String(i + 1).padStart(3, '0') + '.webp'; }
+    function drawFrameCover(img) {
+      if (!stageCtx || !img || !img.naturalWidth) return;
+      const cw = stageCanvas.width, ch = stageCanvas.height;
+      const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      stageCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+    }
+    function nearestLoadedFrame(idx) {
+      if (frameLoaded[idx]) return idx;
+      for (let d = 1; d < FRAME_COUNT; d++) {
+        if (idx - d >= 0 && frameLoaded[idx - d]) return idx - d;
+        if (idx + d < FRAME_COUNT && frameLoaded[idx + d]) return idx + d;
+      }
+      return -1;
+    }
+    function paintDesiredFrame() {
+      const idx = nearestLoadedFrame(desiredFrameIdx);
+      if (idx < 0 || idx === drawnFrameIdx) return;
+      drawnFrameIdx = idx;
+      drawFrameCover(frameImgs[idx]);
+    }
+    function sizeStageCanvas() {
+      if (!stageCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(stageCanvas.clientWidth * dpr));
+      const h = Math.max(1, Math.round(stageCanvas.clientHeight * dpr));
+      if (stageCanvas.width !== w || stageCanvas.height !== h) {
+        stageCanvas.width = w; stageCanvas.height = h;
+        drawnFrameIdx = -1;
+        paintDesiredFrame();
+      }
+    }
+    const frameQueue = [];
+    let frameInFlight = 0;
+    function pumpFrameQueue() {
+      while (frameInFlight < 6 && frameQueue.length) {
+        const i = frameQueue.shift();
+        if (frameLoaded[i] || frameImgs[i]) continue;
+        frameInFlight++;
+        const img = new Image();
+        frameImgs[i] = img;
+        img.onload = function () {
+          frameInFlight--;
+          frameLoaded[i] = true;
+          framesLoadedCount++;
+          if (Math.abs(i - desiredFrameIdx) < Math.abs(drawnFrameIdx - desiredFrameIdx) || drawnFrameIdx < 0) paintDesiredFrame();
+          pumpFrameQueue();
+        };
+        img.onerror = function () {
+          frameInFlight--;
+          frameImgs[i] = null;
+          if (i === 0 && framesLoadedCount === 0) fallbackToVideo();
+          pumpFrameQueue();
+        };
+        img.src = frameSrc(i);
+      }
+    }
+    function startFramePreload() {
+      /* اول فریم‌های آغازین، بعد بقیه به ترتیب؛ اسکرول کاربر اولویت را جابه‌جا می‌کند */
+      for (let i = 0; i < FRAME_COUNT; i++) frameQueue.push(i);
+      pumpFrameQueue();
+    }
+    function prioritizeFramesAround(idx) {
+      /* فریم‌های نزدیک به موقعیت فعلی اسکرول جلو بیفتند */
+      frameQueue.sort(function (a, b) { return Math.abs(a - idx) - Math.abs(b - idx); });
+    }
+    function fallbackToVideo() {
+      if (!USE_FRAMES) return;
+      USE_FRAMES = false;
+      if (stageCanvas) stageCanvas.style.display = 'none';
+      video.style.display = '';
+      video.src = './film-mobile.mp4';
+      try { video.load(); } catch (e) { /* ignore */ }
+    }
+    if (USE_FRAMES) {
+      stageCanvas = document.createElement('canvas');
+      stageCanvas.id = 'stage-canvas';
+      stageCtx = stageCanvas.getContext('2d');
+      const wrap0 = document.getElementById('film-wrap');
+      wrap0.insertBefore(stageCanvas, document.getElementById('film-fade'));
+      video.style.display = 'none';
+      video.removeAttribute('poster');
+      sizeStageCanvas();
+      window.addEventListener('resize', sizeStageCanvas);
+      startFramePreload();
+    }
     /* دسکتاپ، موبایل و حالت Desktop Site گوشی همگی از نسخه‌ی باکیفیت ۱۲۸۰×۷۲۰ بدون B-frame استفاده می‌کنند؛
        فقط در حالت Save-Data / 2G یا خطای لود، به‌صورت خودکار روی film-mobile.mp4 می‌افتد تا لود سریع حفظ شود. */
     const PREFER_LITE = !!(navigator.connection && (navigator.connection.saveData || navigator.connection.effectiveType === '2g'));
     let triedFallbackVideo = PREFER_LITE;
-    video.src = PREFER_LITE ? './film-mobile.mp4' : './film-desktop.mp4';
+    if (!USE_FRAMES) video.src = PREFER_LITE ? './film-mobile.mp4' : './film-desktop.mp4';
     let videoFailed = false;
     const filmWrap = document.getElementById('film-wrap');
     const cardEl = document.getElementById('card');
@@ -1434,6 +1532,12 @@
       return -1;
     }
     function scrubTo(filmProgress) {
+      if (USE_FRAMES) {
+        desiredFrameIdx = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(filmProgress * (FRAME_COUNT - 1))));
+        prioritizeFramesAround(desiredFrameIdx);
+        paintDesiredFrame();
+        return;
+      }
       if (!videoReady || video.error || !Number.isFinite(video.duration)) return;
       desiredTime = snapToFrame(filmProgress * videoDuration);
       processScrub();
@@ -2644,6 +2748,13 @@
       /* صبر کن تا ویدیو آماده‌ی پخش شود (loadeddata یعنی readyState ‏≥ ۲) —
          سقف سخت ۵ ثانیه تا روی سافاری موبایل قفل نکند */
       const ready = new Promise(function (resolve) {
+        if (USE_FRAMES) {
+          const check = setInterval(function () {
+            if (!USE_FRAMES || framesLoadedCount >= 12) { clearInterval(check); resolve(); }
+          }, 100);
+          setTimeout(function () { clearInterval(check); resolve(); }, 5000);
+          return;
+        }
         let done = false;
         const onBootProgress = function () { if (bufferedEnough()) finish(); };
         const onBootError = function () { if (videoFailed) finish(); };
@@ -2673,6 +2784,12 @@
       /* نوار لودر را با میزان بافر ویدیو جلو ببر */
       const tick = setInterval(function () {
         let pct = 0;
+        if (USE_FRAMES) {
+          pct = Math.round((framesLoadedCount / FRAME_COUNT) * 100);
+          if (framesLoadedCount > 0) pct = Math.max(pct, 20);
+          updateLoaderUI(Math.min(99, pct), 100, t('loadingFilm'));
+          return;
+        }
         try {
           if (video.buffered.length > 0) pct = Math.round((video.buffered.end(0) / videoDuration) * 100);
         } catch (e) { /* ignore */ }
@@ -2684,11 +2801,16 @@
       await ready;
       clearInterval(tick);
       /* تایم‌اوت ≠ آمادگی: اگر فیلم واقعاً لود نشده، حالت degraded واضح نشان بده، نه «آماده است» */
-      const filmOK = !videoFailed && !video.error && video.readyState >= 2;
+      const filmOK = USE_FRAMES ? framesLoadedCount > 0 : (!videoFailed && !video.error && video.readyState >= 2);
       if (filmOK) {
-        if (Number.isFinite(video.duration)) videoDuration = video.duration;
-        updateVideoReady();
-        try { video.currentTime = 0; } catch (e) { /* ignore */ }
+        if (!USE_FRAMES) {
+          if (Number.isFinite(video.duration)) videoDuration = video.duration;
+          updateVideoReady();
+          try { video.currentTime = 0; } catch (e) { /* ignore */ }
+        } else {
+          sizeStageCanvas();
+          paintDesiredFrame();
+        }
         currentFrame = 0;
         updateLoaderUI(100, 100, t('readyLabel'));
       } else {
