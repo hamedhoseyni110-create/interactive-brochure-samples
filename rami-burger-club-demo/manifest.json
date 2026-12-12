@@ -1,0 +1,21 @@
+{
+  "name": "رامی برگر | سفارش سر میز و باشگاه مشتریان",
+  "short_name": "رامی برگر",
+  "description": "منوی دیجیتال، سفارش سریع سر میز و کیف پول باشگاه مشتریان رامی برگر",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "fa",
+  "theme_color": "#DB001C",
+  "background_color": "#FAF6F0",
+  "icons": [
+    {
+      "src": "./images/burger.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

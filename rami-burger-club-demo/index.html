@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>رامی برگر | سفارش سر میز و باشگاه مشتریان</title>
+
+  <!-- تنظیمات PWA برای اندروید و آیفون -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#DB001C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="رامی برگر" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23DB001C'/%3E%3Cpath d='M110 235h292a22 22 0 0 0 22-22c0-74-84-126-168-126S88 139 88 213a22 22 0 0 0 22 22Z' fill='%23FDE68A'/%3E%3Crect x='92' y='262' width='328' height='36' rx='18' fill='%23FAF6F0'/%3E%3Cpath d='M124 328h264a34 34 0 0 1 34 34v18H90v-18a34 34 0 0 1 34-34Z' fill='%23FCD34D'/%3E%3C/svg%3E" />
+
+  <!-- فونت وزیرمتن از CDN -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+  <style>
+    :root {
+      --primary: #DB001C;
+      --primary-dark: #A80015;
+      --primary-soft: rgba(219, 0, 28, 0.10);
+      --bg-cream: #FAF6F0;
+      --surface: #FFFFFF;
+      --surface-alt: #F3ECE2;
+      --text-main: #1E1916;
+      --text-muted: #6B5E55;
+      --border: #E6DDD0;
+      --success: #15803D;
+      --success-soft: #DCFCE7;
+      --warning: #B45309;
+      --warning-soft: #FEF3C7;
+      --shadow-sm: 0 2px 8px rgba(30, 25, 22, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 25, 22, 0.12);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #EFE9E0;
+      color: var(--text-main);
+      line-height: 1.6;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      position: relative;
+      padding-bottom: 148px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    /* هدر چسبان */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 246, 240, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(219, 0, 28, 0.25);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .table-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(219, 0, 28, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    /* بنر خوش‌آمد دعوت و بنر نصب PWA */
+    .referral-banner, .install-promo-banner {
+      margin: 12px 16px 0;
+      background: linear-gradient(135deg, #1E1916 0%, #362C27 100%);
+      color: #FAF6F0;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .install-promo-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, #8F0012 100%);
+      box-shadow: 0 6px 18px rgba(219, 0, 28, 0.25);
+    }
+
+    .referral-banner strong, .install-promo-banner strong {
+      color: #FDE047;
+    }
+
+    .btn-install-mini {
+      background: #FFFFFF;
+      color: var(--primary);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* تب‌های دسته‌بندی منو */
+    .categories-bar {
+      position: sticky;
+      top: 67px;
+      z-index: 25;
+      background: var(--bg-cream);
+      padding: 12px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .categories-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .cat-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(219, 0, 28, 0.24);
+    }
+
+    .view-section {
+      display: none;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .menu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .food-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .food-thumb {
+      width: 92px;
+      height: 92px;
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .food-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .food-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .food-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .food-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .food-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .food-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .btn-add {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 40px;
+    }
+
+    .btn-add:active {
+      transform: scale(0.97);
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-val {
+      font-size: 15px;
+      font-weight: 800;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* نوار شناور سبد خرید */
+    .floating-cart-bar {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 448px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(219, 0, 28, 0.35);
+      z-index: 35;
+      cursor: pointer;
+    }
+
+    .floating-cart-bar.visible {
+      display: flex;
+    }
+
+    .cart-count-pill {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    /* ناوبری پایین */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 66px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 40;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 46px;
+      background: var(--surface-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-cream);
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .wallet-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #9E0014 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(219, 0, 28, 0.25);
+    }
+
+    .wallet-balance {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 6px 0;
+    }
+
+    .referral-box {
+      background: var(--surface-alt);
+      border: 1.5px dashed var(--primary);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0;
+    }
+
+    .ref-code-text {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--primary);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .status-new {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .status-preparing {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .status-delivered {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* باکس نصب اپلیکیشن پس از پرداخت */
+    .pwa-install-card {
+      background: linear-gradient(135deg, #1E1916 0%, #2F2621 100%);
+      color: #FAF6F0;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 12px;
+      border: 1.5px solid #FBBF24;
+    }
+
+    .pwa-install-card h4 {
+      color: #FDE047;
+      font-size: 15.5px;
+      margin-bottom: 6px;
+    }
+
+    .ios-guide-box {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12.5px;
+      margin-top: 10px;
+      line-height: 1.7;
+    }
+
+    /* شبکه کارت‌های QR میزها در پنل فروشنده */
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .qr-table-card {
+      background: #FFFFFF;
+      border: 2px solid var(--text-main);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .qr-table-card .qr-store {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .qr-table-card .qr-num {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .qr-table-card svg {
+      width: 132px;
+      height: 132px;
+      display: block;
+      margin: 0 auto 8px;
+    }
+
+    .qr-table-card .qr-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .qr-grid.qr-single-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .qr-table-card.qr-store-card {
+      padding: 24px 18px;
+      max-width: 340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .qr-table-card.qr-store-card .qr-store {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .qr-table-card.qr-store-card .qr-num {
+      font-size: 17px;
+      margin-bottom: 14px;
+    }
+
+    .qr-table-card.qr-store-card svg {
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 14px;
+    }
+
+    .qr-table-card.qr-store-card .qr-hint {
+      font-size: 13px;
+    }
+
+    /* باکس کد تحویل ۳ رقمی برای سفارش بیرون‌بر */
+    .pickup-code-box {
+      background: var(--primary-soft);
+      border: 2px dashed var(--primary);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      margin: 10px 0 12px;
+      text-align: center;
+    }
+
+    .pickup-code-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pickup-code-value {
+      font-size: 44px;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: 6px;
+      line-height: 1.25;
+      margin: 4px 0;
+    }
+
+    .pickup-code-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* مودال */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 25, 22, 0.58);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-alt);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 14px;
+    }
+
+    .summary-row.total {
+      border-top: 1px dashed var(--border);
+      margin-top: 8px;
+      padding-top: 12px;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .wallet-toggle-box {
+      background: var(--success-soft);
+      border: 1px solid rgba(21, 128, 61, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .demo-otp-hint {
+      background: var(--warning-soft);
+      color: var(--warning);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #1E1916;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    .ltr-num {
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* استایل اختصاصی چاپ کارت‌های QR میزها */
+    @media print {
+      body {
+        background: #fff;
+      }
+      .app-shell {
+        max-width: 100%;
+        box-shadow: none;
+        padding-bottom: 0;
+      }
+      .app-header, .bottom-nav, .floating-cart-bar, .no-print, .referral-banner, .install-promo-banner {
+        display: none !important;
+      }
+      .view-section {
+        display: none !important;
+      }
+      #viewAdmin {
+        display: block !important;
+        padding: 0;
+      }
+      .qr-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .qr-grid.qr-single-grid {
+        grid-template-columns: 1fr;
+      }
+      .qr-table-card.qr-store-card {
+        max-width: 420px;
+        padding: 32px 24px;
+      }
+      .qr-table-card.qr-store-card svg {
+        width: 280px;
+        height: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- هدر برند و شماره میز -->
+    <header class="app-header">
+      <div class="brand-box">
+        <div class="brand-logo" id="brandLogoBox" aria-hidden="true"></div>
+        <div>
+          <div class="brand-title" id="brandNameEl">رامی برگر</div>
+          <div class="brand-subtitle" id="brandTaglineEl">سفارش سریع سر میز و باشگاه مشتریان</div>
+        </div>
+      </div>
+      <button type="button" class="table-badge" id="tableBadgeBtn" title="تغییر شماره میز">
+        <span id="tableBadgeText">میز ۱</span>
+      </button>
+    </header>
+
+    <!-- بنر فعال بودن کد دعوت از لینک -->
+    <div id="referralBanner" class="referral-banner" style="display:none;"></div>
+
+    <!-- بنر پیشنهاد نصب اپلیکیشن برای مشتریان خریدکرده -->
+    <div id="installPromoBanner" class="install-promo-banner" style="display:none;"></div>
+
+    <!-- نمای ۱: منوی دیجیتال -->
+    <main id="viewMenu" class="view-section active">
+      <div class="categories-bar" id="categoriesBar"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </main>
+
+    <!-- نمای ۲: باشگاه مشتریان و کیف پول -->
+    <section id="viewClub" class="view-section">
+      <div id="clubContent"></div>
+    </section>
+
+    <!-- نمای ۳: پنل فروشنده / صندوق و چاپگر QR -->
+    <section id="viewAdmin" class="view-section">
+      <div id="adminContent"></div>
+    </section>
+
+    <!-- نوار شناور سبد خرید -->
+    <div id="floatingCartBar" class="floating-cart-bar" role="button" tabindex="0">
+      <div>
+        <span class="cart-count-pill" id="cartCountPill">۰ مورد</span>
+        <strong>مشاهده و ثبت سفارش</strong>
+      </div>
+      <div id="cartBarTotal" style="font-weight:900;">۰ تومان</div>
+    </div>
+
+    <!-- ناوبری پایین -->
+    <nav class="bottom-nav" aria-label="منوی اصلی">
+      <button type="button" class="nav-item active" data-target="viewMenu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11h18M4 11a8 8 0 0 1 16 0M4 15h16a1 1 0 0 1 1 1v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1a1 1 0 0 1 1-1Z"/></svg>
+        <span>منوی غذا</span>
+      </button>
+      <button type="button" class="nav-item" data-target="viewClub">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M16 13h.01M3 10h18"/></svg>
+        <span>کیف پول و دعوت</span>
+      </button>
+      <button type="button" class="nav-item" data-target="viewAdmin">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>
+        <span>پنل فروشنده</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- مودال سبد خرید، احراز هویت و پرداخت -->
+  <div id="checkoutModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <strong id="modalTitle" style="font-size:17px;">سبد خرید شما</strong>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="بستن">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- اعلان -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    /* =========================================================================
+       ۱. بلوک تنظیمات وایت‌لیبل (WHITE-LABEL STORE CONFIG)
+       برای فروش به هر کافه یا رستوران جدید، فقط همین بخش را تغییر دهید.
+       ========================================================================= */
+    const STORE_CONFIG = {
+      storeId: 'rami_burger_isfahan_v2',
+      storeName: 'رامی برگر',
+      tagline: 'سفارش سریع سر میز و باشگاه مشتریان',
+      city: 'اصفهان',
+      primaryColor: '#DB001C',
+      primaryDarkColor: '#A80015',
+      creamBackground: '#FAF6F0',
+      orderMode: 'takeaway', // مقادیر مجاز: 'takeaway' برای بیرون‌بر و 'dinein' برای سالن‌دار
+      defaultTable: '۱',
+      vendorPin: '1234',
+      defaultCashbackPercent: 5, // درصد برگشت به کیف پول در هر خرید
+      defaultReferralReward: 30000, // پاداش دعوت دوست به تومان (برای هر نفر)
+      appInstallBonus: 20000, // هدیه نصب اپلیکیشن PWA روی گوشی به تومان (خوانده‌شده از کانفیگ)
+
+      logoSvg: `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11h16a1 1 0 0 0 1-1c0-3.5-4-6-9-6s-9 2.5-9 6a1 1 0 0 0 1 1Z"/>
+          <path d="M3 15h18"/>
+          <path d="M5 18h14a2 2 0 0 0 2-2v-1H3v1a2 2 0 0 0 2 2Z"/>
+        </svg>
+      `,
+
+      categories: [
+        { id: 'all', title: 'همه موارد' },
+        { id: 'burger', title: 'برگر' },
+        { id: 'hotdog', title: 'هات‌داگ' },
+        { id: 'fries', title: 'سیب‌زمینی' },
+        { id: 'drink', title: 'نوشیدنی' }
+      ],
+
+      menuItems: [
+        {
+          id: 'classic-burger',
+          category: 'burger',
+          name: 'برگر کلاسیک رامی',
+          desc: '۱۵۰ گرم گوشت تازه راسته گوساله، کاهو، گوجه، خیارشور، سس مخصوص رامی',
+          price: 185000,
+          image: './images/burger.jpg'
+        },
+        {
+          id: 'cheeseburger',
+          category: 'burger',
+          name: 'چیزبرگر ویژه',
+          desc: 'برگر دست‌ساز ذغالی با دو ورق پنیر گودا و چدار ذوب‌شده و پیاز کاراملی',
+          price: 215000,
+          image: './images/burger.jpg'
+        },
+        {
+          id: 'double-burger',
+          category: 'burger',
+          name: 'دبل برگر غول‌پیکر',
+          desc: '۳۰۰ گرم گوشت خالص، دوبل پنیر چدار، سس دودی و قارچ طعم‌دار',
+          price: 295000,
+          image: './images/burger.jpg'
+        },
+        {
+          id: 'royal-hotdog',
+          category: 'hotdog',
+          name: 'هات‌داگ تنوری',
+          desc: 'هات‌داگ پنیری گریل‌شده، قارچ و پنیر فراوان، چیپس خلالی و سس خردل عسلی',
+          price: 165000,
+          image: './images/hotdog.jpg'
+        },
+        {
+          id: 'french-fries',
+          category: 'fries',
+          name: 'سیب‌زمینی سرخ‌کرده',
+          desc: 'سیب‌زمینی خلالی طلایی و ترد با ادویه مخصوص رامی برگر و سس کچاپ',
+          price: 85000,
+          image: './images/fries.jpg'
+        },
+        {
+          id: 'soft-drink',
+          category: 'drink',
+          name: 'نوشابه قوطی خنک',
+          desc: 'نوشابه مشکی، پرتقالی یا لیمویی تگری (۳۳۰ میلی‌لیتر)',
+          price: 35000,
+          image: './images/cola.jpg'
+        }
+      ]
+    };
+
+    function makeFoodIllustration(colorA, colorB, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${colorA}"/>
+            <stop offset="100%" stop-color="${colorB}"/>
+          </linearGradient>
+        </defs>
+        <rect width="200" height="200" rx="28" fill="url(#g)"/>
+        <circle cx="100" cy="86" r="44" fill="rgba(255,255,255,0.18)"/>
+        <path d="M62 92h76a6 6 0 0 0 6-6c0-18-19-30-44-30S56 68 56 86a6 6 0 0 0 6 6Z" fill="#FDE68A"/>
+        <rect x="54" y="98" width="92" height="14" rx="7" fill="#451A03"/>
+        <path d="M60 118h80a8 8 0 0 1 8 8v4H52v-4a8 8 0 0 1 8-8Z" fill="#FCD34D"/>
+        <text x="100" y="164" font-family="Tahoma, sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    /* =========================================================================
+       ۲. ابزارهای کمکی فارسی‌سازی، امنیت ورودی و فرمت تومان
+       ========================================================================= */
+    const PersianUtils = {
+      toFaDigits(input) {
+        const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        return String(input ?? '').replace(/\d/g, d => faDigits[Number(d)]);
+      },
+      toEnDigits(input) {
+        return String(input ?? '')
+          .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+          .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      },
+      formatToman(amount) {
+        const num = Math.max(0, Math.round(Number(amount) || 0));
+        return this.toFaDigits(num.toLocaleString('en-US')) + ' تومان';
+      },
+      sanitizeText(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str ?? '').trim();
+        return div.innerHTML;
+      },
+      normalizeMobile(raw) {
+        const digits = this.toEnDigits(raw).replace(/\D/g, '');
+        if (/^09\d{9}$/.test(digits)) return digits;
+        if (/^9\d{9}$/.test(digits)) return '0' + digits;
+        return null;
+      }
+    };
+
+    /* =========================================================================
+       ۳. موتور استاندارد تولید QR Code (خالص و بدون کتابخانه خارجی - Version 2-L)
+       برای تولید QR کاملاً قابل اسکن با دوربین گوشی در پنل فروشنده
+       ========================================================================= */
+    const MiniQR = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let v = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = v;
+        LOG[v] = i;
+        v <<= 1;
+        if (v & 256) v ^= 285;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsGenPoly(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], coef);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // انتخاب نسخه متناسب با طول لینک (Version 2 تا 4، سطح تصحیح خطا L)
+      const VERSIONS = [
+        { ver: 2, size: 25, dataCap: 34, ecLen: 10, align: [6, 18] },
+        { ver: 3, size: 29, dataCap: 55, ecLen: 15, align: [6, 22] },
+        { ver: 4, size: 33, dataCap: 80, ecLen: 20, align: [6, 26] },
+        { ver: 5, size: 37, dataCap: 108, ecLen: 26, align: [6, 30] }
+      ];
+
+      function generateMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        const spec = VERSIONS.find(s => bytes.length + 2 <= s.dataCap) || VERSIONS[VERSIONS.length - 1];
+        const maxBytes = spec.dataCap - 2;
+        const payload = bytes.slice(0, maxBytes);
+
+        // ساخت جریان بیت‌ها (Byte mode = 0100)
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(payload.length, 8);
+        payload.forEach(b => pushBits(b, 8));
+        pushBits(0, Math.min(4, spec.dataCap * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = new Uint8Array(spec.dataCap);
+        for (let i = 0; i < bits.length / 8; i++) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+          dataBytes[i] = b;
+        }
+        const pads = [0xec, 0x11];
+        for (let i = bits.length / 8, p = 0; i < spec.dataCap; i++, p++) {
+          dataBytes[i] = pads[p % 2];
+        }
+
+        const ecBytes = rsEncode(dataBytes, spec.ecLen);
+        const allBytes = new Uint8Array(dataBytes.length + ecBytes.length);
+        allBytes.set(dataBytes);
+        allBytes.set(ecBytes, dataBytes.length);
+
+        const N = spec.size;
+        const grid = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+        const reserved = Array.from({ length: N }, () => new Uint8Array(N));
+
+        const setMod = (r, c, val, isRes = true) => {
+          if (r >= 0 && r < N && c >= 0 && c < N) {
+            grid[r][c] = val ? 1 : 0;
+            if (isRes) reserved[r][c] = 1;
+          }
+        };
+
+        // الگوهای موقعیت‌یاب (Finder Patterns)
+        const drawFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const dark = inside && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+              setMod(r0 + r, c0 + c, dark ? 1 : 0, true);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, N - 7);
+        drawFinder(N - 7, 0);
+
+        // الگوی هم‌ترازی (Alignment Pattern)
+        const ac = spec.align[1];
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            const dark = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+            setMod(ac + r, ac + c, dark ? 1 : 0, true);
+          }
+        }
+
+        // خطوط زمان‌بندی (Timing Patterns)
+        for (let i = 8; i < N - 8; i++) {
+          setMod(6, i, i % 2 === 0 ? 1 : 0, true);
+          setMod(i, 6, i % 2 === 0 ? 1 : 0, true);
+        }
+
+        // رزرو ناحیه فرمت و نقطه تیره ثابت
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            reserved[8][i] = 1;
+            reserved[i][8] = 1;
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          reserved[8][N - 1 - i] = 1;
+          reserved[N - 1 - i][8] = 1;
+        }
+        setMod(N - 8, 8, 1, true);
+
+        // چیدمان زیگزاگی داده‌ها + ماسک 0 ((r + c) % 2 === 0)
+        let bitIdx = 0;
+        const totalBits = allBytes.length * 8;
+        let up = true;
+        for (let col = N - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < N; step++) {
+            const r = up ? N - 1 - step : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!reserved[r][c]) {
+                let bit = 0;
+                if (bitIdx < totalBits) {
+                  bit = (allBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                if ((r + c) % 2 === 0) bit ^= 1;
+                grid[r][c] = bit;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // اطلاعات فرمت برای سطح تصحیح L و ماسک 0: 111011111000100 (0x77C4)
+        const fmt = 0x77c4;
+        for (let i = 0; i < 6; i++) setMod(8, i, (fmt >> (14 - i)) & 1, true);
+        setMod(8, 7, (fmt >> 8) & 1, true);
+        setMod(8, 8, (fmt >> 7) & 1, true);
+        setMod(7, 8, (fmt >> 6) & 1, true);
+        for (let i = 0; i < 6; i++) setMod(5 - i, 8, (fmt >> (5 - i)) & 1, true);
+
+        for (let i = 0; i < 8; i++) setMod(8, N - 1 - i, (fmt >> i) & 1, true);
+        for (let i = 0; i < 7; i++) setMod(N - 7 + i, 8, (fmt >> (14 - i)) & 1, true);
+
+        return grid;
+      }
+
+      function toSvgString(text, darkColor = '#1E1916') {
+        const matrix = generateMatrix(text);
+        const n = matrix.length;
+        const quiet = 2;
+        const total = n + quiet * 2;
+        let rects = '';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (matrix[r][c] === 1) {
+              rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="${darkColor}"/>`;
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#FFFFFF"/>${rects}</svg>`;
+      }
+
+      return { toSvgString };
+    })();
+
+    /* =========================================================================
+       ۴. لایه ذخیره‌سازی داده (Demo LocalStorage / آماده اتصال به API)
+       ========================================================================= */
+    const StorageService = {
+      key: `qr_loyalty_db_${STORE_CONFIG.storeId}`,
+
+      getDefaultState() {
+        return {
+          settings: {
+            cashbackPercent: STORE_CONFIG.defaultCashbackPercent,
+            referralReward: STORE_CONFIG.defaultReferralReward
+          },
+          // ساختار مشتریان: { [mobile]: { mobile, walletBalance, referralCode, referredBy, hasCompletedFirstOrder, hasClaimedInstallBonus, createdAt } }
+          customers: {},
+          orders: [],
+          session: {
+            currentUserMobile: null,
+            activeReferralCode: null
+          }
+        };
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.key);
+          if (!raw) return this.getDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...this.getDefaultState(),
+            ...parsed,
+            settings: { ...this.getDefaultState().settings, ...(parsed.settings || {}) },
+            session: { ...this.getDefaultState().session, ...(parsed.session || {}) }
+          };
+        } catch (e) {
+          return this.getDefaultState();
+        }
+      },
+
+      save(state) {
+        localStorage.setItem(this.key, JSON.stringify(state));
+      }
+    };
+
+    /* =========================================================================
+       ۵. وضعیت برنامه، PWA Install Prompt و پارامترهای URL
+       ========================================================================= */
+    let db = StorageService.load();
+    let activeCategory = 'all';
+    let cart = {};
+    let currentTable = STORE_CONFIG.defaultTable;
+    const isTakeawayMode = () => STORE_CONFIG.orderMode === 'takeaway';
+    let isVendorAuthenticated = false;
+    let checkoutStep = 'cart';
+    let pendingAuthMobile = '';
+    let generatedDemoOtp = '';
+    let useWalletInCheckout = true;
+    let lastCompletedOrder = null;
+    let qrTableCount = 6; // تعداد پیش‌فرض میزها در تولیدکننده QR
+
+    // مدیریت رویداد نصب PWA
+    let deferredInstallPrompt = null;
+    const isStandaloneApp = () =>
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIosDevice = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      applyWhiteLabelTheme();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      claimInstallBonusIfEligible();
+      applyWhiteLabelTheme();
+    });
+
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function parseUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const rawTable = params.get('table');
+      if (rawTable) {
+        const cleanTable = PersianUtils.sanitizeText(PersianUtils.toFaDigits(rawTable)).slice(0, 12);
+        if (cleanTable) currentTable = cleanTable;
+      }
+
+      const refParam = params.get('ref');
+      if (refParam) {
+        const cleanRef = PersianUtils.toEnDigits(refParam).trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (cleanRef) {
+          db.session.activeReferralCode = cleanRef;
+          StorageService.save(db);
+        }
+      }
+    }
+
+    /* =========================================================================
+       ۶. منطق باشگاه مشتریان، پاداش نصب اپلیکیشن و دعوت دوست
+       ========================================================================= */
+    function generateReferralCode(mobile) {
+      const suffix = mobile.slice(-4);
+      const rand = Math.floor(10 + Math.random() * 89);
+      return `RM${suffix}${rand}`;
+    }
+
+    function findCustomerByReferralCode(code) {
+      if (!code) return null;
+      const target = code.trim().toUpperCase();
+      return Object.values(db.customers).find(c => c.referralCode === target) || null;
+    }
+
+    function loginOrCreateCustomer(mobile, manualRefCode) {
+      let customer = db.customers[mobile];
+      if (!customer) {
+        const candidateRef = (manualRefCode || db.session.activeReferralCode || '').trim().toUpperCase();
+        const referrer = findCustomerByReferralCode(candidateRef);
+
+        customer = {
+          mobile,
+          walletBalance: 0,
+          referralCode: generateReferralCode(mobile),
+          referredBy: referrer && referrer.mobile !== mobile ? referrer.mobile : null,
+          hasCompletedFirstOrder: false,
+          hasClaimedInstallBonus: false,
+          createdAt: new Date().toISOString()
+        };
+        db.customers[mobile] = customer;
+      }
+      db.session.currentUserMobile = mobile;
+      StorageService.save(db);
+
+      // اگر همین الان در حالت اپلیکیشن نصب‌شده وارد شد، هدیه نصب را دریافت کند
+      if (isStandaloneApp()) {
+        claimInstallBonusIfEligible();
+      }
+      return customer;
+    }
+
+    function getCurrentCustomer() {
+      const mob = db.session.currentUserMobile;
+      return mob ? db.customers[mob] || null : null;
+    }
+
+    // واریز هدیه نصب اپلیکیشن (خوانده‌شده از STORE_CONFIG.appInstallBonus)
+    function claimInstallBonusIfEligible() {
+      const customer = getCurrentCustomer();
+      const bonus = Number(STORE_CONFIG.appInstallBonus || 0);
+      if (!customer || customer.hasClaimedInstallBonus || bonus <= 0) return false;
+
+      customer.walletBalance += bonus;
+      customer.hasClaimedInstallBonus = true;
+      StorageService.save(db);
+      showToast(`تبریک! ${PersianUtils.formatToman(bonus)} هدیه نصب اپلیکیشن به کیف پول شما اضافه شد.`);
+      renderClubView();
+      applyWhiteLabelTheme();
+      return true;
+    }
+
+    async function triggerPwaInstallFlow() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          claimInstallBonusIfEligible();
+        }
+        return;
+      }
+
+      // در آیفون یا مرورگرهایی که پرامپت خودکار ندارند، راهنمای نصب و دریافت هدیه نمایش داده می‌شود
+      if (isStandaloneApp()) {
+        claimInstallBonusIfEligible();
+        showToast('اپلیکیشن هم‌اکنون روی گوشی شما نصب است.');
+      } else {
+        openCheckoutModal('installGuide');
+      }
+    }
+
+    /* =========================================================================
+       ۷. محاسبات سبد خرید و ثبت سفارش
+       ========================================================================= */
+    function getCartSummary() {
+      let subtotal = 0;
+      let count = 0;
+      const items = [];
+
+      for (const [id, qty] of Object.entries(cart)) {
+        if (qty <= 0) continue;
+        const product = STORE_CONFIG.menuItems.find(m => m.id === id);
+        if (!product) continue;
+        const lineTotal = product.price * qty;
+        subtotal += lineTotal;
+        count += qty;
+        items.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          qty,
+          lineTotal
+        });
+      }
+
+      const customer = getCurrentCustomer();
+      const availableWallet = customer ? customer.walletBalance : 0;
+      const walletUsed = (customer && useWalletInCheckout) ? Math.min(availableWallet, subtotal) : 0;
+      const payableAmount = Math.max(0, subtotal - walletUsed);
+      const cashbackEarned = Math.round((payableAmount * Number(db.settings.cashbackPercent || 0)) / 100);
+
+      return {
+        items,
+        count,
+        subtotal,
+        availableWallet,
+        walletUsed,
+        payableAmount,
+        cashbackEarned
+      };
+    }
+
+    /* -------------------------------------------------------------------------
+       [نقطه اتصال بک‌اند واقعی - درگاه پرداخت و ثبت سفارش]
+       ------------------------------------------------------------------------- */
+    function finalizeSuccessfulOrder() {
+      const customer = getCurrentCustomer();
+      const summary = getCartSummary();
+      if (!customer || summary.items.length === 0) return null;
+
+      customer.walletBalance = Math.max(0, customer.walletBalance - summary.walletUsed);
+      customer.walletBalance += summary.cashbackEarned;
+
+      let referralBonusApplied = 0;
+      const wasFirstOrder = !customer.hasCompletedFirstOrder;
+      if (wasFirstOrder && customer.referredBy) {
+        const inviter = db.customers[customer.referredBy];
+        const reward = Number(db.settings.referralReward || 0);
+        if (inviter && reward > 0) {
+          inviter.walletBalance += reward;
+          customer.walletBalance += reward;
+          referralBonusApplied = reward;
+        }
+      }
+      customer.hasCompletedFirstOrder = true;
+
+      const pickupCode = isTakeawayMode() ? String(Math.floor(100 + Math.random() * 900)) : null;
+
+      const order = {
+        id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        orderMode: STORE_CONFIG.orderMode,
+        table: isTakeawayMode() ? null : currentTable,
+        pickupCode,
+        customerMobile: customer.mobile,
+        items: summary.items,
+        subtotal: summary.subtotal,
+        walletUsed: summary.walletUsed,
+        paidAmount: summary.payableAmount,
+        cashbackEarned: summary.cashbackEarned,
+        referralBonusApplied,
+        wasFirstOrder,
+        status: 'new',
+        createdAt: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      db.orders.unshift(order);
+      StorageService.save(db);
+
+      cart = {};
+      updateFloatingCart();
+      renderMenuItems();
+      applyWhiteLabelTheme();
+      return order;
+    }
+
+    /* =========================================================================
+       ۸. رندر رابط کاربری، بنر نصب PWA و منوی دیجیتال
+       ========================================================================= */
+    function applyWhiteLabelTheme() {
+      document.documentElement.style.setProperty('--primary', STORE_CONFIG.primaryColor);
+      document.documentElement.style.setProperty('--primary-dark', STORE_CONFIG.primaryDarkColor);
+      document.documentElement.style.setProperty('--bg-cream', STORE_CONFIG.creamBackground);
+      document.title = `${STORE_CONFIG.storeName} | سفارش سر میز`;
+      document.getElementById('brandNameEl').textContent = STORE_CONFIG.storeName;
+      document.getElementById('brandTaglineEl').textContent = STORE_CONFIG.tagline;
+      document.getElementById('brandLogoBox').innerHTML = STORE_CONFIG.logoSvg;
+      const tableBadgeBtn = document.getElementById('tableBadgeBtn');
+      if (isTakeawayMode()) {
+        document.getElementById('tableBadgeText').textContent = 'سفارش بیرون‌بر';
+        tableBadgeBtn.title = 'سفارش بیرون‌بر';
+      } else {
+        document.getElementById('tableBadgeText').textContent = `میز ${PersianUtils.toFaDigits(currentTable)}`;
+        tableBadgeBtn.title = 'تغییر شماره میز';
+      }
+
+      const currentCustomer = getCurrentCustomer();
+
+      // بنر کد دعوت
+      const refBanner = document.getElementById('referralBanner');
+      if (db.session.activeReferralCode && (!currentCustomer || !currentCustomer.hasCompletedFirstOrder)) {
+        const rewardText = PersianUtils.formatToman(db.settings.referralReward);
+        refBanner.style.display = 'flex';
+        refBanner.innerHTML = `
+          <span>کد دعوت <strong>${PersianUtils.sanitizeText(db.session.activeReferralCode)}</strong> فعال است! با اولین سفارش <strong>${rewardText}</strong> هدیه بگیرید.</span>
+        `;
+      } else {
+        refBanner.style.display = 'none';
+      }
+
+      // بنر نصب اپلیکیشن بعد از اولین خرید موفق (اگر هنوز نصب نشده و هدیه گرفته نشده)
+      const installBanner = document.getElementById('installPromoBanner');
+      const installBonus = Number(STORE_CONFIG.appInstallBonus || 0);
+      if (currentCustomer && currentCustomer.hasCompletedFirstOrder && !currentCustomer.hasClaimedInstallBonus && !isStandaloneApp()) {
+        installBanner.style.display = 'flex';
+        installBanner.innerHTML = `
+          <span>اپلیکیشن <strong>${PersianUtils.sanitizeText(STORE_CONFIG.storeName)}</strong> را نصب کن و <strong>${PersianUtils.formatToman(installBonus)}</strong> هدیه بگیر!</span>
+          <button type="button" class="btn-install-mini" id="topInstallBtn">نصب اپ</button>
+        `;
+        document.getElementById('topInstallBtn').addEventListener('click', triggerPwaInstallFlow);
+      } else {
+        installBanner.style.display = 'none';
+      }
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoriesBar');
+      bar.innerHTML = STORE_CONFIG.categories.map(cat => `
+        <button type="button" class="cat-chip ${activeCategory === cat.id ? 'active' : ''}" data-cat="${cat.id}">
+          ${PersianUtils.sanitizeText(cat.title)}
+        </button>
+      `).join('');
+
+      bar.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderMenuItems();
+        });
+      });
+    }
+
+    function renderMenuItems() {
+      const grid = document.getElementById('menuGrid');
+      const filtered = activeCategory === 'all'
+        ? STORE_CONFIG.menuItems
+        : STORE_CONFIG.menuItems.filter(i => i.category === activeCategory);
+
+      grid.innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        const actionHtml = qty === 0
+          ? `<button type="button" class="btn-add" data-action="inc" data-id="${item.id}">+ افزودن</button>`
+          : `<div class="qty-control">
+               <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}" aria-label="کاهش">−</button>
+               <span class="qty-val">${PersianUtils.toFaDigits(qty)}</span>
+               <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}" aria-label="افزایش">+</button>
+             </div>`;
+
+        return `
+          <article class="food-card">
+            <div class="food-thumb">
+              <img src="${item.image}" alt="${PersianUtils.sanitizeText(item.name)}" loading="lazy" />
+            </div>
+            <div class="food-info">
+              <h3 class="food-title">${PersianUtils.sanitizeText(item.name)}</h3>
+              <p class="food-desc">${PersianUtils.sanitizeText(item.desc)}</p>
+              <div class="food-footer">
+                <div class="food-price">${PersianUtils.formatToman(item.price)}</div>
+                ${actionHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          if (action === 'inc') {
+            cart[id] = (cart[id] || 0) + 1;
+          } else if (action === 'dec') {
+            cart[id] = Math.max(0, (cart[id] || 0) - 1);
+            if (cart[id] === 0) delete cart[id];
+          }
+          renderMenuItems();
+          updateFloatingCart();
+        });
+      });
+    }
+
+    function updateFloatingCart() {
+      const summary = getCartSummary();
+      const bar = document.getElementById('floatingCartBar');
+      if (summary.count > 0) {
+        bar.classList.add('visible');
+        document.getElementById('cartCountPill').textContent = `${PersianUtils.toFaDigits(summary.count)} مورد`;
+        document.getElementById('cartBarTotal').textContent = PersianUtils.formatToman(summary.subtotal);
+      } else {
+        bar.classList.remove('visible');
+      }
+    }
+
+    /* =========================================================================
+       ۹. جریان ثبت سفارش، رسید پرداخت + بنر نصب اپلیکیشن و هدیه
+       ========================================================================= */
+    function openCheckoutModal(initialStep = 'cart') {
+      checkoutStep = initialStep;
+      document.getElementById('checkoutModal').classList.add('open');
+      renderCheckoutModal();
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.remove('open');
+    }
+
+    function renderCheckoutModal() {
+      const titleEl = document.getElementById('modalTitle');
+      const bodyEl = document.getElementById('modalBody');
+      const summary = getCartSummary();
+      const customer = getCurrentCustomer();
+
+      if (checkoutStep === 'cart') {
+        titleEl.textContent = isTakeawayMode()
+          ? 'سبد خرید (سفارش بیرون‌بر)'
+          : `سبد خرید (میز ${PersianUtils.toFaDigits(currentTable)})`;
+        if (summary.items.length === 0) {
+          bodyEl.innerHTML = `<div class="empty-state">سبد خرید شما خالی است. از منو غذای دلخواهتان را انتخاب کنید.</div>`;
+          return;
+        }
+
+        const itemsHtml = summary.items.map(it => `
+          <div class="summary-row">
+            <div>
+              <strong>${PersianUtils.sanitizeText(it.name)}</strong>
+              <span style="color:var(--text-muted); font-size:12px;"> × ${PersianUtils.toFaDigits(it.qty)}</span>
+            </div>
+            <div>${PersianUtils.formatToman(it.lineTotal)}</div>
+          </div>
+        `).join('');
+
+        const walletBoxHtml = (customer && customer.walletBalance > 0) ? `
+          <label class="wallet-toggle-box">
+            <span>استفاده از کیف پول (${PersianUtils.formatToman(customer.walletBalance)})</span>
+            <input type="checkbox" id="useWalletCheckbox" ${useWalletInCheckout ? 'checked' : ''} style="width:20px; height:20px; accent-color:var(--primary);" />
+          </label>
+        ` : '';
+
+        bodyEl.innerHTML = `
+          <div>${itemsHtml}</div>
+          ${walletBoxHtml}
+          <div class="summary-row">
+            <span>جمع سفارش</span>
+            <span>${PersianUtils.formatToman(summary.subtotal)}</span>
+          </div>
+          ${summary.walletUsed > 0 ? `
+            <div class="summary-row" style="color:var(--success);">
+              <span>کسر از کیف پول</span>
+              <span>− ${PersianUtils.formatToman(summary.walletUsed)}</span>
+            </div>
+          ` : ''}
+          <div class="summary-row" style="color:var(--text-muted); font-size:13px;">
+            <span>هدیه برگشت به کیف پول (${PersianUtils.toFaDigits(db.settings.cashbackPercent)}٪)</span>
+            <span>+ ${PersianUtils.formatToman(summary.cashbackEarned)}</span>
+          </div>
+          <div class="summary-row total">
+            <span>مبلغ قابل پرداخت</span>
+            <span>${PersianUtils.formatToman(summary.payableAmount)}</span>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn-primary" id="proceedCheckoutBtn">
+              ${customer ? 'ادامه و پرداخت سفارش' : 'ورود با موبایل و ادامه'}
+            </button>
+          </div>
+        `;
+
+        const walletCb = document.getElementById('useWalletCheckbox');
+        if (walletCb) {
+          walletCb.addEventListener('change', (e) => {
+            useWalletInCheckout = e.target.checked;
+            renderCheckoutModal();
+          });
+        }
+
+        document.getElementById('proceedCheckoutBtn').addEventListener('click', () => {
+          checkoutStep = getCurrentCustomer() ? 'payment' : 'auth';
+          renderCheckoutModal();
+        });
+      }
+
+      else if (checkoutStep === 'auth') {
+        titleEl.textContent = 'ورود سریع با شماره موبایل';
+        bodyEl.innerHTML = `
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">
+            برای ثبت سفارش سر میز و فعال‌سازی کیف پول باشگاه مشتریان، شماره موبایل خود را وارد کنید.
+          </p>
+          <label class="input-label" for="mobileInput">شماره موبایل</label>
+          <input type="tel" id="mobileInput" class="input-field ltr-num" placeholder="09130000000" maxlength="11" value="${pendingAuthMobile}" />
+
+          <label class="input-label" for="refInput">کد دعوت دوست (اختیاری)</label>
+          <input type="text" id="refInput" class="input-field ltr-num" placeholder="مثلاً RM4512" value="${PersianUtils.sanitizeText(db.session.activeReferralCode || '')}" />
+
+          ${generatedDemoOtp ? `
+            <div class="demo-otp-hint">
+              حالت دمو — کد تأیید پیامکی شما: <strong class="ltr-num">${PersianUtils.toFaDigits(generatedDemoOtp)}</strong>
+            </div>
+            <label class="input-label" for="otpInput">کد تأیید ۴ رقمی</label>
+            <input type="tel" id="otpInput" class="input-field ltr-num" placeholder="کد ۴ رقمی را وارد کنید" maxlength="4" />
+            <button type="button" class="btn-primary" id="verifyOtpBtn">تأیید کد و ورود</button>
+          ` : `
+            <button type="button" class="btn-primary" id="sendOtpBtn">ارسال کد تأیید</button>
+          `}
+        `;
+
+        if (!generatedDemoOtp) {
+          document.getElementById('sendOtpBtn').addEventListener('click', () => {
+            const mob = PersianUtils.normalizeMobile(document.getElementById('mobileInput').value);
+            if (!mob) {
+              showToast('لطفاً یک شماره موبایل معتبر ۱۱ رقمی وارد کنید.');
+              return;
+            }
+            pendingAuthMobile = mob;
+            // [نقطه اتصال بک‌اند واقعی - سرویس پیامک]
+            generatedDemoOtp = String(Math.floor(1000 + Math.random() * 9000));
+            renderCheckoutModal();
+          });
+        } else {
+          document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+            const enteredOtp = PersianUtils.toEnDigits(document.getElementById('otpInput').value).trim();
+            if (enteredOtp !== generatedDemoOtp) {
+              showToast('کد تأیید واردشده صحیح نیست.');
+              return;
+            }
+            const refCode = document.getElementById('refInput').value;
+            loginOrCreateCustomer(pendingAuthMobile, refCode);
+            generatedDemoOtp = '';
+            pendingAuthMobile = '';
+            applyWhiteLabelTheme();
+            showToast('حساب باشگاه مشتریان شما با موفقیت فعال شد.');
+
+            if (getCartSummary().count > 0) {
+              checkoutStep = 'payment';
+              renderCheckoutModal();
+            } else {
+              closeCheckoutModal();
+              renderClubView();
+            }
+          });
+        }
+      }
+
+      else if (checkoutStep === 'payment') {
+        titleEl.textContent = 'درگاه پرداخت شبیه‌سازی‌شده';
+        const orderModeMeta = isTakeawayMode()
+          ? `نوع سفارش: <strong>بیرون‌بر</strong>`
+          : `شماره میز: <strong>${PersianUtils.toFaDigits(currentTable)}</strong>`;
+        bodyEl.innerHTML = `
+          <div class="card" style="background:var(--bg-cream); text-align:center;">
+            <div style="font-size:13px; color:var(--text-muted);">پذیرنده: ${PersianUtils.sanitizeText(STORE_CONFIG.storeName)} (${PersianUtils.sanitizeText(STORE_CONFIG.city)})</div>
+            <div style="font-size:13px; margin:4px 0;">${orderModeMeta} | موبایل: <strong class="ltr-num">${PersianUtils.toFaDigits(customer.mobile)}</strong></div>
+            <div style="font-size:24px; font-weight:900; color:var(--primary); margin:12px 0;">
+              ${PersianUtils.formatToman(summary.payableAmount)}
+            </div>
+            <div style="font-size:12.5px; color:var(--success); font-weight:700;">
+              پاداش این خرید: ${PersianUtils.formatToman(summary.cashbackEarned)} اعتبار کیف پول
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="simulatePaySuccessBtn" style="background:var(--success); margin-bottom:8px;">
+            پرداخت موفق و ارسال سفارش به آشپزخانه
+          </button>
+          <button type="button" class="btn-secondary" id="backToCartBtn">بازگشت به سبد خرید</button>
+        `;
+
+        document.getElementById('simulatePaySuccessBtn').addEventListener('click', () => {
+          lastCompletedOrder = finalizeSuccessfulOrder();
+          checkoutStep = 'receipt';
+          renderCheckoutModal();
+        });
+
+        document.getElementById('backToCartBtn').addEventListener('click', () => {
+          checkoutStep = 'cart';
+          renderCheckoutModal();
+        });
+      }
+
+      else if (checkoutStep === 'receipt' && lastCompletedOrder) {
+        titleEl.textContent = 'سفارش شما ثبت شد';
+        const cust = getCurrentCustomer();
+        const installBonus = Number(STORE_CONFIG.appInstallBonus || 0);
+        const showInstallOffer = cust && !cust.hasClaimedInstallBonus && !isStandaloneApp() && installBonus > 0;
+
+        const isOrderTakeaway = Boolean(lastCompletedOrder.pickupCode);
+        bodyEl.innerHTML = `
+          <div style="text-align:center; padding:6px 0 12px;">
+            <div style="width:54px; height:54px; border-radius:50%; background:var(--success-soft); color:var(--success); display:inline-flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; margin-bottom:8px;">✓</div>
+            <h3 style="font-size:18px; font-weight:900;">نوش جان! سفارش به آشپزخانه ارسال شد</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">
+              شماره پیگیری: <strong class="ltr-num">${lastCompletedOrder.id}</strong>${isOrderTakeaway ? ' | سفارش بیرون‌بر' : ` | میز <strong>${PersianUtils.toFaDigits(lastCompletedOrder.table)}</strong>`}
+            </p>
+          </div>
+
+          ${isOrderTakeaway ? `
+            <div class="pickup-code-box">
+              <div class="pickup-code-label">کد تحویل سفارش از پیشخوان</div>
+              <div class="pickup-code-value">${PersianUtils.toFaDigits(lastCompletedOrder.pickupCode)}</div>
+              <div class="pickup-code-hint">هنگام تحویل سفارش از پیشخوان، این کد را اعلام کنید</div>
+            </div>
+          ` : ''}
+
+          <div class="card" style="background:var(--bg-cream); margin-bottom:10px;">
+            <div class="summary-row">
+              <span>مبلغ پرداختی</span>
+              <strong>${PersianUtils.formatToman(lastCompletedOrder.paidAmount)}</strong>
+            </div>
+            <div class="summary-row" style="color:var(--success);">
+              <span>برگشت به کیف پول شما</span>
+              <strong>+ ${PersianUtils.formatToman(lastCompletedOrder.cashbackEarned)}</strong>
+            </div>
+            ${lastCompletedOrder.referralBonusApplied > 0 ? `
+              <div class="summary-row" style="color:var(--success);">
+                <span>پاداش ویژه دعوت دوست</span>
+                <strong>+ ${PersianUtils.formatToman(lastCompletedOrder.referralBonusApplied)}</strong>
+              </div>
+            ` : ''}
+          </div>
+
+          ${showInstallOffer ? `
+            <div class="pwa-install-card">
+              <h4>اپلیکیشن را نصب کن و هدیه‌ی نصب بگیر!</h4>
+              <p style="font-size:13px; opacity:0.95; margin-bottom:10px;">
+                با افزودن اپلیکیشن <strong>${PersianUtils.sanitizeText(STORE_CONFIG.storeName)}</strong> به صفحه اصلی گوشی، <strong>${PersianUtils.formatToman(installBonus)}</strong> اعتبار نقدی فوری دریافت کنید.
+              </p>
+              <button type="button" class="btn-primary" id="receiptInstallBtn" style="background:#FBBF24; color:#1E1916;">
+                نصب اپلیکیشن و دریافت ${PersianUtils.formatToman(installBonus)}
+              </button>
+            </div>
+          ` : ''}
+
+          <button type="button" class="btn-secondary" id="goToClubAfterOrderBtn" style="margin-top:10px;">
+            مشاهده کیف پول و کد دعوت من
+          </button>
+        `;
+
+        const receiptInstallBtn = document.getElementById('receiptInstallBtn');
+        if (receiptInstallBtn) {
+          receiptInstallBtn.addEventListener('click', triggerPwaInstallFlow);
+        }
+
+        document.getElementById('goToClubAfterOrderBtn').addEventListener('click', () => {
+          closeCheckoutModal();
+          switchTab('viewClub');
+        });
+      }
+
+      else if (checkoutStep === 'installGuide') {
+        const installBonus = Number(STORE_CONFIG.appInstallBonus || 0);
+        titleEl.textContent = `نصب اپلیکیشن ${PersianUtils.sanitizeText(STORE_CONFIG.storeName)}`;
+        bodyEl.innerHTML = `
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">
+            این وب‌اپلیکیشن بدون نیاز به فایل نصبی سنگین، مستقیماً روی صفحه اصلی گوشی اندروید و آیفون شما نصب می‌شود:
+          </p>
+
+          <div class="card" style="background:var(--bg-cream);">
+            <strong style="font-size:14px; color:var(--primary);">۱. در گوشی‌های اندروید (مرورگر کروم):</strong>
+            <p style="font-size:13px; margin-top:4px;">
+              منوی سه‌نقطه بالای مرورگر را بزنید و گزینه <strong>«نصب برنامه / Install App»</strong> یا <strong>«افزودن به صفحه اصلی»</strong> را انتخاب کنید.
+            </p>
+          </div>
+
+          <div class="card" style="background:var(--bg-cream);">
+            <strong style="font-size:14px; color:var(--primary);">۲. در گوشی‌های آیفون (مرورگر سافاری):</strong>
+            <p style="font-size:13px; margin-top:4px;">
+              دکمه‌ی <strong>اشتراک‌گذاری (Share)</strong> در نوار پایین سافاری را بزنید و گزینه <strong>«Add to Home Screen»</strong> را انتخاب کنید.
+            </p>
+          </div>
+
+          ${installBonus > 0 ? `
+            <button type="button" class="btn-primary" id="confirmDemoInstallBtn" style="background:var(--success);">
+              تأیید نصب و دریافت ${PersianUtils.formatToman(installBonus)} هدیه (تست دمو)
+            </button>
+          ` : ''}
+        `;
+
+        const confirmDemoBtn = document.getElementById('confirmDemoInstallBtn');
+        if (confirmDemoBtn) {
+          confirmDemoBtn.addEventListener('click', () => {
+            const claimed = claimInstallBonusIfEligible();
+            if (!claimed) {
+              showToast('هدیه نصب قبلاً برای این حساب دریافت شده است.');
+            }
+            closeCheckoutModal();
+          });
+        }
+      }
+    }
+
+    /* =========================================================================
+       ۱۰. صفحه باشگاه مشتریان، کیف پول، تاریخچه و دعوت دوست
+       ========================================================================= */
+    function renderClubView() {
+      const container = document.getElementById('clubContent');
+      const customer = getCurrentCustomer();
+
+      if (!customer) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; padding:28px 18px;">
+            <h2 style="font-size:18px; font-weight:900; margin-bottom:8px;">باشگاه مشتریان ${PersianUtils.sanitizeText(STORE_CONFIG.storeName)}</h2>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">
+              با عضویت رایگان، در هر سفارش <strong>${PersianUtils.toFaDigits(db.settings.cashbackPercent)}٪</strong> اعتبار نقدی بگیرید و با دعوت دوستانتان <strong>${PersianUtils.formatToman(db.settings.referralReward)}</strong> هدیه دریافت کنید.
+            </p>
+            <button type="button" class="btn-primary" id="clubLoginBtn">ورود / ثبت‌نام با شماره موبایل</button>
+          </div>
+        `;
+        document.getElementById('clubLoginBtn').addEventListener('click', () => {
+          openCheckoutModal('auth');
+        });
+        return;
+      }
+
+      const myOrders = db.orders.filter(o => o.customerMobile === customer.mobile);
+      const inviteUrl = isTakeawayMode()
+        ? `${window.location.origin}${window.location.pathname}?ref=${customer.referralCode}`
+        : `${window.location.origin}${window.location.pathname}?table=${encodeURIComponent(currentTable)}&ref=${customer.referralCode}`;
+      const installBonus = Number(STORE_CONFIG.appInstallBonus || 0);
+
+      const ordersHtml = myOrders.length === 0
+        ? `<p style="font-size:13px; color:var(--text-muted);">هنوز سفارشی ثبت نکرده‌اید.</p>`
+        : myOrders.map(ord => `
+            <div style="border-bottom:1px solid var(--border); padding:10px 0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                ${ord.pickupCode
+                  ? `<strong style="font-size:13.5px;">کد تحویل <span style="color:var(--primary); font-weight:900;">${PersianUtils.toFaDigits(ord.pickupCode)}</span> <span class="ltr-num" style="color:var(--text-muted); font-size:12px;">(${ord.id})</span></strong>`
+                  : `<strong class="ltr-num" style="font-size:13px;">${ord.id} (میز ${PersianUtils.toFaDigits(ord.table)})</strong>`}
+                ${renderOrderStatusBadge(ord.status)}
+              </div>
+              <div style="font-size:12.5px; color:var(--text-muted);">
+                ${ord.items.map(i => `${PersianUtils.sanitizeText(i.name)} (${PersianUtils.toFaDigits(i.qty)})`).join('، ')}
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:13px; margin-top:4px;">
+                <span>پرداختی: <strong>${PersianUtils.formatToman(ord.paidAmount)}</strong></span>
+                <span style="color:var(--success);">کش‌بک: +${PersianUtils.formatToman(ord.cashbackEarned)}</span>
+              </div>
+            </div>
+          `).join('');
+
+      container.innerHTML = `
+        <div class="wallet-hero">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; opacity:0.9;">
+            <span>موجودی کیف پول شما</span>
+            <span class="ltr-num">${PersianUtils.toFaDigits(customer.mobile)}</span>
+          </div>
+          <div class="wallet-balance">${PersianUtils.formatToman(customer.walletBalance)}</div>
+          <div style="font-size:12.5px; opacity:0.9;">
+            قابل استفاده در سفارش بعدی سر میز • نرخ برگشت فعلی: ${PersianUtils.toFaDigits(db.settings.cashbackPercent)}٪
+          </div>
+        </div>
+
+        ${(!customer.hasClaimedInstallBonus && installBonus > 0) ? `
+          <div class="card" style="border:1.5px solid var(--primary); background:var(--primary-soft);">
+            <div style="font-weight:800; font-size:14.5px; margin-bottom:4px;">هدیه نصب اپلیکیشن: ${PersianUtils.formatToman(installBonus)}</div>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+              اپلیکیشن ${PersianUtils.sanitizeText(STORE_CONFIG.storeName)} را روی گوشی خود نصب کنید تا این مبلغ به کیف پول شما اضافه شود.
+            </p>
+            <button type="button" class="btn-primary" id="clubInstallAppBtn" style="min-height:42px; font-size:14px;">
+              نصب اپلیکیشن و دریافت هدیه
+            </button>
+          </div>
+        ` : ''}
+
+        <div class="card">
+          <div class="section-title">
+            <span>دعوت از دوستان (پاداش دوطرفه)</span>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted);">
+            لینک دعوت خود را برای دوستانتان بفرستید. به محض تکمیل اولین سفارش دوستتان، <strong>${PersianUtils.formatToman(db.settings.referralReward)}</strong> به کیف پول شما و <strong>${PersianUtils.formatToman(db.settings.referralReward)}</strong> به کیف پول دوستتان اضافه می‌شود.
+          </p>
+          <div class="referral-box">
+            <span style="font-size:13px;">کد دعوت شما:</span>
+            <span class="ref-code-text ltr-num">${customer.referralCode}</span>
+          </div>
+          <button type="button" class="btn-primary" id="shareInviteBtn">اشتراک‌گذاری لینک دعوت</button>
+          <button type="button" class="btn-secondary" id="copyInviteBtn" style="margin-top:8px;">کپی لینک دعوت</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>تاریخچه سفارش‌های من (${PersianUtils.toFaDigits(myOrders.length)})</span>
+            <button type="button" id="logoutCustomerBtn" style="background:none; border:none; color:var(--primary); font-size:12.5px; font-weight:700; cursor:pointer;">خروج از حساب</button>
+          </div>
+          ${ordersHtml}
+        </div>
+      `;
+
+      const clubInstallBtn = document.getElementById('clubInstallAppBtn');
+      if (clubInstallBtn) {
+        clubInstallBtn.addEventListener('click', triggerPwaInstallFlow);
+      }
+
+      document.getElementById('shareInviteBtn').addEventListener('click', async () => {
+        const shareText = `مهمان من در ${STORE_CONFIG.storeName} باش! با این لینک سفارش بده تا ${PersianUtils.formatToman(db.settings.referralReward)} اعتبار کیف پول هدیه بگیری:\n${inviteUrl}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: STORE_CONFIG.storeName, text: shareText, url: inviteUrl });
+          } catch (_) {}
+        } else {
+          await navigator.clipboard?.writeText(inviteUrl);
+          showToast('لینک دعوت در حافظه کپی شد.');
+        }
+      });
+
+      document.getElementById('copyInviteBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(inviteUrl);
+          showToast('لینک دعوت کپی شد!');
+        } catch (e) {
+          prompt('لینک دعوت شما:', inviteUrl);
+        }
+      });
+
+      document.getElementById('logoutCustomerBtn').addEventListener('click', () => {
+        db.session.currentUserMobile = null;
+        StorageService.save(db);
+        applyWhiteLabelTheme();
+        renderClubView();
+        showToast('از حساب کاربری خارج شدید.');
+      });
+    }
+
+    function renderOrderStatusBadge(status) {
+      if (status === 'new') return `<span class="status-badge status-new">سفارش جدید</span>`;
+      if (status === 'preparing') return `<span class="status-badge status-preparing">در حال آماده‌سازی</span>`;
+      return `<span class="status-badge status-delivered">تحویل داده شد</span>`;
+    }
+
+    /* =========================================================================
+       ۱۱. پنل فروشنده: سفارش‌ها، تنظیمات باشگاه + تولیدکننده‌ی QR آماده چاپ میزها
+       ========================================================================= */
+    function renderAdminView() {
+      const container = document.getElementById('adminContent');
+
+      if (!isVendorAuthenticated) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; padding:26px 18px;">
+            <h2 style="font-size:18px; font-weight:900; margin-bottom:6px;">پنل مدیریت و آشپزخانه</h2>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+              رمز عبور چهاررقمی فروشنده را وارد کنید (پیش‌فرض دمو: <strong class="ltr-num">${PersianUtils.toFaDigits(STORE_CONFIG.vendorPin)}</strong>)
+            </p>
+            <input type="password" id="vendorPinInput" class="input-field ltr-num" style="text-align:center; font-size:20px; letter-spacing:6px;" maxlength="6" placeholder="••••" />
+            <button type="button" class="btn-primary" id="vendorLoginBtn">ورود به پنل فروشنده</button>
+          </div>
+        `;
+
+        document.getElementById('vendorLoginBtn').addEventListener('click', () => {
+          const pin = PersianUtils.toEnDigits(document.getElementById('vendorPinInput').value).trim();
+          if (pin === STORE_CONFIG.vendorPin) {
+            isVendorAuthenticated = true;
+            renderAdminView();
+          } else {
+            showToast('رمز PIN اشتباه است.');
+          }
+        });
+        return;
+      }
+
+      const ordersHtml = db.orders.length === 0
+        ? `<div class="empty-state">هنوز سفارشی ثبت نشده است.</div>`
+        : db.orders.map(ord => `
+            <div class="card" style="border-right:4px solid var(--primary);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div>
+                  ${ord.pickupCode
+                    ? `<strong style="font-size:16px; color:var(--primary);">کد تحویل ${PersianUtils.toFaDigits(ord.pickupCode)}</strong>`
+                    : `<strong style="font-size:16px;">میز ${PersianUtils.toFaDigits(ord.table)}</strong>`}
+                  <span style="font-size:12px; color:var(--text-muted); margin-right:6px;">ساعت ${ord.createdAt}</span>
+                </div>
+                ${renderOrderStatusBadge(ord.status)}
+              </div>
+
+              <div style="font-size:13.5px; background:var(--bg-cream); padding:8px 10px; border-radius:10px; margin-bottom:8px;">
+                ${ord.items.map(i => `<div>• ${PersianUtils.sanitizeText(i.name)} × <strong>${PersianUtils.toFaDigits(i.qty)}</strong></div>`).join('')}
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:10px;">
+                <span>مشتری: <span class="ltr-num">${PersianUtils.toFaDigits(ord.customerMobile)}</span></span>
+                <span>مبلغ کل: <strong>${PersianUtils.formatToman(ord.subtotal)}</strong></span>
+              </div>
+
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+                <button type="button" class="btn-secondary" style="min-height:38px; font-size:12px; ${ord.status === 'new' ? 'border-color:var(--primary); color:var(--primary);' : ''}" data-order-id="${ord.id}" data-status="new">جدید</button>
+                <button type="button" class="btn-secondary" style="min-height:38px; font-size:12px; ${ord.status === 'preparing' ? 'border-color:var(--warning); color:var(--warning);' : ''}" data-order-id="${ord.id}" data-status="preparing">آماده‌سازی</button>
+                <button type="button" class="btn-secondary" style="min-height:38px; font-size:12px; ${ord.status === 'delivered' ? 'border-color:var(--success); color:var(--success);' : ''}" data-order-id="${ord.id}" data-status="delivered">تحویل شد</button>
+              </div>
+            </div>
+          `).join('');
+
+      container.innerHTML = `
+        <div class="card no-print">
+          <div class="section-title">
+            <span>تنظیمات باشگاه مشتریان</span>
+            <button type="button" id="lockVendorBtn" style="background:none; border:none; color:var(--primary); font-size:12.5px; font-weight:700; cursor:pointer;">قفل پنل</button>
+          </div>
+          <label class="input-label" for="cashbackPercentInput">درصد برگشت به کیف پول در هر خرید (٪)</label>
+          <input type="number" id="cashbackPercentInput" class="input-field ltr-num" min="0" max="100" value="${db.settings.cashbackPercent}" />
+
+          <label class="input-label" for="referralRewardInput">مبلغ پاداش دعوت دوست به تومان (برای هر نفر)</label>
+          <input type="number" id="referralRewardInput" class="input-field ltr-num" min="0" step="5000" value="${db.settings.referralReward}" />
+
+          <button type="button" class="btn-primary" id="saveSettingsBtn">ذخیره تنظیمات باشگاه</button>
+        </div>
+
+        <!-- بخش تولیدکننده QR آماده چاپ -->
+        <div class="card">
+          <div class="section-title no-print">
+            <span>${isTakeawayMode() ? 'کارت QR فروشگاه (آماده چاپ)' : 'تولیدکننده‌ی QR میزها (آماده چاپ)'}</span>
+          </div>
+          <div class="no-print">
+            ${isTakeawayMode() ? `
+              <button type="button" class="btn-secondary" id="printQrBtn">چاپ یا ذخیره PDF کارت QR فروشگاه</button>
+            ` : `
+              <label class="input-label" for="tableCountInput">تعداد میزهای فروشگاه را وارد کنید (۱ تا ۵۰):</label>
+              <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <input type="number" id="tableCountInput" class="input-field ltr-num" style="margin-bottom:0;" min="1" max="50" value="${qrTableCount}" />
+                <button type="button" class="btn-primary" id="generateQrBtn" style="width:auto; padding:0 18px; white-space:nowrap;">ساخت QR</button>
+              </div>
+              <button type="button" class="btn-secondary" id="printQrBtn">چاپ یا ذخیره PDF برچسب میزها</button>
+            `}
+          </div>
+          <div id="qrCardsGrid" class="qr-grid ${isTakeawayMode() ? 'qr-single-grid' : ''}"></div>
+        </div>
+
+        <div class="no-print">
+          <div class="section-title" style="margin-top:16px;">
+            <span>سفارش‌های ثبت‌شده (${PersianUtils.toFaDigits(db.orders.length)})</span>
+          </div>
+          ${ordersHtml}
+        </div>
+      `;
+
+      renderQrTableCards(qrTableCount);
+
+      document.getElementById('lockVendorBtn').addEventListener('click', () => {
+        isVendorAuthenticated = false;
+        renderAdminView();
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        const cb = Math.min(100, Math.max(0, Number(PersianUtils.toEnDigits(document.getElementById('cashbackPercentInput').value)) || 0));
+        const ref = Math.max(0, Number(PersianUtils.toEnDigits(document.getElementById('referralRewardInput').value)) || 0);
+        db.settings.cashbackPercent = cb;
+        db.settings.referralReward = ref;
+        StorageService.save(db);
+        applyWhiteLabelTheme();
+        showToast('تنظیمات کش‌بک و پاداش دعوت ذخیره شد.');
+      });
+
+      const generateQrBtn = document.getElementById('generateQrBtn');
+      if (generateQrBtn) {
+        generateQrBtn.addEventListener('click', () => {
+          const val = Number(PersianUtils.toEnDigits(document.getElementById('tableCountInput').value)) || 1;
+          qrTableCount = Math.min(50, Math.max(1, val));
+          renderQrTableCards(qrTableCount);
+          showToast(`برچسب QR برای ${PersianUtils.toFaDigits(qrTableCount)} میز آماده شد.`);
+        });
+      }
+
+      document.getElementById('printQrBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      container.querySelectorAll('[data-order-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const order = db.orders.find(o => o.id === btn.dataset.orderId);
+          if (order) {
+            order.status = btn.dataset.status;
+            StorageService.save(db);
+            renderAdminView();
+            showToast('وضعیت سفارش به‌روزرسانی شد.');
+          }
+        });
+      });
+    }
+
+    function renderQrTableCards(count) {
+      const grid = document.getElementById('qrCardsGrid');
+      if (!grid) return;
+
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      if (isTakeawayMode()) {
+        const qrSvg = MiniQR.toSvgString(baseUrl, '#1E1916');
+        grid.innerHTML = `
+          <div class="qr-table-card qr-store-card">
+            <div class="qr-store">${PersianUtils.sanitizeText(STORE_CONFIG.storeName)}</div>
+            <div class="qr-num">اسکن کنید و سفارش دهید</div>
+            ${qrSvg}
+            <div class="qr-hint">با دوربین گوشی اسکن کنید</div>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      for (let i = 1; i <= count; i++) {
+        const tableUrl = `${baseUrl}?table=${i}`;
+        const qrSvg = MiniQR.toSvgString(tableUrl, '#1E1916');
+        html += `
+          <div class="qr-table-card">
+            <div class="qr-store">${PersianUtils.sanitizeText(STORE_CONFIG.storeName)}</div>
+            <div class="qr-num">میز ${PersianUtils.toFaDigits(i)}</div>
+            ${qrSvg}
+            <div class="qr-hint">با دوربین گوشی اسکن کنید</div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    /* =========================================================================
+       ۱۲. ناوبری و راه‌اندازی اولیه
+       ========================================================================= */
+    function switchTab(targetId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === targetId);
+      });
+
+      if (targetId === 'viewClub') renderClubView();
+      if (targetId === 'viewAdmin') renderAdminView();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function initApp() {
+      registerServiceWorker();
+      parseUrlParams();
+      applyWhiteLabelTheme();
+      renderCategories();
+      renderMenuItems();
+      updateFloatingCart();
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.target));
+      });
+
+      document.getElementById('floatingCartBar').addEventListener('click', () => {
+        openCheckoutModal('cart');
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeCheckoutModal);
+      document.getElementById('checkoutModal').addEventListener('click', (e) => {
+        if (e.target.id === 'checkoutModal') closeCheckoutModal();
+      });
+
+      document.getElementById('tableBadgeBtn').addEventListener('click', () => {
+        if (isTakeawayMode()) {
+          showToast('سفارش بیرون‌بر فعال است');
+          return;
+        }
+        const nextTable = prompt('شماره میز جدید را وارد کنید (معادل اسکن QR میز دیگر):', currentTable);
+        if (nextTable !== null && nextTable.trim() !== '') {
+          currentTable = PersianUtils.sanitizeText(PersianUtils.toFaDigits(nextTable.trim())).slice(0, 12);
+          applyWhiteLabelTheme();
+          showToast(`میز فعال به «میز ${currentTable}» تغییر کرد.`);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
