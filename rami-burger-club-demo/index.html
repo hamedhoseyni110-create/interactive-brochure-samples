@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>رامی برگر | سفارش سر میز و باشگاه مشتریان</title>
+  <title>رامی برگر | سفارش آنلاین و باشگاه مشتریان</title>
 
   <!-- تنظیمات PWA برای اندروید و آیفون -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23DB001C'/%3E%3Cpath d='M110 235h292a22 22 0 0 0 22-22c0-74-84-126-168-126S88 139 88 213a22 22 0 0 0 22 22Z' fill='%23FDE68A'/%3E%3Crect x='92' y='262' width='328' height='36' rx='18' fill='%23FAF6F0'/%3E%3Cpath d='M124 328h264a34 34 0 0 1 34 34v18H90v-18a34 34 0 0 1 34-34Z' fill='%23FCD34D'/%3E%3C/svg%3E" />
-  <meta property="og:title" content="رامی برگر | سفارش سر میز و باشگاه مشتریان" />
+  <meta property="og:title" content="رامی برگر | سفارش آنلاین و باشگاه مشتریان" />
   <meta property="og:description" content="منوی دیجیتال، سفارش سریع و کیف پول باشگاه مشتریان رامی برگر" />
   <meta property="og:image" content="https://hamedhoseyni110-create.github.io/interactive-brochure-samples/rami-burger-club-demo/images/burger.jpg" />
   <link rel="manifest" href="./manifest.json" />
@@ -844,7 +844,7 @@
         <div class="brand-logo" id="brandLogoBox" aria-hidden="true"></div>
         <div>
           <div class="brand-title" id="brandNameEl">رامی برگر</div>
-          <div class="brand-subtitle" id="brandTaglineEl">سفارش سریع سر میز و باشگاه مشتریان</div>
+          <div class="brand-subtitle" id="brandTaglineEl">سفارش سریع و باشگاه مشتریان</div>
         </div>
       </div>
       <button type="button" class="table-badge" id="tableBadgeBtn" title="تغییر شماره میز">
@@ -922,7 +922,7 @@
     const STORE_CONFIG = {
       storeId: 'rami_burger_isfahan_v2',
       storeName: 'رامی برگر',
-      tagline: 'سفارش سریع سر میز و باشگاه مشتریان',
+      tagline: 'سفارش سریع و باشگاه مشتریان',
       city: 'اصفهان',
       primaryColor: '#DB001C',
       primaryDarkColor: '#A80015',
@@ -1533,7 +1533,7 @@
       document.documentElement.style.setProperty('--primary', STORE_CONFIG.primaryColor);
       document.documentElement.style.setProperty('--primary-dark', STORE_CONFIG.primaryDarkColor);
       document.documentElement.style.setProperty('--bg-cream', STORE_CONFIG.creamBackground);
-      document.title = `${STORE_CONFIG.storeName} | سفارش سر میز`;
+      document.title = `${STORE_CONFIG.storeName} | سفارش آنلاین و باشگاه مشتریان`;
       document.getElementById('brandNameEl').textContent = STORE_CONFIG.storeName;
       document.getElementById('brandTaglineEl').textContent = STORE_CONFIG.tagline;
       document.getElementById('brandLogoBox').innerHTML = STORE_CONFIG.logoSvg;
@@ -1744,7 +1744,7 @@
         titleEl.textContent = 'ورود سریع با شماره موبایل';
         bodyEl.innerHTML = `
           <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">
-            برای ثبت سفارش سر میز و فعال‌سازی کیف پول باشگاه مشتریان، شماره موبایل خود را وارد کنید.
+            برای ثبت سفارش و فعال‌سازی کیف پول باشگاه مشتریان، شماره موبایل خود را وارد کنید.
           </p>
           <label class="input-label" for="mobileInput">شماره موبایل</label>
           <input type="tel" id="mobileInput" class="input-field ltr-num" placeholder="09130000000" maxlength="11" value="${pendingAuthMobile}" />
@@ -2004,7 +2004,7 @@
           </div>
           <div class="wallet-balance">${PersianUtils.formatToman(customer.walletBalance)}</div>
           <div style="font-size:12.5px; opacity:0.9;">
-            قابل استفاده در سفارش بعدی سر میز • نرخ برگشت فعلی: ${PersianUtils.toFaDigits(db.settings.cashbackPercent)}٪
+            قابل استفاده در سفارش بعدی • نرخ برگشت فعلی: ${PersianUtils.toFaDigits(db.settings.cashbackPercent)}٪
           </div>
         </div>
 
